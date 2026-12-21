@@ -199,6 +199,60 @@ def send_daily_email(
         return False
 
 
+def send_alert_email(
+    subject: str,
+    body: str,
+    cfg: Optional[Dict[str, Any]] = None,
+) -> bool:
+    """Send a short operational alert email (auth expiry, run failure) via Resend."""
+    cfg = cfg or load_config()
+    ecfg = cfg.get("email", {})
+    if not ecfg.get("enabled", True):
+        return False
+
+    key = os.environ.get("RESEND_API_KEY")
+    to = ecfg.get("to") or []
+    if not key or not to:
+        log.warning("Cannot send alert email (missing RESEND_API_KEY or recipients).")
+        return False
+
+    sender = os.environ.get("RESEND_FROM") or ecfg.get("from") or "ai-2027 <onboarding@resend.dev>"
+    prefix = ecfg.get("subject_prefix", "[ai-2027]").strip()
+    full_subject = subject if subject.startswith(prefix) else f"{prefix} {subject}"
+    html_body = (
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;'
+        'line-height:1.55;color:#1c1c1a;max-width:600px;">'
+        f'<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;'
+        f'font-size:13px;background:#f5f4f0;padding:12px 14px;border-radius:4px;">{html.escape(body)}</pre>'
+        "</div>"
+    )
+    msg = {
+        "from": sender,
+        "to": to,
+        "subject": full_subject,
+        "text": body.strip() + "\n",
+        "html": html_body,
+    }
+    payload = json.dumps(msg).encode("utf-8")
+    req = urllib.request.Request(
+        RESEND_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "ai-2027-and-beyond/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            ok = 200 <= resp.status < 300
+            log.info("Resend alert HTTP %s for %r", resp.status, full_subject)
+            return ok
+    except Exception as exc:
+        log.error("Failed to send alert email: %s", exc)
+        return False
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser()

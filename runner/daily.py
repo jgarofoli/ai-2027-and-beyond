@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from runner.notify import load_config, send_daily_email
+from runner.notify import load_config, send_alert_email, send_daily_email
 
 logging.basicConfig(
     level=logging.INFO,
@@ -438,16 +438,43 @@ def _git_commit_and_push(iso_date: str, title: str, cfg: Dict[str, Any], push: b
     env["GIT_AUTHOR_EMAIL"] = gcfg.get("author_email", "ai-2027@garage.local")
     env["GIT_COMMITTER_NAME"] = env["GIT_AUTHOR_NAME"]
     env["GIT_COMMITTER_EMAIL"] = env["GIT_AUTHOR_EMAIL"]
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env.setdefault("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=20")
     subprocess.run(
         ["git", "commit", "-m", f"entry({iso_date}): {title}"],
         cwd=str(REPO_ROOT),
         env=env,
+        stdin=subprocess.DEVNULL,
         check=True,
     )
     if push and gcfg.get("auto_push", True):
         remote = gcfg.get("remote", "origin")
         branch = gcfg.get("branch", "main")
-        subprocess.run(["git", "push", remote, branch], cwd=str(REPO_ROOT), check=True)
+        subprocess.run(
+            ["git", "push", remote, branch],
+            cwd=str(REPO_ROOT),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+            check=True,
+        )
+
+
+def _check_agy_auth(agy_bin: str) -> Tuple[bool, str]:
+    try:
+        proc = subprocess.run(
+            [agy_bin, "login", "--status"],
+            env=_sanitized_env(),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        detail = (proc.stdout or proc.stderr or "").strip()
+        return proc.returncode == 0, detail
+    except Exception as exc:
+        return False, str(exc)
 
 
 def main() -> int:
@@ -493,6 +520,19 @@ def main() -> int:
         raw_stdout = Path(args.from_file).read_text(encoding="utf-8")
         elapsed = 0.0
     else:
+        auth_ok, auth_detail = _check_agy_auth(agy_bin)
+        if not auth_ok:
+            msg = (
+                f"ai-2027-and-beyond ({iso_date}) could not run because agy is not signed in on garage.\n\n"
+                f"agy login --status returned:\n{auth_detail or '(no output)'}\n\n"
+                f"To re-authenticate over SSH:\n  agy login --no-browser\n"
+                f"Then run today's entry manually:\n  python3 {REPO_ROOT}/runner/daily.py\n"
+            )
+            log.error("agy auth check failed: %s", auth_detail)
+            if not args.no_email:
+                send_alert_email("Action needed: re-login to agy on garage", msg, cfg)
+            return 1
+
         with tempfile.TemporaryDirectory(prefix="ai2027-isolated-") as tmpdir:
             cmd = [
                 agy_bin,
@@ -511,6 +551,7 @@ def main() -> int:
                 cmd,
                 cwd=tmpdir,
                 env=_sanitized_env(),
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 check=False,
@@ -521,12 +562,29 @@ def main() -> int:
             raw_dump.parent.mkdir(parents=True, exist_ok=True)
             raw_dump.write_text(raw_stdout, encoding="utf-8")
             if proc.returncode != 0:
-                log.error("agy failed (rc=%d, %.1fs): %s", proc.returncode, elapsed, (proc.stderr or raw_stdout)[:800])
+                err_snippet = (proc.stderr or raw_stdout)[:800]
+                log.error("agy failed (rc=%d, %.1fs): %s", proc.returncode, elapsed, err_snippet)
+                if not args.no_email:
+                    send_alert_email(
+                        f"Daily run failed ({iso_date})",
+                        f"agy exited with code {proc.returncode} after {elapsed}s.\n\n{err_snippet}\n",
+                        cfg,
+                    )
                 return 1
 
-    entry, envelope = _extract_entry_json(raw_stdout)
-    _resolve_sources(entry)
-    wc = validate_entry(entry, cfg)
+    try:
+        entry, envelope = _extract_entry_json(raw_stdout)
+        _resolve_sources(entry)
+        wc = validate_entry(entry, cfg)
+    except Exception as exc:
+        log.error("Validation failed for %s: %s", iso_date, exc)
+        if not args.no_email:
+            send_alert_email(
+                f"Daily validation failed ({iso_date})",
+                f"Validation failed: {exc}\n\nRaw output saved to {REPO_ROOT}/logs/last-agy-stdout.json\n",
+                cfg,
+            )
+        return 1
     log.info("Validated %s (%r) in %.1fs — words: %s", iso_date, entry["title"], elapsed, wc)
 
     entry_path.parent.mkdir(parents=True, exist_ok=True)
@@ -562,7 +620,17 @@ def main() -> int:
         send_daily_email(iso_date, entry, cfg)
 
     if not args.no_commit:
-        _git_commit_and_push(iso_date, entry["title"], cfg, push=not args.no_push)
+        try:
+            _git_commit_and_push(iso_date, entry["title"], cfg, push=not args.no_push)
+        except Exception as exc:
+            log.error("Git commit/push failed for %s: %s", iso_date, exc)
+            if not args.no_email:
+                send_alert_email(
+                    f"Git push failed ({iso_date})",
+                    f"Entry was written and emailed, but git commit/push failed:\n\n{exc}\n",
+                    cfg,
+                )
+            return 1
 
     log.info("Done: %s", entry_path)
     return 0
