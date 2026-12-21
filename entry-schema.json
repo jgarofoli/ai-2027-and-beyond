@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DailyEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "domain",
+    "summary",
+    "present",
+    "past",
+    "future",
+    "endnotes",
+    "notebook_updates"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 90,
+      "description": "Concise, evocative essay-style title for the day's page (no colons unless necessary, no clickbait)."
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "labor",
+        "law",
+        "education",
+        "healthcare",
+        "governance",
+        "media",
+        "infrastructure",
+        "culture",
+        "relationships",
+        "finance",
+        "science",
+        "physical-world"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 160,
+      "description": "One-line reader-facing TOC summary for the annual book."
+    },
+    "present": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "news_topic", "sources"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "115-135 words of crisp prose (plain text, 1-2 paragraphs, no markdown headings or raw HTML)."
+        },
+        "news_topic": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Short slug/label of the news event for the anti-repetition ledger."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "outlet", "date", "url"],
+            "properties": {
+              "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+              "outlet": { "type": "string", "minLength": 2, "maxLength": 80 },
+              "date": { "type": "string", "minLength": 4, "maxLength": 20 },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        }
+      }
+    },
+    "past": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "year", "place", "subject", "relation"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "105-125 words of crisp prose (plain text, 1-2 paragraphs, no markdown headings or raw HTML)."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "description": "Specific year or narrow span (e.g. '1894' or '1927-1934')."
+        },
+        "place": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 100,
+          "description": "Short identifier for the historical anchor (for anti-repetition ledger)."
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["rhyme", "contrast", "inversion"]
+        }
+      }
+    },
+    "future": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "claim", "horizon", "odds_pct"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "105-125 words of crisp prose explaining the causal mechanism (plain text, 1-2 paragraphs)."
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 220,
+          "description": "Single crisp sentence (15-28 words) predicting a concrete societal, cultural, behavioral, or economic shift (not merely a law or corporate policy)."
+        },
+        "horizon": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Target timeframe, e.g. 'By 2029' or 'By 2032'."
+        },
+        "odds_pct": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 95
+        }
+      }
+    },
+    "endnotes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["historical_note", "calibration_note"],
+      "properties": {
+        "historical_note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 500,
+          "description": "Extra historical detail, citation, or exact figure that did not fit on the main page."
+        },
+        "calibration_note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 500,
+          "description": "Base rate, strongest counter-argument, or early falsification signal for the forecast."
+        },
+        "extra_note": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional brief editorial aside or callback to an earlier entry."
+        }
+      }
+    },
+    "notebook_updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thread_note", "echo_bank_idea"],
+      "properties": {
+        "thread_note": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Optional one-line storyline note to append to notebook/threads.md (empty string if none)."
+        },
+        "echo_bank_idea": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Optional unusual historical precedent spotted during research to save for a future day (empty string if none)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+title: "AI 2027 & Beyond"
+subtitle: "Calibration Prototype (Dec 2026)"
+author: "Justin Garofoli"
+year: 2026
+version_suffix: "cal-v1"
+edition_note: "Calibration Prototype — Page-a-Day Fit Test"
+trim:
+  width: "6in"
+  height: "9in"
+  inside: "0.875in"
+  outside: "0.625in"
+  top: "0.78in"
+  bottom: "0.75in"

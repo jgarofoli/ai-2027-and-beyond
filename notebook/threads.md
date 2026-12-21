@@ -1,0 +1,7 @@
+# Active Threads
+
+Ongoing storylines watched across the year so later entries can connect back to earlier days.
+Format: `- [YYYY-MM-DD] (domain) <concise thread note>`
+- [2026-12-21] (labor) Watch how state "independent clinical judgment" statutes (starting with California AB 1979 on Jan 1, 2027) collide with union demands for explicit AI override rights and malpractice indemnification in hospital contracts.
+- [2026-12-21] (relationships) Watch whether state legislatures codify the 48-AG Character.AI bankruptcy privacy terms into statutory bans on transferring AI companion chat logs, and how federal CFIUS/data-transfer rules reshape distressed AI M&A.
+- [2026-12-21] (education) [2026-12-21] (education) Track K-12 adoption rates of Google's court-mandated 'Search Web mode' across affluent versus Title I districts, alongside the Marshall, Texas parent class action seeking to remove Gemini from school tools.

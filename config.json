@@ -1,0 +1,44 @@
+{
+  "name": "ai-2027-and-beyond",
+  "title": "AI 2027 & Beyond",
+  "subtitle": "A Year in the Machine Age",
+  "author": "Justin Garofoli",
+  "timezone": "America/Los_Angeles",
+  "model": "gemini-4-neon-high",
+  "agy_bin": "/home/justing/.local/bin/agy",
+  "print_timeout": "10m",
+  "word_budget": {
+    "min_total": 260,
+    "max_total": 360,
+    "target_min": 295,
+    "target_max": 340
+  },
+  "domains": [
+    "labor",
+    "law",
+    "education",
+    "healthcare",
+    "governance",
+    "media",
+    "infrastructure",
+    "culture",
+    "relationships",
+    "finance",
+    "science",
+    "physical-world"
+  ],
+  "email": {
+    "enabled": true,
+    "to": ["justin@areyouelectronic.com"],
+    "from": "ai-2027 <ai-2027@alerts.coolclouds.info>",
+    "subject_prefix": "[ai-2027]"
+  },
+  "git": {
+    "auto_commit": true,
+    "auto_push": true,
+    "remote": "origin",
+    "branch": "main",
+    "author_name": "ai-2027-bot",
+    "author_email": "ai-2027@garage.local"
+  }
+}

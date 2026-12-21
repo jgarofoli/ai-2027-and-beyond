@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Daily 3-part page + endnotes email sender via Resend (stdlib Python, patterned on adgency)."""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import logging
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+RESEND_URL = "https://api.resend.com/emails"
+log = logging.getLogger("ai2027.notify")
+
+
+def load_config() -> Dict[str, Any]:
+    with (REPO_ROOT / "config.json").open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _escape_paragraphs(text: str) -> str:
+    paras = [p.strip() for p in text.strip().split("\n\n") if p.strip()]
+    return "\n".join(
+        f'<p style="margin:0 0 0.95em 0;">{html.escape(p).replace(chr(10), "<br>")}</p>'
+        for p in paras
+    )
+
+
+def _format_human_date(iso_date: str) -> str:
+    d = dt.date.fromisoformat(iso_date)
+    return d.strftime("%A, %B %-d, %Y")
+
+
+def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> str:
+    human_date = _format_human_date(iso_date)
+    title = str(entry.get("title", ""))
+
+    present = entry["present"]
+    past = entry["past"]
+    future = entry["future"]
+    endnotes = entry["endnotes"]
+    future_meta = f"{future['horizon']} · {future['odds_pct']}%"
+
+    dinkus = (
+        '<div style="text-align:center;letter-spacing:0.45em;color:#8a867c;'
+        'font-size:13px;margin:16px 0 14px 0;">* * *</div>'
+    )
+
+    parts = [
+        '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
+        f'<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6b6860;margin-bottom:4px;">'
+        f'{html.escape(human_date)}</div>',
+        f'<h1 style="font-size:24px;line-height:1.25;font-weight:normal;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
+        '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
+        # Part 1: Present
+        _escape_paragraphs(present["text"]),
+        dinkus,
+        # Part 2: Past
+        _escape_paragraphs(past["text"]),
+        dinkus,
+        # Part 3: Future
+        f'<p style="margin:0 0 0.8em 0;padding-left:12px;border-left:2px solid #d4d0c8;font-style:italic;color:#2b2a26;">'
+        f'{html.escape(future["claim"])} '
+        f'<span style="font-style:normal;font-size:13px;color:#6b6860;">({html.escape(future_meta)})</span></p>',
+        _escape_paragraphs(future["text"]),
+        # Endnotes
+        '<hr style="border:none;border-top:1px solid #e2dfd8;margin:26px 0 16px 0;">',
+        '<div style="font-size:13.5px;line-height:1.55;color:#55524b;">',
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin:0 0 8px 0;">Notes &amp; Sources</div>',
+        '<ul style="padding-left:1.2em;margin:0 0 10px 0;">',
+    ]
+
+    for src in present.get("sources", []):
+        stitle = html.escape(str(src["title"]))
+        outlet = html.escape(str(src["outlet"]))
+        sdate = html.escape(str(src["date"]))
+        url = html.escape(str(src["url"]))
+        parts.append(
+            f'<li style="margin-bottom:4px;"><a href="{url}" style="color:#7a4b2a;">{stitle}</a> '
+            f'— {outlet} ({sdate})</li>'
+        )
+    parts.append("</ul>")
+
+    if endnotes.get("historical_note"):
+        parts.append(
+            f'<p style="margin:0 0 8px 0;"><strong>Historical note:</strong> {html.escape(endnotes["historical_note"])}</p>'
+        )
+    if endnotes.get("calibration_note"):
+        parts.append(
+            f'<p style="margin:0 0 8px 0;"><strong>Calibration:</strong> {html.escape(endnotes["calibration_note"])}</p>'
+        )
+    if endnotes.get("extra_note"):
+        parts.append(
+            f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {html.escape(endnotes["extra_note"])}</p>'
+        )
+
+    parts.append("</div></div>")
+    return "\n".join(parts)
+
+
+def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> str:
+    human_date = _format_human_date(iso_date)
+    present = entry["present"]
+    past = entry["past"]
+    future = entry["future"]
+    endnotes = entry["endnotes"]
+
+    lines: List[str] = [
+        human_date,
+        entry["title"],
+        "=" * min(len(entry["title"]), 64),
+        "",
+        present["text"].strip(),
+        "",
+        "* * *",
+        "",
+        past["text"].strip(),
+        "",
+        "* * *",
+        "",
+        f"{future['claim'].strip()} ({future['horizon']} · {future['odds_pct']}%)",
+        "",
+        future["text"].strip(),
+        "",
+        "---",
+        "NOTES & SOURCES",
+    ]
+    for src in present.get("sources", []):
+        lines.append(f"- {src['title']} ({src['outlet']}, {src['date']}): {src['url']}")
+    if endnotes.get("historical_note"):
+        lines.append(f"\nHistorical note: {endnotes['historical_note'].strip()}")
+    if endnotes.get("calibration_note"):
+        lines.append(f"\nCalibration: {endnotes['calibration_note'].strip()}")
+    if endnotes.get("extra_note"):
+        lines.append(f"\nAside: {endnotes['extra_note'].strip()}")
+    return "\n".join(lines) + "\n"
+
+
+def send_daily_email(
+    iso_date: str,
+    entry: Dict[str, Any],
+    cfg: Optional[Dict[str, Any]] = None,
+) -> bool:
+    cfg = cfg or load_config()
+    ecfg = cfg.get("email", {})
+    if not ecfg.get("enabled", True):
+        log.info("Email disabled in config.json; skipping send.")
+        return False
+
+    key = os.environ.get("RESEND_API_KEY")
+    to = ecfg.get("to") or []
+    if not key:
+        log.warning("RESEND_API_KEY not set in environment; skipping email.")
+        return False
+    if not to:
+        log.warning("No recipients configured in config.json; skipping email.")
+        return False
+
+    sender = os.environ.get("RESEND_FROM") or ecfg.get("from") or "ai-2027 <onboarding@resend.dev>"
+    prefix = ecfg.get("subject_prefix", "[ai-2027]").strip()
+    d = dt.date.fromisoformat(iso_date)
+    short_date = d.strftime("%b %-d")
+    subject = f"{prefix} {short_date} — {entry['title']}"
+
+    msg = {
+        "from": sender,
+        "to": to,
+        "subject": subject,
+        "text": render_text(iso_date, entry, cfg),
+        "html": render_html(iso_date, entry, cfg),
+    }
+    payload = json.dumps(msg).encode("utf-8")
+    req = urllib.request.Request(
+        RESEND_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "ai-2027-and-beyond/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            ok = 200 <= resp.status < 300
+            log.info("Resend HTTP %s for %r to %s", resp.status, subject, to)
+            return ok
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        log.error("Resend rejected send: HTTP %s -- %s", exc.code, detail)
+        return False
+    except urllib.error.URLError as exc:
+        log.error("Resend request failed: %s", exc.reason)
+        return False
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test", action="store_true", help="Send a test email via Resend.")
+    args = ap.parse_args()
+    if args.test:
+        sample = {
+            "title": "Test Dispatch from Garage",
+            "present": {
+                "text": "This is a test dispatch verifying the Resend email pipe for ai-2027-and-beyond.",
+                "sources": [{"title": "Example Source", "outlet": "Test", "date": "2026-12-21", "url": "https://example.com"}],
+            },
+            "past": {
+                "text": "What hath God wrought — test paragraph two.",
+            },
+            "future": {
+                "claim": "Daily emails will arrive reliably at 6:00 a.m. Pacific.",
+                "horizon": "By Jan 2027",
+                "odds_pct": 85,
+                "text": "A systemd timer plus Resend makes daily delivery boring and dependable.",
+            },
+            "endnotes": {
+                "historical_note": "Samuel Morse sent the first telegraph message on May 24, 1844.",
+                "calibration_note": "Main failure mode: expired API key or network blip.",
+                "extra_note": "",
+            },
+        }
+        ok = send_daily_email(dt.date.today().isoformat(), sample)
+        sys.exit(0 if ok else 1)
+    ap.print_help()
