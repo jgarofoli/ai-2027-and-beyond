@@ -314,6 +314,9 @@ Typeset in Libertinus Serif (10pt) for 6 × 9 in US trade paperback (grayscale).
     #if e.extra_note != "" [
       #block(above: 3pt, below: 2pt)[*Aside:* #e.extra_note]
     ]
+    #if e.model_label != "" [
+      #block(above: 3pt, below: 0pt)[#text(size: 7.8pt, style: "italic", fill: ink-faint, "Model: " + e.model_label)]
+    ]
   ]
 ]
 

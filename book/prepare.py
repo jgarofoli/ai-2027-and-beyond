@@ -99,6 +99,8 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         "forecast_horizon": str(fm.get("forecast_horizon", "")),
         "forecast_odds_pct": int(fm.get("forecast_odds_pct", 50)),
         "word_count": int(fm.get("word_count", 0)),
+        "model": str(fm.get("model", "")),
+        "model_label": str(fm.get("model_label", fm.get("model", ""))),
         "sources": fm.get("sources") or [],
         "historical_note": historical_note,
         "calibration_note": calibration_note,

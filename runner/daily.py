@@ -330,7 +330,18 @@ def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]
     }
 
 
-def render_markdown(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int]) -> str:
+def _format_model_label(model_id: str, effort: str = "") -> str:
+    """Turn a CLI model ID like 'gemini-4-neon-high' into 'Gemini 4 Neon (high)'."""
+    parts = [p for p in model_id.strip().split("-") if p]
+    thinking_levels = {"none", "low", "medium", "high", "xhigh", "max"}
+    level = effort.strip()
+    if not level and parts and parts[-1].lower() in thinking_levels:
+        level = parts.pop().lower()
+    name = " ".join(p.upper() if p.lower() in {"ai", "gpt"} else p.capitalize() for p in parts) or model_id
+    return f"{name} ({level})" if level else name
+
+
+def render_markdown(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int], model_id: str, model_label: str) -> str:
     d = dt.date.fromisoformat(iso_date)
     day_of_year = d.timetuple().tm_yday
     present = entry["present"]
@@ -354,6 +365,8 @@ def render_markdown(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int]) ->
         f"forecast_horizon: {_yaml_quote(future['horizon'])}",
         f"forecast_odds_pct: {future['odds_pct']}",
         f"word_count: {wc['total']}",
+        f"model: {_yaml_quote(model_id)}",
+        f"model_label: {_yaml_quote(model_label)}",
         "sources:",
     ]
     for src in present["sources"]:
@@ -398,7 +411,7 @@ def _append_notebook_line(path: Path, line: str) -> None:
         fh.write(f"- {clean}\n")
 
 
-def _update_ledger(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int]) -> None:
+def _update_ledger(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int], model_id: str, model_label: str) -> None:
     ledger_path = REPO_ROOT / "meta" / "ledger.jsonl"
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     # Replace existing row for iso_date if overwriting
@@ -416,6 +429,8 @@ def _update_ledger(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int]) -> 
         "forecast_horizon": entry["future"]["horizon"],
         "forecast_odds_pct": entry["future"]["odds_pct"],
         "word_count": wc["total"],
+        "model": model_id,
+        "model_label": model_label,
     }
     existing.append(row)
     existing.sort(key=lambda r: str(r.get("date", "")))
@@ -588,8 +603,9 @@ def main() -> int:
     log.info("Validated %s (%r) in %.1fs — words: %s", iso_date, entry["title"], elapsed, wc)
 
     entry_path.parent.mkdir(parents=True, exist_ok=True)
-    entry_path.write_text(render_markdown(iso_date, entry, wc), encoding="utf-8")
-    _update_ledger(iso_date, entry, wc)
+    model_label = _format_model_label(model)
+    entry_path.write_text(render_markdown(iso_date, entry, wc, model, model_label), encoding="utf-8")
+    _update_ledger(iso_date, entry, wc, model, model_label)
 
     nb = entry.get("notebook_updates", {})
     if nb.get("thread_note", "").strip():
@@ -617,7 +633,7 @@ def main() -> int:
         }) + "\n")
 
     if not args.no_email:
-        send_daily_email(iso_date, entry, cfg)
+        send_daily_email(iso_date, entry, cfg, model_label=model_label)
 
     if not args.no_commit:
         try:

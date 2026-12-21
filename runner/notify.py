@@ -37,7 +37,7 @@ def _format_human_date(iso_date: str) -> str:
     return d.strftime("%A, %B %-d, %Y")
 
 
-def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> str:
+def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model_label: str = "") -> str:
     human_date = _format_human_date(iso_date)
     title = str(entry.get("title", ""))
 
@@ -99,12 +99,16 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> st
         parts.append(
             f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {html.escape(endnotes["extra_note"])}</p>'
         )
+    if model_label:
+        parts.append(
+            f'<p style="margin:8px 0 0 0;font-size:12px;color:#8a867c;">Model: {html.escape(model_label)}</p>'
+        )
 
     parts.append("</div></div>")
     return "\n".join(parts)
 
 
-def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> str:
+def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model_label: str = "") -> str:
     human_date = _format_human_date(iso_date)
     present = entry["present"]
     past = entry["past"]
@@ -139,6 +143,8 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any]) -> st
         lines.append(f"\nCalibration: {endnotes['calibration_note'].strip()}")
     if endnotes.get("extra_note"):
         lines.append(f"\nAside: {endnotes['extra_note'].strip()}")
+    if model_label:
+        lines.append(f"\nModel: {model_label}")
     return "\n".join(lines) + "\n"
 
 
@@ -146,6 +152,7 @@ def send_daily_email(
     iso_date: str,
     entry: Dict[str, Any],
     cfg: Optional[Dict[str, Any]] = None,
+    model_label: str = "",
 ) -> bool:
     cfg = cfg or load_config()
     ecfg = cfg.get("email", {})
@@ -172,8 +179,8 @@ def send_daily_email(
         "from": sender,
         "to": to,
         "subject": subject,
-        "text": render_text(iso_date, entry, cfg),
-        "html": render_html(iso_date, entry, cfg),
+        "text": render_text(iso_date, entry, cfg, model_label=model_label),
+        "html": render_html(iso_date, entry, cfg, model_label=model_label),
     }
     payload = json.dumps(msg).encode("utf-8")
     req = urllib.request.Request(
