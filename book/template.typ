@@ -289,33 +289,54 @@ Typeset in Libertinus Serif (10pt) for 6 × 9 in US trade paperback (grayscale).
 #set par(leading: 0.54em, spacing: 0.65em)
 
 #for e in data.entries [
-  #block(breakable: true, below: 11pt)[
+  #block(breakable: true, below: 14pt)[
     #metadata(e.date) #label("endnote-" + e.date)
     #metadata(e.date) <endnote-item>
-    #block(sticky: true, below: 3pt)[
-      #text(weight: "semibold", e.short_date)
-      #h(5pt)
-      #text(style: "italic", e.title)
-      #h(5pt)
-      #context text(fill: ink-faint, "(p. " + entry-page(e.date) + ")")
+    #block(sticky: true, below: 5pt)[
+      #grid(
+        columns: (1fr, auto),
+        column-gutter: 8pt,
+        [
+          #text(weight: "semibold", e.short_date)
+          #h(5pt)
+          #text(style: "italic", e.title)
+          #h(4pt)
+          #context text(fill: ink-faint, "(p. " + entry-page(e.date) + ")")
+        ],
+        if e.model_label != "" {
+          align(right, text(size: 7.8pt, style: "italic", fill: ink-faint, e.model_label))
+        },
+      )
+      #v(2pt)
+      #line(length: 100%, stroke: 0.25pt + rule-color)
     ]
-    #for s in e.sources [
-      #block(above: 2pt, below: 2pt, inset: (left: 10pt))[
-        #text(s.title + " — " + s.outlet + " (" + s.date + "). ")
-        #text(font: mono-font, size: 7.2pt, fill: ink-muted, s.url)
+    #if e.sources.len() > 0 [
+      #block(above: 3pt, below: 6pt)[
+        #set par(justify: false, leading: 0.48em, spacing: 0.35em)
+        #for (i, s) in e.sources.enumerate() [
+          #block(breakable: false, above: if i == 0 { 0pt } else { 4.5pt }, below: 0pt)[
+            #grid(
+              columns: (1.4em, 1fr),
+              column-gutter: 2pt,
+              text(size: 8.2pt, fill: ink-muted, str(i + 1) + "."),
+              [
+                #text(size: 8.4pt, s.outlet + ", “" + s.title + ",” " + s.date + ".")
+                #linebreak()
+                #text(font: mono-font, size: 7.0pt, fill: ink-muted, s.url)
+              ],
+            )
+          ]
+        ]
       ]
     ]
     #if e.historical_note != "" [
-      #block(above: 3pt, below: 2pt)[*Historical note:* #e.historical_note]
+      #block(above: 4pt, below: 3pt)[*Historical note:* #e.historical_note]
     ]
     #if e.calibration_note != "" [
-      #block(above: 3pt, below: 2pt)[*Calibration:* #e.calibration_note]
+      #block(above: 3pt, below: 3pt)[*Calibration:* #e.calibration_note]
     ]
     #if e.extra_note != "" [
-      #block(above: 3pt, below: 2pt)[*Aside:* #e.extra_note]
-    ]
-    #if e.model_label != "" [
-      #block(above: 3pt, below: 0pt)[#text(size: 7.8pt, style: "italic", fill: ink-faint, "Model: " + e.model_label)]
+      #block(above: 3pt, below: 0pt)[*Aside:* #e.extra_note]
     ]
   ]
 ]

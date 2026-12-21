@@ -72,8 +72,11 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         # Endnotes
         '<hr style="border:none;border-top:1px solid #e2dfd8;margin:26px 0 16px 0;">',
         '<div style="font-size:13.5px;line-height:1.55;color:#55524b;">',
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin:0 0 8px 0;">Notes &amp; Sources</div>',
-        '<ul style="padding-left:1.2em;margin:0 0 10px 0;">',
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin:0 0 8px 0;">'
+        'Notes &amp; Sources'
+        + (f' <span style="text-transform:none;letter-spacing:0;font-style:italic;color:#8a867c;">&middot; {html.escape(model_label)}</span>' if model_label else '')
+        + '</div>',
+        '<ol style="padding-left:1.3em;margin:0 0 12px 0;">',
     ]
 
     for src in present.get("sources", []):
@@ -82,10 +85,9 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         sdate = html.escape(str(src["date"]))
         url = html.escape(str(src["url"]))
         parts.append(
-            f'<li style="margin-bottom:4px;"><a href="{url}" style="color:#7a4b2a;">{stitle}</a> '
-            f'— {outlet} ({sdate})</li>'
+            f'<li style="margin-bottom:6px;">{outlet}, &ldquo;<a href="{url}" style="color:#7a4b2a;">{stitle}</a>,&rdquo; {sdate}.</li>'
         )
-    parts.append("</ul>")
+    parts.append("</ol>")
 
     if endnotes.get("historical_note"):
         parts.append(
@@ -98,10 +100,6 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     if endnotes.get("extra_note"):
         parts.append(
             f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {html.escape(endnotes["extra_note"])}</p>'
-        )
-    if model_label:
-        parts.append(
-            f'<p style="margin:8px 0 0 0;font-size:12px;color:#8a867c;">Model: {html.escape(model_label)}</p>'
         )
 
     parts.append("</div></div>")
@@ -133,18 +131,17 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         future["text"].strip(),
         "",
         "---",
-        "NOTES & SOURCES",
+        "NOTES & SOURCES" + (f" · {model_label}" if model_label else ""),
     ]
-    for src in present.get("sources", []):
-        lines.append(f"- {src['title']} ({src['outlet']}, {src['date']}): {src['url']}")
+    for i, src in enumerate(present.get("sources", []), start=1):
+        lines.append(f"{i}. {src['outlet']}, \"{src['title']},\" {src['date']}.")
+        lines.append(f"   {src['url']}")
     if endnotes.get("historical_note"):
         lines.append(f"\nHistorical note: {endnotes['historical_note'].strip()}")
     if endnotes.get("calibration_note"):
         lines.append(f"\nCalibration: {endnotes['calibration_note'].strip()}")
     if endnotes.get("extra_note"):
         lines.append(f"\nAside: {endnotes['extra_note'].strip()}")
-    if model_label:
-        lines.append(f"\nModel: {model_label}")
     return "\n".join(lines) + "\n"
 
 
