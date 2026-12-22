@@ -39,3 +39,23 @@ Predictions made in January 2027 may look very different by January 2028—even 
   - Count of forecasts resolved in 2027 (and Brier score / hit rate if enough resolved)
   - Biggest upward/downward odds swings from Jan–Dec 2027
   - Odds distribution across the year (checking for overconfidence or clustering)
+
+---
+
+## 4. Paradigm Shifts, Small Friction & Cross-Domain Sensing (Post-Calibration)
+
+Notes for exploring how to surface early hints of **rule flips** and **states of exception** after watching the Dec 2026 baseline run—without narrowing the project's voice or range.
+
+### What we're feeling for
+- **Rule flips (polarity inversions):** Tacit social or economic assumptions reversing sign because AI collapses the cost of one side (e.g., `2026-12-21`: winning an AI off-switch turns *absence* of tech into the affluent credential). Often triggered when a remedy designed for the old rule accelerates the new one.
+- **States of exception (small, weird friction):** Ad-hoc patches where normal rulebooks break on contact with AI—an insurance exclusion, a union contract clause, a court's standing certification rule, a boarding school reverting to oral exams, a bankruptcy court improvising chat-log privacy. Prioritize these quiet anomalies alongside (not behind) top-of-the-fold regulatory news.
+
+### Prompting discipline: subtract as much as we add
+- **Do not stack rules** onto `CHARTER.md` or `runner/daily.py`—every extra instruction narrows the search distribution and pushes the model toward box-checking or formulaic "Today's Rule Flip!" tics.
+- **Swap and trim instead of bolting on:** When tuning after Dec 31, loosen wording that quietly biases toward big headlines (e.g., *"genuinely major"* in `CHARTER.md` §1) and trim instructions currently duplicated between `CHARTER.md` and `build_prompt` in `runner/daily.py` so the model has *more* breathing room, not less.
+- **Calibration baseline first:** Leave the current prompt untouched through Dec 21–31; simply mark which entries spark that "a rule is about to flip" jolt vs. which feel merely well-reported, so any edit is grounded in real examples.
+
+### Horizontal memory & closed-book monthly meta-analysis
+- `notebook/threads.md` tracks single storylines *vertically* over time. Paradigm shifts more often appear *horizontally*—when unrelated domains (e.g., courts, schools, hiring) independently invent the same awkward workaround in the same month.
+- **Closed-book guardrail:** Run a monthly synthesis strictly bounded to that month's ~30 entries—no web search, no pulling in outside threads, only citing dates and details already on the page. That constraint is what prevents grandiosity or punditry and keeps it grounded as a quiet cross-reference.
+- **Signposting vs. trusting the reader (decide after Jan–Feb):** An almanac's understated strength can be dulled if an editor taps the reader on the shoulder every 30 pages to explain the theme. Start by saving monthly notes privately (e.g. `notebook/monthly/`) for January and February, read them alongside the entries, and only add a restrained 1–2 page intro after each Month Opener in `book/template.typ` if they genuinely sharpen the book rather than explaining the joke.
