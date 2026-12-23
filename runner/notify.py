@@ -82,9 +82,8 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
 
     parts = [
         '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
-        f'<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6b6860;margin-bottom:4px;">'
-        f'{html.escape(human_date)}</div>',
-        f'<h1 style="font-size:24px;line-height:1.25;font-weight:normal;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
+        f'<div style="color:#6b6860;margin-bottom:4px;">{html.escape(human_date)}</div>',
+        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
         '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
     ]
 
@@ -94,9 +93,9 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         parts.extend([
             essay_html,
             f'<div style="margin:18px 0 4px 0;padding:10px 14px;border-left:2px solid #8a867c;background:#f8f7f4;">'
-            f'<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin-bottom:4px;">'
-            f'Forecast &middot; {html.escape(future_meta)}</div>'
-            f'<div style="font-style:italic;font-size:15px;line-height:1.5;color:#2b2a26;">{claim_html}</div>'
+            f'<div style="color:#6b6860;margin-bottom:4px;">'
+            f'<strong>Forecast</strong> &middot; {html.escape(future_meta)}</div>'
+            f'<div style="font-style:italic;color:#2b2a26;">{claim_html}</div>'
             f'</div>',
         ])
     else:
@@ -109,7 +108,7 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         future_html, _ = _escape_paragraphs(future["text"], "" if marked else gloss_term)
         dinkus = (
             '<div style="text-align:center;letter-spacing:0.45em;color:#8a867c;'
-            'font-size:13px;margin:16px 0 14px 0;">* * *</div>'
+            'margin:16px 0 14px 0;">* * *</div>'
         )
         parts.extend([
             present_html,
@@ -118,23 +117,23 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
             dinkus,
             f'<p style="margin:0 0 0.8em 0;padding-left:12px;border-left:2px solid #d4d0c8;font-style:italic;color:#2b2a26;">'
             f'{claim_html} '
-            f'<span style="font-style:normal;font-size:13px;color:#6b6860;">({html.escape(future_meta)})</span></p>',
+            f'<span style="font-style:normal;color:#6b6860;">({html.escape(future_meta)})</span></p>',
             future_html,
         ])
     if gloss_term and gloss_note:
         parts.append(
             '<p style="margin:14px 0 0 0;padding-top:8px;border-top:1px solid #eceae4;'
-            'font-size:13px;line-height:1.45;color:#6b6860;">'
-            f'<sup style="font-size:0.78em;">*</sup> <em>{html.escape(gloss_term)}:</em> '
+            'color:#6b6860;">'
+            f'<sup>*</sup> <em>{html.escape(gloss_term)}:</em> '
             f'{html.escape(gloss_note)}</p>'
         )
     parts.extend([
         # Endnotes
         '<hr style="border:none;border-top:1px solid #e2dfd8;margin:26px 0 16px 0;">',
-        '<div style="font-size:13.5px;line-height:1.55;color:#55524b;">',
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin:0 0 8px 0;">'
-        'Notes &amp; Sources'
-        + (f' <span style="text-transform:none;letter-spacing:0;font-style:italic;color:#8a867c;">&middot; {html.escape(model_label)}</span>' if model_label else '')
+        '<div style="color:#55524b;">',
+        '<div style="color:#6b6860;margin:0 0 8px 0;">'
+        '<strong>Notes &amp; Sources</strong>'
+        + (f' <span style="font-style:italic;color:#8a867c;">&middot; {html.escape(model_label)}</span>' if model_label else '')
         + '</div>',
         '<ol style="padding-left:1.3em;margin:0 0 12px 0;">',
     ])
