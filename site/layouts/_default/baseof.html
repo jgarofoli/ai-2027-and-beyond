@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }} — {{ .Site.Params.subtitle }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+  <link rel="stylesheet" href="{{ "style.css" | relURL }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }} (RSS)" href="{{ "index.xml" | absURL }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="masthead">
+        <a class="site-title" href="{{ "" | relURL }}">{{ .Site.Title }}</a>
+        <span class="site-subtitle">{{ .Site.Params.subtitle }}</span>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="{{ "entries/" | relURL }}"{{ if eq .Section "entries" }} class="active"{{ end }}>Archive</a>
+        <a href="{{ "calibration/" | relURL }}"{{ if eq .Section "calibration" }} class="active"{{ end }}>Calibration</a>
+        <a href="{{ "domains/" | relURL }}"{{ if eq .Data.Plural "domains" }} class="active"{{ end }}>Domains</a>
+        <a href="{{ "forecasts/" | relURL }}"{{ if eq .Layout "forecasts" }} class="active"{{ end }}>Forecasts</a>
+        <a href="{{ "sources/" | relURL }}"{{ if eq .Layout "sources" }} class="active"{{ end }}>Sources</a>
+        <a href="{{ "index.xml" | relURL }}">RSS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{{ .Site.Title }} &middot; {{ .Site.Params.author }} &middot; <a href="{{ "index.xml" | relURL }}">Full-text RSS</a></p>
+    </div>
+  </footer>
+</body>
+</html>

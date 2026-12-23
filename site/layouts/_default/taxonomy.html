@@ -1,0 +1,25 @@
+{{ define "main" }}
+  <header class="page-header">
+    <h1>Index by Domain</h1>
+    <p class="page-desc">All daily and calibration entries grouped by theme.</p>
+  </header>
+
+  {{ range .Data.Terms.Alphabetical }}
+    <section class="domain-group">
+      <h2>
+        <a href="{{ .Page.RelPermalink }}">{{ .Page.Title | replaceRE "-" " " | title }}</a>
+        <span class="group-count">{{ .Count }} {{ if eq .Count 1 }}entry{{ else }}entries{{ end }}</span>
+      </h2>
+      <ul class="entry-index compact">
+        {{ range .Pages }}
+          <li>
+            <span class="index-date">{{ .Params.short_date }}</span>
+            <div class="index-main">
+              <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+            </div>
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}

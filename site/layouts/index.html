@@ -1,0 +1,36 @@
+{{ define "main" }}
+  {{ $entries := where .Site.RegularPages "Section" "entries" }}
+  {{ with index $entries 0 }}
+    <article class="entry featured">
+      <header class="entry-header">
+        <h1><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
+        <div class="entry-meta">
+          <span>{{ .Params.dateline }}</span>
+          {{ with .Params.domain_label }} &middot; <a href="{{ printf "domains/%s/" (index $.Params.domains 0) | relURL }}">{{ . }}</a>{{ end }}
+        </div>
+      </header>
+      <div class="entry-body">
+        {{ .Content }}
+      </div>
+      <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
+    </article>
+  {{ end }}
+
+  {{ if gt (len $entries) 1 }}
+    <section class="archive-list">
+      <h2 class="section-heading">Recent Entries</h2>
+      <ul class="entry-index">
+        {{ range after 1 $entries }}
+          <li>
+            <span class="index-date">{{ .Params.short_date }}</span>
+            <div class="index-main">
+              <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+              {{ with .Params.domain_label }}<span class="index-domain">{{ . }}</span>{{ end }}
+              {{ with .Params.summary }}<p class="index-summary">{{ . }}</p>{{ end }}
+            </div>
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}

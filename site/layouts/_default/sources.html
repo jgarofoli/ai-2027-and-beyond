@@ -1,0 +1,19 @@
+{{ define "main" }}
+  <header class="page-header">
+    <h1>Directory of Sources</h1>
+    <p class="page-desc">Every publication, wire service, court docket, and primary institution cited in this chronicle.</p>
+  </header>
+
+  <dl class="sources-directory">
+    {{ range .Site.Data.sources }}
+      <dt>
+        <span class="source-name">{{ .outlet }}</span>
+        <span class="source-meta">{{ .type }} &middot; {{ .count }} {{ if eq .count 1 }}citation{{ else }}citations{{ end }}</span>
+      </dt>
+      <dd>
+        <span class="source-origin">Founded {{ .founded }} &middot; {{ .location }}.</span>
+        {{ .note }}
+      </dd>
+    {{ end }}
+  </dl>
+{{ end }}

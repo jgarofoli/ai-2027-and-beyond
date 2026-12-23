@@ -1,0 +1,24 @@
+{{ define "main" }}
+  <header class="page-header">
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.description }}<p class="page-desc">{{ . }}</p>{{ end }}
+  </header>
+
+  {{ $pages := .Pages }}
+  {{ if eq .Section "calibration" }}
+    {{ $pages = .Pages.ByWeight }}
+  {{ end }}
+
+  <ul class="entry-index">
+    {{ range $pages }}
+      <li>
+        <span class="index-date">{{ .Params.short_date }}</span>
+        <div class="index-main">
+          <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{ with .Params.domain_label }}<span class="index-domain">{{ . }}</span>{{ end }}
+          {{ with .Params.summary }}<p class="index-summary">{{ . }}</p>{{ end }}
+        </div>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}

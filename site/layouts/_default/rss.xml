@@ -1,0 +1,60 @@
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- $pages = where .Site.RegularPages "Section" "entries" -}}
+{{- else -}}
+  {{- $pages = .RegularPages -}}
+{{- end -}}
+{{- $limit := .Site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 -}}
+  {{- $pages = $pages | first $limit -}}
+{{- end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ .Site.Params.description }}</description>
+    <language>{{ .Site.LanguageCode }}</language>
+    {{- with .Site.Params.author }}
+    <managingEditor>{{ . }}</managingEditor>
+    {{- end }}
+    {{- if not .Date.IsZero }}
+    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    <item>
+      <title>{{ .Title }}</title>
+      <link>{{ .Permalink }}</link>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      <guid isPermaLink="true">{{ .Permalink }}</guid>
+      {{- with .Params.domain_label }}
+      <category>{{ . }}</category>
+      {{- end }}
+      <description>{{ printf "<![CDATA[%s" .Content | safeHTML }}
+      {{- if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note -}}
+        {{- printf "<hr><h3>Notes &amp; Sources</h3>" | safeHTML -}}
+        {{- with .Params.sources -}}
+          {{- printf "<ol>" | safeHTML -}}
+          {{- range . -}}
+            {{- printf "<li>%s, &ldquo;<a href=%q>%s</a>,&rdquo; %s.</li>" (.outlet | htmlEscape) .url (.title | htmlEscape) (.date | htmlEscape) | safeHTML -}}
+          {{- end -}}
+          {{- printf "</ol>" | safeHTML -}}
+        {{- end -}}
+        {{- with .Params.historical_note -}}
+          {{- printf "<p><strong>Historical note:</strong> %s</p>" (. | htmlEscape) | safeHTML -}}
+        {{- end -}}
+        {{- with .Params.calibration_note -}}
+          {{- printf "<p><strong>Calibration:</strong> %s</p>" (. | htmlEscape) | safeHTML -}}
+        {{- end -}}
+        {{- with .Params.extra_note -}}
+          {{- printf "<p><strong>Aside:</strong> %s</p>" (. | htmlEscape) | safeHTML -}}
+        {{- end -}}
+      {{- end -}}
+      {{- printf "]]>" | safeHTML }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

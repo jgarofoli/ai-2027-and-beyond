@@ -4,3 +4,9 @@ __pycache__/
 book/build/
 logs/
 .env
+site/content/
+site/data/
+site/public/
+site/resources/
+site/.bin/
+site/.hugo_build.lock
