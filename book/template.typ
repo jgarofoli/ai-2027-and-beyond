@@ -196,20 +196,35 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   #block(sticky: true, below: 6pt, above: 12pt)[
     #grid(
       columns: (1fr, auto),
-      text(size: 10pt, tracking: 0.06em, smallcaps("Model Bake-Off & Editorial Rewrites")),
+      text(size: 10pt, tracking: 0.06em, smallcaps("Calibration Chapter: Ten Dispatches")),
       text(size: 8.5pt, style: "italic", fill: ink-muted, str(data.bakeoff_entries.len()) + " entries"),
     )
     #v(2pt)
     #line(length: 100%, stroke: 0.3pt + rule-color)
   ]
   #for e in data.bakeoff_entries [
-    #block(below: 5.5pt, breakable: false)[
+    #block(below: 7pt, breakable: false)[
       #grid(
         columns: (5.6em, 1fr, auto),
         column-gutter: 8pt,
-        text(size: 7.8pt, fill: ink-muted, e.short_date),
-        text(size: 8.5pt, e.title + " ") + text(size: 7.5pt, style: "italic", fill: ink-faint, "(" + e.model_label + ")"),
-        context align(right, text(size: 8.5pt, entry-page(e.date))),
+        text(size: 8.0pt, fill: ink-muted, e.short_date),
+        [
+          #text(size: 8.8pt, e.title)
+          #v(2pt)
+          #text(size: 7.6pt, style: "italic", fill: ink-muted, e.summary)
+        ],
+        context align(right, text(size: 8.8pt, entry-page(e.date))),
+      )
+    ]
+  ]
+  #if data.bakeoff_synthesis != none [
+    #block(below: 7pt, above: 4pt, breakable: false)[
+      #grid(
+        columns: (5.6em, 1fr, auto),
+        column-gutter: 8pt,
+        text(size: 8.0pt, style: "italic", fill: ink-muted, "Afterword"),
+        text(size: 8.8pt, style: "italic", data.bakeoff_synthesis.title),
+        context align(right, text(size: 8.8pt, section-page(<sec-bakeoff-synthesis>))),
       )
     ]
   ]
@@ -332,14 +347,14 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 ]
 
 #if data.bakeoff_entries.len() > 0 [
-  // Special Calibration Chapter: Model Bake-Off & Editorial Rewrites
+  // Complete Calibration Chapter: Ten Dispatches + Horizontal Synthesis
   #cleardoublepage(weak: true)
   #metadata("bakeoff-opener") <display-page>
   #v(2.0in)
   #align(center)[
-    #text(size: 9.5pt, tracking: 0.14em, fill: ink-muted, smallcaps("Calibration Experiment · December 23, 2026"))
+    #text(size: 9.5pt, tracking: 0.14em, fill: ink-muted, smallcaps("Calibration Chapter · December 23, 2026"))
     #v(8pt)
-    #text(size: 21pt, tracking: 0.06em, smallcaps("Model Bake-Off & Rewrites"))
+    #text(size: 22pt, tracking: 0.06em, smallcaps("Ten Dispatches"))
     #v(12pt)
     #line(length: 1.2in, stroke: 0.45pt + ink-muted)
     #v(12pt)
@@ -347,18 +362,32 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
       #set text(size: 9pt, style: "italic", fill: ink-muted)
       #set par(justify: false, leading: 0.58em)
       #align(center)[
-        Ten blind-evaluated entries (five each from Gemini~4~Neon and Claude~Opus~5.6), paired back-to-back with their revised continuous-essay editions drafted by Neon-high and independently fact-checked by Claude~Opus~5.6.
+        Ten continuous-essay dispatches drafted in the revised format by Gemini~4~Neon and independently fact-checked by Claude~Opus~5.6, followed by a closed-book horizontal synthesis.
       ]
     ]
   ]
   #pagebreak()
   #metadata("blank-verso-bakeoff") <display-page>
   #pagebreak()
-  #metadata("Model Bake-Off & Rewrites") <section-marker>
+  #metadata("Ten Dispatches") <section-marker>
   #counter(footnote).update(0)
 
   #for (idx, e) in data.bakeoff_entries.enumerate() [
     #render-entry(e, is-first: idx == 0)
+  ]
+
+  #if data.bakeoff_synthesis != none [
+    #pagebreak()
+    #metadata("sec-bakeoff-synthesis") <sec-bakeoff-synthesis>
+    #block(breakable: false, sticky: true, above: 2pt, below: 11pt)[
+      #text(size: 13pt, weight: "semibold", fill: ink, data.bakeoff_synthesis.title)
+      #v(2.5pt)
+      #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(data.bakeoff_synthesis.subtitle))
+    ]
+    #for (i, p) in data.bakeoff_synthesis.paras.enumerate() [
+      #if i > 0 { parbreak() }
+      #p
+    ]
   ]
 ]
 

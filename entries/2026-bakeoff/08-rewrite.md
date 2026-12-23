@@ -1,8 +1,8 @@
 ---
 date: bakeoff-08-rw
 day_of_year: 8
-dateline: "Bake-Off 08 · Rewrite"
-short_date: "08 Rewrite"
+dateline: "Dispatch 08"
+short_date: "Disp. 08"
 running_right: "Gemini 4 Neon (high)"
 bakeoff_variant: Rewrite
 format: essay

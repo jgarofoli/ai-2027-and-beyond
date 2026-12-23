@@ -269,8 +269,25 @@ def main() -> None:
     entries = [_parse_entry_md(p, is_bakeoff=False) for p in md_files]
 
     bakeoff_dir = REPO_ROOT / "entries" / f"{year}-bakeoff"
-    bakeoff_files = sorted(bakeoff_dir.glob("*.md")) if bakeoff_dir.exists() else []
+    bakeoff_files = sorted(
+        p for p in bakeoff_dir.glob("*.md") if p.name != "synthesis.md"
+    ) if bakeoff_dir.exists() else []
     bakeoff_entries = [_parse_entry_md(p, is_bakeoff=True) for p in bakeoff_files]
+
+    bakeoff_synthesis = None
+    synth_path = bakeoff_dir / "synthesis.md"
+    if synth_path.exists():
+        sraw = synth_path.read_text(encoding="utf-8")
+        sm = re.match(r"^---\n(.*?)\n---\n(.*)$", sraw, re.DOTALL)
+        if sm:
+            sfm = yaml.safe_load(sm.group(1)) or {}
+            sbody = sm.group(2).strip()
+            bakeoff_synthesis = {
+                "title": _smart_quotes(str(sfm.get("title", "Synthesis"))),
+                "subtitle": _smart_quotes(str(sfm.get("subtitle", "Horizontal Synthesis"))),
+                "model_label": str(sfm.get("model_label", "")),
+                "paras": [_smart_quotes(p.strip()) for p in re.split(r"\n\s*\n", sbody) if p.strip()],
+            }
 
     months_map: Dict[int, List[Dict[str, Any]]] = {}
     for e in entries:
@@ -311,6 +328,7 @@ def main() -> None:
         "months": months,
         "entries": entries,
         "bakeoff_entries": bakeoff_entries,
+        "bakeoff_synthesis": bakeoff_synthesis,
         "all_entries": all_entries,
         "domains_index": domains_index,
         "sources_directory": sources_directory,
