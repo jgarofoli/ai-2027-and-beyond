@@ -260,23 +260,17 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 }
 
 #let render-entry(e, is-first: false) = {
-  if not is-first [
-    #block(breakable: false, sticky: true, above: 20pt, below: 12pt)[
-      #align(center, line(length: 1.15in, stroke: 0.35pt + rule-color))
-    ]
-  ]
-
-  // Compact, sticky Entry Header (never orphaned at bottom of a page)
-  block(breakable: false, sticky: true, above: if is-first { 2pt } else { 0pt }, below: 9pt)[
+  // Compact, sticky Entry Header: Title first, muted date/model byline below, no extra rules.
+  // Top spacing collapses naturally when an entry begins at the top of a page.
+  let fc-failed = e.fact_check != "" and e.fact_check != "pass" and e.fact_check != "revised"
+  block(breakable: false, sticky: true, above: if is-first { 2pt } else { 22pt }, below: 9pt)[
     #metadata(e.date) #label("entry-" + e.date)
-    #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(e.dateline + "  ·  " + e.running_right))
-    #if e.is_bakeoff and e.fact_check != "" [
-      #text(size: 7.4pt, style: "italic", fill: ink-faint, "  ·  fact-check: " + e.fact_check)
-    ]
+    #text(size: 13pt, weight: "semibold", fill: ink, e.title)
     #v(2.5pt)
-    #text(size: 13pt, weight: "regular", fill: ink, e.title)
-    #v(4.5pt)
-    #line(length: 0.45in, stroke: 0.4pt + ink-muted)
+    #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(e.dateline + "  ·  " + e.running_right))
+    #if fc-failed [
+      #text(size: 7.4pt, style: "italic", fill: ink-muted, "  ·  fact-check: " + e.fact_check)
+    ]
   ]
 
   if e.is_essay [
