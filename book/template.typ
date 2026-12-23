@@ -80,7 +80,7 @@
   if locs.len() > 0 { str(counter(page).at(locs.first().location()).first()) } else { "—" }
 }
 
-// Page setup: 6x9 US trade paperback, mirrored margins
+// Page setup: 6x9 US trade paperback, mirrored margins (continuous-flow chronicle)
 #set page(
   width: 6in,
   height: 9in,
@@ -91,41 +91,21 @@
     if is-display-page() or is-auto-blank-verso() or is-section-opener() { return none }
     let cur = here().page()
     let is-verso = calc.even(cur)
-    let backmatter = query(<backmatter-start>)
-    let in-backmatter = backmatter.len() > 0 and cur >= backmatter.first().location().page()
-    let active-entries = query(<entry-marker>).filter(m => m.location().page() <= cur)
-    if not in-backmatter and active-entries.len() > 0 {
-      let entry = active-entries.last().value
-      let date-el = text(size: 8.2pt, fill: ink-muted, tracking: 0.06em, smallcaps(entry.dateline))
-      let right-el = text(size: 7.8pt, fill: ink-faint, tracking: 0.05em, smallcaps(entry.running_right))
-      block(
-        width: 100%,
-        stroke: (bottom: 0.35pt + rule-color),
-        inset: (bottom: 4.5pt),
-        grid(
-          columns: (1fr, auto),
-          align: (left + bottom, right + bottom),
-          if is-verso { date-el } else { right-el },
-          if is-verso { right-el } else { date-el },
-        )
-      )
+    let sec-markers = query(<section-marker>).filter(m => m.location().page() <= cur)
+    let left-text = if sec-markers.len() > 0 {
+      upper(sec-markers.last().value)
     } else {
-      let sec-markers = query(<section-marker>).filter(m => m.location().page() <= cur)
-      let left-text = if sec-markers.len() > 0 {
-        upper(sec-markers.last().value)
-      } else {
-        upper(meta.title)
-      }
-      let right-text = upper(meta.title)
-      block(
-        width: 100%,
-        stroke: (bottom: 0.35pt + rule-color),
-        inset: (bottom: 4.5pt),
-        text(size: 8pt, fill: ink-muted, tracking: 0.06em, smallcaps(
-          if is-verso { align(left, left-text) } else { align(right, right-text) }
-        ))
-      )
+      upper(meta.title)
     }
+    let right-text = upper(meta.title)
+    block(
+      width: 100%,
+      stroke: (bottom: 0.35pt + rule-color),
+      inset: (bottom: 4.5pt),
+      text(size: 8pt, fill: ink-muted, tracking: 0.06em, smallcaps(
+        if is-verso { align(left, left-text) } else { align(right, right-text) }
+      ))
+    )
   },
   footer: context {
     if is-display-page() or is-auto-blank-verso() { return none }
@@ -279,35 +259,39 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   }
 }
 
-#let render-entry(e) = {
-  counter(footnote).update(0)
-  [#metadata((dateline: e.dateline, running_right: e.running_right, date: e.date)) <entry-marker>]
-  [#metadata(e.date) #label("entry-" + e.date)]
-
-  // Entry Title
-  block(breakable: false, sticky: true, above: 2pt, below: 12pt)[
-    #text(size: 14.5pt, weight: "regular", fill: ink, e.title)
-    #if e.is_bakeoff [
-      #v(2pt)
-      #text(size: 8pt, style: "italic", fill: ink-faint, e.bakeoff_variant + " · " + e.model_label + if e.fact_check != "" { " · Fact-check: " + e.fact_check } else { "" })
+#let render-entry(e, is-first: false) = {
+  if not is-first [
+    #block(breakable: false, sticky: true, above: 20pt, below: 12pt)[
+      #align(center, line(length: 1.15in, stroke: 0.35pt + rule-color))
     ]
-    #v(6pt)
-    #line(length: 0.55in, stroke: 0.45pt + ink-muted)
+  ]
+
+  // Compact, sticky Entry Header (never orphaned at bottom of a page)
+  block(breakable: false, sticky: true, above: if is-first { 2pt } else { 0pt }, below: 9pt)[
+    #metadata(e.date) #label("entry-" + e.date)
+    #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(e.dateline + "  ·  " + e.running_right))
+    #if e.is_bakeoff and e.fact_check != "" [
+      #text(size: 7.4pt, style: "italic", fill: ink-faint, "  ·  fact-check: " + e.fact_check)
+    ]
+    #v(2.5pt)
+    #text(size: 13pt, weight: "regular", fill: ink, e.title)
+    #v(4.5pt)
+    #line(length: 0.45in, stroke: 0.4pt + ink-muted)
   ]
 
   if e.is_essay [
-    // Continuous Economist-style essay (1-page or 2-page spread)
+    // Continuous Economist-style essay
     #render-paras(e.essay_paras, "essay", e.gloss_target, e.gloss_note)
 
     // Quiet Forecast ledger note at the bottom
-    #block(breakable: false, above: 13pt, below: 4pt, inset: (left: 10pt, y: 4pt), stroke: (left: 0.75pt + ink-muted))[
-      #set par(leading: 0.52em, spacing: 0.35em)
-      #text(size: 7.4pt, tracking: 0.08em, fill: ink-muted, smallcaps("Forecast · " + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%"))
+    #block(breakable: false, above: 10pt, below: 2pt, inset: (left: 10pt, y: 3.5pt), stroke: (left: 0.75pt + ink-muted))[
+      #set par(leading: 0.52em, spacing: 0.3em)
+      #text(size: 7.3pt, tracking: 0.08em, fill: ink-muted, smallcaps("Forecast · " + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%"))
       #linebreak()
       #if e.gloss_target != none and e.gloss_target.section == "future_claim" [
-        #text(size: 9.1pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]
+        #text(size: 9.0pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]
       ] else [
-        #text(size: 9.1pt, style: "italic", fill: ink, e.forecast_claim)
+        #text(size: 9.0pt, style: "italic", fill: ink, e.forecast_claim)
       ]
     ]
   ] else [
@@ -316,12 +300,12 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
     #dinkus()
     #render-paras(e.past_paras, "past", e.gloss_target, e.gloss_note)
     #dinkus()
-    #block(above: 9.5pt, below: 9.5pt, inset: (left: 10pt, y: 1.5pt), stroke: (left: 0.5pt + rule-color))[
+    #block(breakable: false, above: 8.5pt, below: 8.5pt, inset: (left: 10pt, y: 1.5pt), stroke: (left: 0.5pt + rule-color))[
       #set par(leading: 0.55em)
       #if e.gloss_target != none and e.gloss_target.section == "future_claim" [
-        #text(size: 9.4pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
+        #text(size: 9.2pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]#h(5pt)#box(text(size: 8.0pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
       ] else [
-        #text(size: 9.4pt, style: "italic", fill: ink, e.forecast_claim)#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
+        #text(size: 9.2pt, style: "italic", fill: ink, e.forecast_claim)#h(5pt)#box(text(size: 8.0pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
       ]
     ]
     #render-paras(e.future_paras, "future", e.gloss_target, e.gloss_note)
@@ -345,10 +329,11 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   #pagebreak()
   #metadata("blank-verso-" + m.name) <display-page>
   #pagebreak()
+  #metadata(m.name + " " + str(meta.year)) <section-marker>
+  #counter(footnote).update(0)
 
   #for (idx, e) in m.entries.enumerate() [
-    #if idx > 0 { pagebreak() }
-    #render-entry(e)
+    #render-entry(e, is-first: idx == 0)
   ]
 ]
 
@@ -375,10 +360,11 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   #pagebreak()
   #metadata("blank-verso-bakeoff") <display-page>
   #pagebreak()
+  #metadata("Model Bake-Off & Rewrites") <section-marker>
+  #counter(footnote).update(0)
 
   #for (idx, e) in data.bakeoff_entries.enumerate() [
-    #if idx > 0 { pagebreak() }
-    #render-entry(e)
+    #render-entry(e, is-first: idx == 0)
   ]
 ]
 

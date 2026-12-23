@@ -3,7 +3,7 @@ subtitle: "Calibration Prototype (Dec 2026)"
 author: "Justin Garofoli"
 year: 2026
 version_suffix: "cal-v1"
-edition_note: "Calibration Prototype — Page-a-Day Fit Test"
+edition_note: "Calibration Prototype — Continuous Flow & Model Bake-Off"
 trim:
   width: "6in"
   height: "9in"
