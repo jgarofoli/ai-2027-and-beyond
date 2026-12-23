@@ -91,18 +91,18 @@ def build_prompt(iso_date: str, cfg: Dict[str, Any], ledger: List[Dict[str, Any]
     d = dt.date.fromisoformat(iso_date)
     human_date = d.strftime("%A, %B %-d, %Y")
 
-    recent_entries = ledger[-14:]
-    recent_topics = "\n".join(
+    prior_entries = [r for r in ledger if r.get("date") != iso_date]
+    covered_topics = "\n".join(
         f"- {r.get('date')} ({r.get('domain')}): {r.get('title')} — news: {r.get('news_topic')}"
-        for r in recent_entries
+        for r in prior_entries[-365:]
     ) or "(none yet)"
 
     used_anchors = "\n".join(
         f"- {r.get('echo_year')}, {r.get('echo_place')}: {r.get('echo_subject')}"
-        for r in ledger[-120:]
+        for r in prior_entries[-365:]
     ) or "(none yet)"
 
-    recent_domains = [r.get("domain") for r in ledger[-5:] if r.get("domain")]
+    recent_domains = [r.get("domain") for r in prior_entries[-5:] if r.get("domain")]
     all_domains = cfg.get("domains", [])
     preferred_domains = [dom for dom in all_domains if dom not in recent_domains] or all_domains
 
@@ -127,14 +127,14 @@ Your only task is to research today's news via web search and return a single va
 - Entry date: {human_date} ({iso_date})
 - Total prose word budget across present.text + past.text + future.claim + future.text: target {tmin}-{tmax} words (STRICT HARD CAP: {hmax} words, minimum {hmin} words). Aim for ~110 words in present, ~100 words in past, ~105 words in future (including a crisp 15-28 word forecast claim).
 - Prefer one of these domains today (to keep variety across the week): {", ".join(preferred_domains)}
-- Do NOT repeat any recent news topic below:
-{recent_topics}
+- Do NOT repeat any previously covered news story below. Only revisit an ongoing storyline if there is a SUBSTANTIAL, concrete new development (e.g., a new court ruling, enacted law, empirical study, or major reversal — never commentary, reaction pieces, or minor follow-ups); if revisiting, use a distinct news_topic slug, cite new sources, and focus on what changed:
+{covered_topics}
 
 - Do NOT repeat any historical anchor already used:
 {used_anchors}
 
 === RESEARCH NOTEBOOK (for continuity & inspiration) ===
-Active threads we are watching:
+Active threads we are watching (for brief callbacks, or ONLY to revisit if a substantial new concrete development has broken — do not re-cover without major news):
 {threads_tail}
 
 Historical echo bank (pre-2020 precedents previously spotted — optional to draw from or add to):
@@ -143,11 +143,12 @@ Historical echo bank (pre-2020 precedents previously spotted — optional to dra
 === RESEARCH & WRITING PROCESS ===
 1. Use web search to find concrete AI-and-society news from the last 24-72 hours (around {human_date}). Look for real institutional, legal, labor, cultural, medical, educational, or infrastructural shifts — NOT benchmark horseraces or generic product hype.
 2. Verify the story with 1-3 real, specific https:// sources (prefer primary sources or major reporting). Do not invent URLs.
-3. Choose a sharp, specific historical precedent or contrast (exact year, place, named mechanism — avoid clichés).
-4. Formulate a concrete, testable forecast with a clear horizon, calibrated odds (5-95%), and causal mechanism.
-5. Write concise, high-value endnotes (historical citation/detail + calibration base rate / counter-argument).
-6. For notebook_updates: put ongoing 2026-2027 storylines in thread_note; put ONLY pre-2020 historical precedents in echo_bank_idea (leave empty string if none).
-7. Return ONLY the JSON object conforming to the schema.
+3. Choose a sharp, specific historical precedent, contrast, or inversion (exact year, place, named mechanism — avoid clichés, and vary beyond simple rhymes).
+4. Formulate a sharp, concrete forecast about a downstream cultural or everyday-life shift (a hop beyond the immediate sector reaction) — with a clear horizon, calibrated odds (10-90%), and the incentives or frictions that drive it.
+5. Leave gloss.term and gloss.note empty on most days; populate them only if the prose naturally uses a rare historical, period, or specialized term that warrants a brief (≤18-word) Norton-style footnote.
+6. Write concise, high-value endnotes (historical citation/detail + calibration base rate / counter-argument).
+7. For notebook_updates: put ongoing 2026-2027 storylines in thread_note; put ONLY pre-2020 historical precedents in echo_bank_idea (leave empty string if none).
+8. Return ONLY the JSON object conforming to the schema.
 """
 
 
@@ -257,7 +258,16 @@ def _resolve_sources(entry: Dict[str, Any]) -> None:
             src["url"] = resolved
 
 
-def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]:
+def _norm_url(url: str) -> str:
+    return url.strip().rstrip("/")
+
+
+def validate_entry(
+    entry: Dict[str, Any],
+    cfg: Dict[str, Any],
+    ledger: Optional[List[Dict[str, Any]]] = None,
+    iso_date: Optional[str] = None,
+) -> Dict[str, int]:
     required_top = ("title", "domain", "summary", "present", "past", "future", "endnotes", "notebook_updates")
     for k in required_top:
         if k not in entry:
@@ -272,6 +282,10 @@ def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]
     future_text = str(entry["future"]["text"]).strip()
     future_claim = str(entry["future"]["claim"]).strip()
 
+    gloss = entry.get("gloss") or {}
+    gloss_term = str(gloss.get("term", "")).strip()
+    gloss_note = str(gloss.get("note", "")).strip()
+
     all_text_fields = [
         entry["title"],
         entry["summary"],
@@ -279,6 +293,8 @@ def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]
         past_text,
         future_claim,
         future_text,
+        gloss_term,
+        gloss_note,
         entry["endnotes"].get("historical_note", ""),
         entry["endnotes"].get("calibration_note", ""),
         entry["endnotes"].get("extra_note", ""),
@@ -292,6 +308,15 @@ def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]
         if MARKDOWN_IMG_RE.search(s):
             raise ValueError(f"Disallowed markdown image detected in output: {s[:120]!r}")
 
+    if bool(gloss_term) != bool(gloss_note):
+        raise ValueError("gloss.term and gloss.note must either both be set or both be empty")
+    if gloss_term:
+        combined_prose = "\n".join([present_text, past_text, future_claim, future_text])
+        if gloss_term.lower() not in combined_prose.lower():
+            raise ValueError(f"gloss.term {gloss_term!r} does not appear in entry prose")
+        if _word_count(gloss_note) > 22:
+            raise ValueError(f"gloss.note too long ({_word_count(gloss_note)} words; max 22)")
+
     sources = entry["present"].get("sources", [])
     if not (1 <= len(sources) <= 3):
         raise ValueError(f"Expected 1-3 sources, got {len(sources)}")
@@ -301,6 +326,37 @@ def validate_entry(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, int]
             raise ValueError(f"Invalid source URL (must start with https://): {url!r}")
         if REDIRECT_HOST in url:
             log.warning("Source URL is still an unresolved grounding redirect: %s", url[:90])
+
+    # Anti-repetition checks against prior ledger rows
+    prior_rows = [r for r in (ledger or []) if not iso_date or r.get("date") != iso_date]
+    news_topic = str(entry["present"].get("news_topic", "")).strip().lower()
+    echo_subject = str(entry["past"].get("subject", "")).strip().lower()
+    prior_topics = {
+        str(r.get("news_topic", "")).strip().lower(): r.get("date")
+        for r in prior_rows
+        if r.get("news_topic")
+    }
+    if news_topic and news_topic in prior_topics:
+        raise ValueError(f"Duplicate news_topic {news_topic!r} (already covered on {prior_topics[news_topic]})")
+
+    prior_anchors = {
+        str(r.get("echo_subject", "")).strip().lower(): r.get("date")
+        for r in prior_rows
+        if r.get("echo_subject")
+    }
+    if echo_subject and echo_subject in prior_anchors:
+        raise ValueError(f"Duplicate historical anchor {echo_subject!r} (already used on {prior_anchors[echo_subject]})")
+
+    prior_urls = {
+        _norm_url(str(u)): r.get("date")
+        for r in prior_rows
+        for u in (r.get("source_urls") or [])
+        if u
+    }
+    for src in sources:
+        nu = _norm_url(str(src.get("url", "")))
+        if nu in prior_urls:
+            raise ValueError(f"Duplicate source URL {nu!r} (already cited on {prior_urls[nu]})")
 
     odds = entry["future"].get("odds_pct")
     if not isinstance(odds, int) or not (5 <= odds <= 95):
@@ -347,6 +403,9 @@ def render_markdown(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int], mo
     present = entry["present"]
     past = entry["past"]
     future = entry["future"]
+    gloss = entry.get("gloss") or {}
+    gloss_term = str(gloss.get("term", "")).strip()
+    gloss_note = str(gloss.get("note", "")).strip()
     endnotes = entry["endnotes"]
 
     lines: List[str] = [
@@ -367,8 +426,13 @@ def render_markdown(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int], mo
         f"word_count: {wc['total']}",
         f"model: {_yaml_quote(model_id)}",
         f"model_label: {_yaml_quote(model_label)}",
-        "sources:",
     ]
+    if gloss_term and gloss_note:
+        lines.extend([
+            f"gloss_term: {_yaml_quote(gloss_term)}",
+            f"gloss_note: {_yaml_quote(gloss_note)}",
+        ])
+    lines.append("sources:")
     for src in present["sources"]:
         lines.extend([
             f"  - title: {_yaml_quote(src['title'])}",
@@ -421,6 +485,7 @@ def _update_ledger(iso_date: str, entry: Dict[str, Any], wc: Dict[str, int], mod
         "title": entry["title"],
         "domain": entry["domain"],
         "news_topic": entry["present"]["news_topic"],
+        "source_urls": [_norm_url(str(s.get("url", ""))) for s in entry["present"].get("sources", []) if s.get("url")],
         "echo_year": str(entry["past"]["year"]),
         "echo_place": entry["past"]["place"],
         "echo_subject": entry["past"]["subject"],
@@ -590,7 +655,7 @@ def main() -> int:
     try:
         entry, envelope = _extract_entry_json(raw_stdout)
         _resolve_sources(entry)
-        wc = validate_entry(entry, cfg)
+        wc = validate_entry(entry, cfg, ledger=ledger, iso_date=iso_date)
     except Exception as exc:
         log.error("Validation failed for %s: %s", iso_date, exc)
         if not args.no_email:

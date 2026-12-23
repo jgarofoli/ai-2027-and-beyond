@@ -59,3 +59,12 @@ Notes for exploring how to surface early hints of **rule flips** and **states of
 - `notebook/threads.md` tracks single storylines *vertically* over time. Paradigm shifts more often appear *horizontally*—when unrelated domains (e.g., courts, schools, hiring) independently invent the same awkward workaround in the same month.
 - **Closed-book guardrail:** Run a monthly synthesis strictly bounded to that month's ~30 entries—no web search, no pulling in outside threads, only citing dates and details already on the page. That constraint is what prevents grandiosity or punditry and keeps it grounded as a quiet cross-reference.
 - **Signposting vs. trusting the reader (decide after Jan–Feb):** An almanac's understated strength can be dulled if an editor taps the reader on the shoulder every 30 pages to explain the theme. Start by saving monthly notes privately (e.g. `notebook/monthly/`) for January and February, read them alongside the entries, and only add a restrained 1–2 page intro after each Month Opener in `book/template.typ` if they genuinely sharpen the book rather than explaining the joke.
+
+---
+
+## 5. Multi-Model Rotation (Deferred Until Post-Calibration)
+
+- Hold off on mixing models while fine-tuning the prompt and voice with `gemini-4-neon-high`.
+- `/home/justing/.local/bin/claude` is already installed and signed in on `garage`.
+- When ready, add a small provider dispatch (`agy` vs. `claude`) in `runner/daily.py`—preserving the isolated empty temp dir, `--json-schema`, web search, and sanitized env—plus a day-based rotation in `config.json` to alternate between Neon and Claude Opus 5.6.
+- `model` and `model_label` are already wired into entry frontmatter, `meta/ledger.jsonl`, the daily email header, and the book's `Notes & Sources`, so alternating authors will show up cleanly without extra plumbing.

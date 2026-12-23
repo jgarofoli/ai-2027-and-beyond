@@ -10,6 +10,7 @@
     "present",
     "past",
     "future",
+    "gloss",
     "endnotes",
     "notebook_updates"
   ],
@@ -120,7 +121,7 @@
           "type": "string",
           "minLength": 15,
           "maxLength": 220,
-          "description": "Single crisp sentence (15-28 words) predicting a concrete societal, cultural, behavioral, or economic shift (not merely a law or corporate policy)."
+          "description": "Single crisp sentence (15-28 words) predicting a downstream cultural, behavioral, or everyday-life shift (not merely a law, policy, or 1-hop sector reaction)."
         },
         "horizon": {
           "type": "string",
@@ -132,6 +133,23 @@
           "type": "integer",
           "minimum": 5,
           "maximum": 95
+        }
+      }
+    },
+    "gloss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "note"],
+      "properties": {
+        "term": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional rare historical, period, or specialized term appearing verbatim in the prose (empty string on most days)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Plain 1-sentence lexical gloss (max 18 words, no commentary or citations). Empty string when term is empty."
         }
       }
     },

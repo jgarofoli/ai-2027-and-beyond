@@ -8,6 +8,7 @@ import html
 import json
 import logging
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -24,12 +25,41 @@ def load_config() -> Dict[str, Any]:
         return json.load(fh)
 
 
-def _escape_paragraphs(text: str) -> str:
+def _inject_gloss_html(text: str, term: str) -> tuple[str, bool]:
+    """Escape text for HTML and append <sup>*</sup> after first case-insensitive match of term."""
+    if not term:
+        return html.escape(text).replace("\n", "<br>"), False
+    m = re.search(re.escape(term), text, re.IGNORECASE)
+    if not m:
+        return html.escape(text).replace("\n", "<br>"), False
+    before = html.escape(text[:m.start()]).replace("\n", "<br>")
+    matched = html.escape(m.group(0))
+    after = html.escape(text[m.end():]).replace("\n", "<br>")
+    return f'{before}{matched}<sup style="font-size:0.72em;color:#6b6860;">*</sup>{after}', True
+
+
+def _inject_gloss_text(text: str, term: str) -> tuple[str, bool]:
+    if not term:
+        return text, False
+    m = re.search(re.escape(term), text, re.IGNORECASE)
+    if not m:
+        return text, False
+    return f"{text[:m.end()]}*{text[m.end():]}", True
+
+
+def _escape_paragraphs(text: str, gloss_term: str = "") -> tuple[str, bool]:
     paras = [p.strip() for p in text.strip().split("\n\n") if p.strip()]
-    return "\n".join(
-        f'<p style="margin:0 0 0.95em 0;">{html.escape(p).replace(chr(10), "<br>")}</p>'
-        for p in paras
-    )
+    out = []
+    marked = False
+    for p in paras:
+        if gloss_term and not marked:
+            rendered, hit = _inject_gloss_html(p, gloss_term)
+            if hit:
+                marked = True
+        else:
+            rendered = html.escape(p).replace("\n", "<br>")
+        out.append(f'<p style="margin:0 0 0.95em 0;">{rendered}</p>')
+    return "\n".join(out), marked
 
 
 def _format_human_date(iso_date: str) -> str:
@@ -44,8 +74,19 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     present = entry["present"]
     past = entry["past"]
     future = entry["future"]
+    gloss = entry.get("gloss") or {}
+    gloss_term = str(gloss.get("term", "")).strip()
+    gloss_note = str(gloss.get("note", "")).strip()
     endnotes = entry["endnotes"]
     future_meta = f"{future['horizon']} · {future['odds_pct']}%"
+
+    present_html, marked = _escape_paragraphs(present["text"], gloss_term)
+    past_html, hit = _escape_paragraphs(past["text"], "" if marked else gloss_term)
+    marked = marked or hit
+    claim_html, hit = _inject_gloss_html(future["claim"], "" if marked else gloss_term)
+    marked = marked or hit
+    future_html, hit = _escape_paragraphs(future["text"], "" if marked else gloss_term)
+    marked = marked or hit
 
     dinkus = (
         '<div style="text-align:center;letter-spacing:0.45em;color:#8a867c;'
@@ -59,16 +100,25 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         f'<h1 style="font-size:24px;line-height:1.25;font-weight:normal;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
         '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
         # Part 1: Present
-        _escape_paragraphs(present["text"]),
+        present_html,
         dinkus,
         # Part 2: Past
-        _escape_paragraphs(past["text"]),
+        past_html,
         dinkus,
         # Part 3: Future
         f'<p style="margin:0 0 0.8em 0;padding-left:12px;border-left:2px solid #d4d0c8;font-style:italic;color:#2b2a26;">'
-        f'{html.escape(future["claim"])} '
+        f'{claim_html} '
         f'<span style="font-style:normal;font-size:13px;color:#6b6860;">({html.escape(future_meta)})</span></p>',
-        _escape_paragraphs(future["text"]),
+        future_html,
+    ]
+    if gloss_term and gloss_note:
+        parts.append(
+            '<p style="margin:14px 0 0 0;padding-top:8px;border-top:1px solid #eceae4;'
+            'font-size:13px;line-height:1.45;color:#6b6860;">'
+            f'<sup style="font-size:0.78em;">*</sup> <em>{html.escape(gloss_term)}:</em> '
+            f'{html.escape(gloss_note)}</p>'
+        )
+    parts.extend([
         # Endnotes
         '<hr style="border:none;border-top:1px solid #e2dfd8;margin:26px 0 16px 0;">',
         '<div style="font-size:13.5px;line-height:1.55;color:#55524b;">',
@@ -77,7 +127,7 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         + (f' <span style="text-transform:none;letter-spacing:0;font-style:italic;color:#8a867c;">&middot; {html.escape(model_label)}</span>' if model_label else '')
         + '</div>',
         '<ol style="padding-left:1.3em;margin:0 0 12px 0;">',
-    ]
+    ])
 
     for src in present.get("sources", []):
         stitle = html.escape(str(src["title"]))
@@ -111,28 +161,42 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     present = entry["present"]
     past = entry["past"]
     future = entry["future"]
+    gloss = entry.get("gloss") or {}
+    gloss_term = str(gloss.get("term", "")).strip()
+    gloss_note = str(gloss.get("note", "")).strip()
     endnotes = entry["endnotes"]
+
+    p_text, marked = _inject_gloss_text(present["text"].strip(), gloss_term)
+    pa_text, hit = _inject_gloss_text(past["text"].strip(), "" if marked else gloss_term)
+    marked = marked or hit
+    c_text, hit = _inject_gloss_text(future["claim"].strip(), "" if marked else gloss_term)
+    marked = marked or hit
+    f_text, _ = _inject_gloss_text(future["text"].strip(), "" if marked else gloss_term)
 
     lines: List[str] = [
         human_date,
         entry["title"],
         "=" * min(len(entry["title"]), 64),
         "",
-        present["text"].strip(),
+        p_text,
         "",
         "* * *",
         "",
-        past["text"].strip(),
+        pa_text,
         "",
         "* * *",
         "",
-        f"{future['claim'].strip()} ({future['horizon']} · {future['odds_pct']}%)",
+        f"{c_text} ({future['horizon']} · {future['odds_pct']}%)",
         "",
-        future["text"].strip(),
+        f_text,
+    ]
+    if gloss_term and gloss_note:
+        lines.extend(["", f"* {gloss_term}: {gloss_note}"])
+    lines.extend([
         "",
         "---",
         "NOTES & SOURCES" + (f" · {model_label}" if model_label else ""),
-    ]
+    ])
     for i, src in enumerate(present.get("sources", []), start=1):
         lines.append(f"{i}. {src['outlet']}, \"{src['title']},\" {src['date']}.")
         lines.append(f"   {src['url']}")

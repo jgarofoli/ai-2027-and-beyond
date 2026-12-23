@@ -34,6 +34,22 @@ def _git_short_hash() -> str:
         return "uncommitted"
 
 
+def _smart_quotes(text: str) -> str:
+    """Convert straight ASCII quotes in prose to typographic curly quotes."""
+    if not text:
+        return text
+    # Double quotes: opening after start, whitespace, or opening punctuation/dash
+    text = re.sub(r'(^|[\s(\[{—–/])"', r"\1“", text)
+    text = text.replace('"', "”")
+    # Single quotes: decade abbreviations like '90s use right single quote
+    text = re.sub(r"(^|[\s(\[{—–/])'(?=\d)", r"\1’", text)
+    # Opening single quote before a letter
+    text = re.sub(r"(^|[\s(\[{—–/])'", r"\1‘", text)
+    # All remaining single quotes / apostrophes
+    text = text.replace("'", "’")
+    return text
+
+
 def _parse_entry_md(path: Path) -> Dict[str, Any]:
     raw = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.DOTALL)
@@ -58,7 +74,7 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         sections[current_key] = "\n".join(buf).strip()
 
     def _paras(text: str) -> List[str]:
-        return [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
+        return [_smart_quotes(p.strip()) for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
 
     # Parse endnote labeled paragraphs
     endnote_raw = sections.get("endnotes", "")
@@ -73,8 +89,47 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         elif para.startswith("**Aside:**"):
             extra_note = para.replace("**Aside:**", "", 1).strip()
 
+    sources_clean = []
+    for s in (fm.get("sources") or []):
+        s_copy = dict(s)
+        if "title" in s_copy and isinstance(s_copy["title"], str):
+            s_copy["title"] = _smart_quotes(s_copy["title"])
+        if "outlet" in s_copy and isinstance(s_copy["outlet"], str):
+            s_copy["outlet"] = _smart_quotes(s_copy["outlet"])
+        sources_clean.append(s_copy)
+
     iso_date = str(fm["date"])
     d = dt.date.fromisoformat(iso_date)
+
+    present_paras = _paras(sections.get("present", ""))
+    past_paras = _paras(sections.get("past", ""))
+    future_paras = _paras(sections.get("future", ""))
+    forecast_claim = _smart_quotes(str(fm.get("forecast_claim", "")))
+
+    gloss_term = _smart_quotes(str(fm.get("gloss_term", "")).strip())
+    gloss_note = _smart_quotes(str(fm.get("gloss_note", "")).strip())
+    gloss_target = None
+    if gloss_term and gloss_note:
+        pat = re.compile(re.escape(gloss_term), re.IGNORECASE)
+        for sec_name, plist in (
+            ("present", present_paras),
+            ("past", past_paras),
+            ("future_claim", [forecast_claim]),
+            ("future", future_paras),
+        ):
+            for idx, para in enumerate(plist):
+                hit = pat.search(para)
+                if hit:
+                    gloss_target = {
+                        "section": sec_name,
+                        "para_idx": idx,
+                        "before": para[:hit.start()],
+                        "match": hit.group(0),
+                        "after": para[hit.end():],
+                    }
+                    break
+            if gloss_target:
+                break
 
     return {
         "date": iso_date,
@@ -85,23 +140,26 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         "day_of_year": int(fm.get("day_of_year", d.timetuple().tm_yday)),
         "dateline": d.strftime("%a, %b %-d, %Y"),
         "short_date": d.strftime("%b %-d %a"),
-        "title": str(fm.get("title", "")),
+        "title": _smart_quotes(str(fm.get("title", ""))),
         "domain": str(fm.get("domain", "")).replace("-", " "),
-        "summary": str(fm.get("summary", "")),
-        "present_paras": _paras(sections.get("present", "")),
-        "past_paras": _paras(sections.get("past", "")),
-        "future_paras": _paras(sections.get("future", "")),
+        "summary": _smart_quotes(str(fm.get("summary", ""))),
+        "present_paras": present_paras,
+        "past_paras": past_paras,
+        "future_paras": future_paras,
         "echo_year": str(fm.get("echo_year", "")),
         "echo_place": str(fm.get("echo_place", "")),
         "echo_subject": str(fm.get("echo_subject", "")),
         "echo_relation": str(fm.get("echo_relation", "")),
-        "forecast_claim": str(fm.get("forecast_claim", "")),
+        "forecast_claim": forecast_claim,
         "forecast_horizon": str(fm.get("forecast_horizon", "")),
         "forecast_odds_pct": int(fm.get("forecast_odds_pct", 50)),
         "word_count": int(fm.get("word_count", 0)),
         "model": str(fm.get("model", "")),
         "model_label": str(fm.get("model_label", fm.get("model", ""))),
-        "sources": fm.get("sources") or [],
+        "gloss_term": gloss_term,
+        "gloss_note": gloss_note,
+        "gloss_target": gloss_target,
+        "sources": sources_clean,
         "historical_note": historical_note,
         "calibration_note": calibration_note,
         "extra_note": extra_note,
