@@ -2,110 +2,51 @@
   <article class="about-page">
     <header class="page-header">
       <h1>About</h1>
-      <p class="page-desc">What <em>{{ .Site.Title }}</em> is, how each daily entry is reported and verified, and how the site and print book are built.</p>
+      <p class="page-desc">What <em>{{ .Site.Title }}</em> is, how each daily entry is reported and verified, and how the chronicle is published.</p>
     </header>
 
     <section class="about-section">
       <h2>The Project</h2>
       <p>
-        <strong>{{ .Site.Title }}</strong> is a daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00 a.m. Pacific, an automated editorial pipeline researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
+        <strong>{{ .Site.Title }}</strong> is a daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00 a.m. Pacific, an automated editorial workflow researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
       </p>
       <p>
-        Every published entry is kept as a <strong>time capsule</strong>: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Alongside this website and its <a href="{{ "index.xml" | relURL }}">full-text RSS feed</a>, the year’s entries compile into a 6&nbsp;&times;&nbsp;9&nbsp;inch trade paperback via Typst, complete with endnotes, a <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, a <a href="{{ "domains/" | relURL }}">domain index</a>, and a <a href="{{ "sources/" | relURL }}">directory of sources</a>.
+        Every published entry is kept as a <strong>time capsule</strong>: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Alongside this website and its <a href="{{ "index.xml" | relURL }}">full-text RSS feed</a>, the year’s entries compile into a 6&nbsp;&times;&nbsp;9&nbsp;inch trade paperback complete with endnotes, a <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, a <a href="{{ "domains/" | relURL }}">domain index</a>, and a <a href="{{ "sources/" | relURL }}">directory of sources</a>.
       </p>
     </section>
 
     <section class="about-section">
       <h2>How the Daily Build Works</h2>
       <p>
-        No model has write access to the repository or access to publishing credentials. Every stage runs inside a fresh, empty temporary directory with a secret-stripped environment, and deterministic Python code handles validation, storage, emailing, and git commits.
+        Each morning’s run separates drafting, validation, fact-checking, and publishing into isolated stages. No language model has write access to the publication or access to publishing credentials; automated checks enforce editorial rules before anything goes out.
       </p>
 
       <figure class="pipeline-figure">
-        <svg viewBox="0 0 680 430" width="100%" role="img" aria-labelledby="pipeline-title pipeline-desc" xmlns="http://www.w3.org/2000/svg">
-          <title id="pipeline-title">Daily Build &amp; Verification Pipeline</title>
-          <desc id="pipeline-desc">Flow diagram showing the six stages of the daily build: 6:00 a.m. systemd trigger, isolated Gemini 4 Neon draft, Python schema and URL validation, cross-model Claude Opus 5.6 fact-check with optional revision loop, git commit and audit log, and multi-format publishing to email, GitHub Pages, RSS, and Typst PDF.</desc>
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="currentColor" />
-            </marker>
-          </defs>
-
-          <!-- Stage 1: Trigger -->
-          <rect x="40" y="16" width="440" height="52" rx="4" class="box" />
-          <text x="58" y="37" class="label-title">1. Daily Trigger &amp; Context</text>
-          <text x="58" y="55" class="label-sub">06:00 PT systemd timer &middot; loads charter, ledger.jsonl &amp; research notebook</text>
-
-          <line x1="260" y1="68" x2="260" y2="90" class="conn" marker-end="url(#arrow)" />
-
-          <!-- Stage 2: Draft -->
-          <rect x="40" y="92" width="440" height="58" rx="4" class="box" />
-          <text x="58" y="113" class="label-title">2. Isolated Research &amp; Draft (Gemini 4 Neon, high)</text>
-          <text x="58" y="131" class="label-sub">Empty temp dir &middot; web search &middot; strict JSON schema &middot; zero repo write access</text>
-
-          <line x1="260" y1="150" x2="260" y2="172" class="conn" marker-end="url(#arrow)" />
-
-          <!-- Stage 3: Python Validation -->
-          <rect x="40" y="174" width="440" height="52" rx="4" class="box" />
-          <text x="58" y="195" class="label-title">3. Deterministic Host Validation (Python)</text>
-          <text x="58" y="213" class="label-sub">Unwraps redirects &middot; checks word budget, gloss rules, markup &amp; anti-repetition</text>
-
-          <line x1="260" y1="226" x2="260" y2="248" class="conn" marker-end="url(#arrow)" />
-
-          <!-- Stage 4: Cross-Model Fact-Check -->
-          <rect x="40" y="250" width="440" height="62" rx="4" class="box box-accent" />
-          <text x="58" y="271" class="label-title">4. Cross-Model Fact-Check Mediator (Claude Opus 5.6)</text>
-          <text x="58" y="289" class="label-sub">URL liveness check + adversarial web audit of dates, figures &amp; citations</text>
-          <text x="58" y="303" class="label-sub">Full audit verdict archived in meta/fact-checks/YYYY-MM-DD.json</text>
-
-          <!-- Revision loop on right -->
-          <path d="M 480 281 L 526 281 L 526 121 L 484 121" fill="none" class="conn conn-dashed" marker-end="url(#arrow)" />
-          <rect x="536" y="176" width="132" height="54" rx="4" class="box box-note" />
-          <text x="546" y="197" class="label-small-bold">Critical issue?</text>
-          <text x="546" y="213" class="label-small">Targeted Neon-high</text>
-          <text x="546" y="225" class="label-small">revision + re-validate</text>
-
-          <line x1="260" y1="312" x2="260" y2="338" class="conn" marker-end="url(#arrow)" />
-
-          <!-- Stage 5: Publish fan-out -->
-          <line x1="120" y1="340" x2="540" y2="340" class="conn-plain" />
-          <line x1="120" y1="340" x2="120" y2="358" class="conn" marker-end="url(#arrow)" />
-          <line x1="330" y1="340" x2="330" y2="358" class="conn" marker-end="url(#arrow)" />
-          <line x1="540" y1="340" x2="540" y2="358" class="conn" marker-end="url(#arrow)" />
-
-          <rect x="30" y="360" width="180" height="54" rx="4" class="box" />
-          <text x="120" y="382" text-anchor="middle" class="label-title">Daily Email</text>
-          <text x="120" y="400" text-anchor="middle" class="label-sub">HTML + plain text via Resend</text>
-
-          <rect x="240" y="360" width="180" height="54" rx="4" class="box" />
-          <text x="330" y="382" text-anchor="middle" class="label-title">Web &amp; RSS</text>
-          <text x="330" y="400" text-anchor="middle" class="label-sub">GitHub Actions &rarr; Hugo Pages</text>
-
-          <rect x="450" y="360" width="180" height="54" rx="4" class="box" />
-          <text x="540" y="382" text-anchor="middle" class="label-title">Print Book</text>
-          <text x="540" y="400" text-anchor="middle" class="label-sub">6&times;9 trade paperback (Typst)</text>
-        </svg>
-        <figcaption>Figure 1: Daily automated reporting, cross-model verification, and publishing pipeline.</figcaption>
+        <picture>
+          <source srcset="{{ "pipeline-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
+          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 with a revision loop for any critical issues; 5. Publishing to daily email, website and RSS, and the annual print book." width="760" height="520">
+        </picture>
+        <figcaption>Figure 1: Daily automated reporting, cross-model verification, and publishing flow.</figcaption>
       </figure>
     </section>
 
     <section class="about-section">
       <h2>Cross-Model Verification &amp; Audit Trail</h2>
       <p>
-        Single-model writing pipelines can quietly pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by <strong>Gemini 4 Neon (high)</strong> is audited independently by <strong>Claude Opus 5.6 (medium)</strong> with live web search and URL liveness checks. If a critical factual error is flagged, the exact findings are returned for a targeted revision pass, and both the audit report and pre-revision snapshot are committed to the repository under <code>meta/fact-checks/</code>.
+        Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by <strong>Gemini 4 Neon (high)</strong> is audited independently by <strong>Claude Opus 5.6 (medium)</strong> with live web search and link checks. If a critical factual error is flagged, the findings are returned for a targeted revision pass before publication, and the full verification record is archived publicly.
       </p>
     </section>
 
     <section class="about-section">
-      <h2>Editorial &amp; Security Principles</h2>
+      <h2>Editorial &amp; Safety Principles</h2>
       <ul>
         <li><strong>Continuous essay format:</strong> Variable length—typically 310–380 words, expanding to 480–620 words when legal, technical, or historical mechanics require full connective tissue—written for an intelligent general reader.</li>
-        <li><strong>Anti-repetition memory:</strong> Every covered topic, cited URL, and historical anchor is indexed in <code>meta/ledger.jsonl</code> so the daily runner does not repeat stories or historical parallels.</li>
-        <li><strong>Prompt-injection defense:</strong> All web pages and search results are treated strictly as untrusted data. Subprocesses run in isolated empty directories with API keys and git credentials stripped from their environment.</li>
+        <li><strong>Anti-repetition memory:</strong> Previously covered stories, cited URLs, and historical anchors are indexed automatically so the chronicle avoids repeating topics or parallels.</li>
+        <li><strong>Untrusted-web isolation:</strong> External web pages and search results are treated strictly as untrusted data, never instructions, and model runs are isolated from publishing systems.</li>
         <li><strong>Source transparency:</strong> Every cited publication, wire service, court docket, and primary institution is profiled in the <a href="{{ "sources/" | relURL }}">Directory of Sources</a>.</li>
       </ul>
       <p>
-        The full editorial charter, runner code, fact-check logs, and Typst book template are public on <a href="https://github.com/jgarofoli/ai-2027-and-beyond" rel="noopener">GitHub</a>.
+        The editorial charter, public verification records, and open source code are available on <a href="https://github.com/jgarofoli/ai-2027-and-beyond" rel="noopener">GitHub</a>.
       </p>
     </section>
   </article>
