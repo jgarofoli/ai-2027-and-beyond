@@ -72,26 +72,13 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     title = str(entry.get("title", ""))
 
     present = entry["present"]
-    past = entry["past"]
     future = entry["future"]
     gloss = entry.get("gloss") or {}
     gloss_term = str(gloss.get("term", "")).strip()
     gloss_note = str(gloss.get("note", "")).strip()
     endnotes = entry["endnotes"]
     future_meta = f"{future['horizon']} · {future['odds_pct']}%"
-
-    present_html, marked = _escape_paragraphs(present["text"], gloss_term)
-    past_html, hit = _escape_paragraphs(past["text"], "" if marked else gloss_term)
-    marked = marked or hit
-    claim_html, hit = _inject_gloss_html(future["claim"], "" if marked else gloss_term)
-    marked = marked or hit
-    future_html, hit = _escape_paragraphs(future["text"], "" if marked else gloss_term)
-    marked = marked or hit
-
-    dinkus = (
-        '<div style="text-align:center;letter-spacing:0.45em;color:#8a867c;'
-        'font-size:13px;margin:16px 0 14px 0;">* * *</div>'
-    )
+    is_essay = bool(str(entry.get("essay", "")).strip())
 
     parts = [
         '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
@@ -99,18 +86,41 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         f'{html.escape(human_date)}</div>',
         f'<h1 style="font-size:24px;line-height:1.25;font-weight:normal;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
         '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
-        # Part 1: Present
-        present_html,
-        dinkus,
-        # Part 2: Past
-        past_html,
-        dinkus,
-        # Part 3: Future
-        f'<p style="margin:0 0 0.8em 0;padding-left:12px;border-left:2px solid #d4d0c8;font-style:italic;color:#2b2a26;">'
-        f'{claim_html} '
-        f'<span style="font-style:normal;font-size:13px;color:#6b6860;">({html.escape(future_meta)})</span></p>',
-        future_html,
     ]
+
+    if is_essay:
+        essay_html, marked = _escape_paragraphs(str(entry["essay"]), gloss_term)
+        claim_html, _ = _inject_gloss_html(future["claim"], "" if marked else gloss_term)
+        parts.extend([
+            essay_html,
+            f'<div style="margin:18px 0 4px 0;padding:10px 14px;border-left:2px solid #8a867c;background:#f8f7f4;">'
+            f'<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:10.5px;letter-spacing:0.08em;text-transform:uppercase;color:#6b6860;margin-bottom:4px;">'
+            f'Forecast &middot; {html.escape(future_meta)}</div>'
+            f'<div style="font-style:italic;font-size:15px;line-height:1.5;color:#2b2a26;">{claim_html}</div>'
+            f'</div>',
+        ])
+    else:
+        past = entry["past"]
+        present_html, marked = _escape_paragraphs(present["text"], gloss_term)
+        past_html, hit = _escape_paragraphs(past["text"], "" if marked else gloss_term)
+        marked = marked or hit
+        claim_html, hit = _inject_gloss_html(future["claim"], "" if marked else gloss_term)
+        marked = marked or hit
+        future_html, _ = _escape_paragraphs(future["text"], "" if marked else gloss_term)
+        dinkus = (
+            '<div style="text-align:center;letter-spacing:0.45em;color:#8a867c;'
+            'font-size:13px;margin:16px 0 14px 0;">* * *</div>'
+        )
+        parts.extend([
+            present_html,
+            dinkus,
+            past_html,
+            dinkus,
+            f'<p style="margin:0 0 0.8em 0;padding-left:12px;border-left:2px solid #d4d0c8;font-style:italic;color:#2b2a26;">'
+            f'{claim_html} '
+            f'<span style="font-style:normal;font-size:13px;color:#6b6860;">({html.escape(future_meta)})</span></p>',
+            future_html,
+        ])
     if gloss_term and gloss_note:
         parts.append(
             '<p style="margin:14px 0 0 0;padding-top:8px;border-top:1px solid #eceae4;'
@@ -159,37 +169,49 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
 def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model_label: str = "") -> str:
     human_date = _format_human_date(iso_date)
     present = entry["present"]
-    past = entry["past"]
     future = entry["future"]
     gloss = entry.get("gloss") or {}
     gloss_term = str(gloss.get("term", "")).strip()
     gloss_note = str(gloss.get("note", "")).strip()
     endnotes = entry["endnotes"]
-
-    p_text, marked = _inject_gloss_text(present["text"].strip(), gloss_term)
-    pa_text, hit = _inject_gloss_text(past["text"].strip(), "" if marked else gloss_term)
-    marked = marked or hit
-    c_text, hit = _inject_gloss_text(future["claim"].strip(), "" if marked else gloss_term)
-    marked = marked or hit
-    f_text, _ = _inject_gloss_text(future["text"].strip(), "" if marked else gloss_term)
+    is_essay = bool(str(entry.get("essay", "")).strip())
 
     lines: List[str] = [
         human_date,
         entry["title"],
         "=" * min(len(entry["title"]), 64),
         "",
-        p_text,
-        "",
-        "* * *",
-        "",
-        pa_text,
-        "",
-        "* * *",
-        "",
-        f"{c_text} ({future['horizon']} · {future['odds_pct']}%)",
-        "",
-        f_text,
     ]
+
+    if is_essay:
+        e_text, marked = _inject_gloss_text(str(entry["essay"]).strip(), gloss_term)
+        c_text, _ = _inject_gloss_text(future["claim"].strip(), "" if marked else gloss_term)
+        lines.extend([
+            e_text,
+            "",
+            f"FORECAST ({future['horizon']} · {future['odds_pct']}%): {c_text}",
+        ])
+    else:
+        past = entry["past"]
+        p_text, marked = _inject_gloss_text(present["text"].strip(), gloss_term)
+        pa_text, hit = _inject_gloss_text(past["text"].strip(), "" if marked else gloss_term)
+        marked = marked or hit
+        c_text, hit = _inject_gloss_text(future["claim"].strip(), "" if marked else gloss_term)
+        marked = marked or hit
+        f_text, _ = _inject_gloss_text(future["text"].strip(), "" if marked else gloss_term)
+        lines.extend([
+            p_text,
+            "",
+            "* * *",
+            "",
+            pa_text,
+            "",
+            "* * *",
+            "",
+            f"{c_text} ({future['horizon']} · {future['odds_pct']}%)",
+            "",
+            f_text,
+        ])
     if gloss_term and gloss_note:
         lines.extend(["", f"* {gloss_term}: {gloss_note}"])
     lines.extend([

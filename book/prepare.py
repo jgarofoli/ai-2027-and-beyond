@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare entries/YYYY/*.md into book/build/book-data.json for Typst compilation."""
+"""Prepare entries/YYYY/*.md (and optional entries/YYYY-bakeoff/*.md) into book/build/book-data.json."""
 from __future__ import annotations
 
 import datetime as dt
@@ -8,6 +8,7 @@ import re
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List
+from urllib.parse import urlparse
 
 import yaml
 
@@ -38,19 +39,15 @@ def _smart_quotes(text: str) -> str:
     """Convert straight ASCII quotes in prose to typographic curly quotes."""
     if not text:
         return text
-    # Double quotes: opening after start, whitespace, or opening punctuation/dash
     text = re.sub(r'(^|[\s(\[{—–/])"', r"\1“", text)
     text = text.replace('"', "”")
-    # Single quotes: decade abbreviations like '90s use right single quote
     text = re.sub(r"(^|[\s(\[{—–/])'(?=\d)", r"\1’", text)
-    # Opening single quote before a letter
     text = re.sub(r"(^|[\s(\[{—–/])'", r"\1‘", text)
-    # All remaining single quotes / apostrophes
     text = text.replace("'", "’")
     return text
 
 
-def _parse_entry_md(path: Path) -> Dict[str, Any]:
+def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
     raw = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.DOTALL)
     if not m:
@@ -76,7 +73,6 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
     def _paras(text: str) -> List[str]:
         return [_smart_quotes(p.strip()) for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
 
-    # Parse endnote labeled paragraphs
     endnote_raw = sections.get("endnotes", "")
     historical_note = ""
     calibration_note = ""
@@ -99,8 +95,24 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         sources_clean.append(s_copy)
 
     iso_date = str(fm["date"])
-    d = dt.date.fromisoformat(iso_date)
+    if is_bakeoff:
+        d_year = int(fm.get("year", 2026))
+        d_month = int(fm.get("month", 12))
+        d_day = int(fm.get("day", 23))
+        day_of_year = int(fm.get("day_of_year", 1))
+        dateline = _smart_quotes(str(fm.get("dateline", iso_date)))
+        short_date = _smart_quotes(str(fm.get("short_date", iso_date)))
+        running_right = _smart_quotes(str(fm.get("running_right", f"Pair {day_of_year:02d}")))
+    else:
+        d = dt.date.fromisoformat(iso_date)
+        d_year, d_month, d_day = d.year, d.month, d.day
+        day_of_year = int(fm.get("day_of_year", d.timetuple().tm_yday))
+        dateline = d.strftime("%a, %b %-d, %Y")
+        short_date = d.strftime("%b %-d %a")
+        running_right = f"Day {day_of_year}"
 
+    is_essay = "essay" in sections or str(fm.get("format", "")).strip() == "essay"
+    essay_paras = _paras(sections.get("essay", "")) if is_essay else []
     present_paras = _paras(sections.get("present", ""))
     past_paras = _paras(sections.get("past", ""))
     future_paras = _paras(sections.get("future", ""))
@@ -111,12 +123,17 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
     gloss_target = None
     if gloss_term and gloss_note:
         pat = re.compile(re.escape(gloss_term), re.IGNORECASE)
-        for sec_name, plist in (
-            ("present", present_paras),
-            ("past", past_paras),
-            ("future_claim", [forecast_claim]),
-            ("future", future_paras),
-        ):
+        search_groups = (
+            (("essay", essay_paras), ("future_claim", [forecast_claim]))
+            if is_essay
+            else (
+                ("present", present_paras),
+                ("past", past_paras),
+                ("future_claim", [forecast_claim]),
+                ("future", future_paras),
+            )
+        )
+        for sec_name, plist in search_groups:
             for idx, para in enumerate(plist):
                 hit = pat.search(para)
                 if hit:
@@ -131,18 +148,24 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
             if gloss_target:
                 break
 
+    raw_domain = str(fm.get("domain", "")).strip()
     return {
         "date": iso_date,
-        "year": d.year,
-        "month": d.month,
-        "month_name": MONTH_NAMES[d.month],
-        "day": d.day,
-        "day_of_year": int(fm.get("day_of_year", d.timetuple().tm_yday)),
-        "dateline": d.strftime("%a, %b %-d, %Y"),
-        "short_date": d.strftime("%b %-d %a"),
+        "year": d_year,
+        "month": d_month,
+        "month_name": MONTH_NAMES[d_month] if 1 <= d_month <= 12 else "",
+        "day": d_day,
+        "day_of_year": day_of_year,
+        "dateline": dateline,
+        "short_date": short_date,
+        "running_right": running_right,
         "title": _smart_quotes(str(fm.get("title", ""))),
-        "domain": str(fm.get("domain", "")).replace("-", " "),
+        "domain_slug": raw_domain,
+        "domain": raw_domain.replace("-", " ").title() if raw_domain else "",
         "summary": _smart_quotes(str(fm.get("summary", ""))),
+        "is_essay": is_essay,
+        "length_mode": str(fm.get("length_mode", "one_page")),
+        "essay_paras": essay_paras,
         "present_paras": present_paras,
         "past_paras": past_paras,
         "future_paras": future_paras,
@@ -156,6 +179,9 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
         "word_count": int(fm.get("word_count", 0)),
         "model": str(fm.get("model", "")),
         "model_label": str(fm.get("model_label", fm.get("model", ""))),
+        "fact_check": str(fm.get("fact_check", "")),
+        "is_bakeoff": is_bakeoff,
+        "bakeoff_variant": str(fm.get("bakeoff_variant", "")),
         "gloss_term": gloss_term,
         "gloss_note": gloss_note,
         "gloss_target": gloss_target,
@@ -166,6 +192,73 @@ def _parse_entry_md(path: Path) -> Dict[str, Any]:
     }
 
 
+def _build_domains_index(entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    by_domain: Dict[str, List[Dict[str, Any]]] = {}
+    for e in entries:
+        dom = e.get("domain") or "Uncategorized"
+        by_domain.setdefault(dom, []).append({
+            "date": e["date"],
+            "short_date": e["short_date"],
+            "title": e["title"],
+            "is_bakeoff": e.get("is_bakeoff", False),
+            "bakeoff_variant": e.get("bakeoff_variant", ""),
+        })
+    return [
+        {"domain": dom, "count": len(items), "entries": items}
+        for dom, items in sorted(by_domain.items(), key=lambda kv: kv[0].lower())
+    ]
+
+
+def _build_sources_directory(entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    dir_path = REPO_ROOT / "meta" / "sources-directory.yaml"
+    profiles_raw: Dict[str, Dict[str, Any]] = {}
+    if dir_path.exists():
+        loaded = yaml.safe_load(dir_path.read_text(encoding="utf-8")) or {}
+        profiles_raw = loaded.get("outlets") or {}
+    profiles_ci = {k.lower().strip(): (k, v) for k, v in profiles_raw.items()}
+
+    cited: Dict[str, Dict[str, Any]] = {}
+    for e in entries:
+        # Avoid double-counting bake-off original + rewrite pair for the same story
+        if e.get("is_bakeoff") and e.get("bakeoff_variant") == "Original":
+            continue
+        for s in (e.get("sources") or []):
+            outlet = str(s.get("outlet", "")).strip()
+            if not outlet:
+                continue
+            key = outlet.lower()
+            host = urlparse(str(s.get("url", ""))).netloc.lower().lstrip("www.")
+            if key not in cited:
+                cited[key] = {
+                    "outlet": outlet,
+                    "hosts": set(),
+                    "count": 0,
+                    "entry_dates": [],
+                }
+            if host:
+                cited[key]["hosts"].add(host)
+            cited[key]["count"] += 1
+            if e["date"] not in cited[key]["entry_dates"]:
+                cited[key]["entry_dates"].append(e["date"])
+
+    rows: List[Dict[str, Any]] = []
+    for key, info in sorted(cited.items(), key=lambda kv: kv[1]["outlet"].lower()):
+        canon_name, prof = profiles_ci.get(key, (info["outlet"], {}))
+        rows.append({
+            "outlet": _smart_quotes(canon_name),
+            "type": _smart_quotes(str(prof.get("type", "Cited source"))),
+            "founded": str(prof.get("founded", "—")),
+            "location": _smart_quotes(str(prof.get("location", "—"))),
+            "note": _smart_quotes(
+                str(prof.get("note", f"Cited online at {', '.join(sorted(info['hosts'])) or 'web'} (profile pending in meta/sources-directory.yaml)."))
+            ),
+            "hosts": sorted(info["hosts"]),
+            "count": info["count"],
+            "entry_dates": info["entry_dates"],
+        })
+    return rows
+
+
 def main() -> None:
     book_cfg = yaml.safe_load((BOOK_DIR / "config.yaml").read_text(encoding="utf-8"))
     app_cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
@@ -173,7 +266,11 @@ def main() -> None:
     year = int(book_cfg["year"])
     entries_dir = REPO_ROOT / "entries" / str(year)
     md_files = sorted(entries_dir.glob("*.md")) if entries_dir.exists() else []
-    entries = [_parse_entry_md(p) for p in md_files]
+    entries = [_parse_entry_md(p, is_bakeoff=False) for p in md_files]
+
+    bakeoff_dir = REPO_ROOT / "entries" / f"{year}-bakeoff"
+    bakeoff_files = sorted(bakeoff_dir.glob("*.md")) if bakeoff_dir.exists() else []
+    bakeoff_entries = [_parse_entry_md(p, is_bakeoff=True) for p in bakeoff_files]
 
     months_map: Dict[int, List[Dict[str, Any]]] = {}
     for e in entries:
@@ -189,6 +286,10 @@ def main() -> None:
             "entries": m_entries,
         })
 
+    all_entries = entries + bakeoff_entries
+    domains_index = _build_domains_index(all_entries)
+    sources_directory = _build_sources_directory(all_entries)
+
     data = {
         "meta": {
             "title": book_cfg["title"],
@@ -200,6 +301,7 @@ def main() -> None:
             "built_date": dt.date.today().strftime("%B %-d, %Y"),
             "git_commit": _git_short_hash(),
             "entry_count": len(entries),
+            "bakeoff_count": len(bakeoff_entries),
             "trim": book_cfg.get("trim", {}),
             "section_labels": app_cfg.get(
                 "section_labels",
@@ -208,12 +310,19 @@ def main() -> None:
         },
         "months": months,
         "entries": entries,
+        "bakeoff_entries": bakeoff_entries,
+        "all_entries": all_entries,
+        "domains_index": domains_index,
+        "sources_directory": sources_directory,
     }
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     out_path = BUILD_DIR / "book-data.json"
     out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Prepared {len(entries)} entries -> {out_path}")
+    print(
+        f"Prepared {len(entries)} calendar entries + {len(bakeoff_entries)} bakeoff entries, "
+        f"{len(domains_index)} domains, {len(sources_directory)} sources -> {out_path}"
+    )
 
 
 if __name__ == "__main__":

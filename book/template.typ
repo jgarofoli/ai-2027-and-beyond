@@ -1,8 +1,8 @@
-// ai-2027-and-beyond — Page-a-Day Print Book Template (6x9 US Trade Paperback, B&W for Lulu)
-// Matches verbose-garbanzo & areyouelectronic shared STYLE-GUIDE.md
+// ai-2027-and-beyond — Print Book Template (6x9 US Trade Paperback, B&W for Lulu)
+// Supports both legacy 3-part (* * *) entries and continuous 1-2 page essay entries,
+// plus optional Bake-Off chapter, Domain Index, and Directory of Sources.
 #let data = json("build/book-data.json")
 #let meta = data.meta
-#let labels = meta.section_labels
 
 #let ink = luma(0)
 #let ink-muted = luma(85)
@@ -49,8 +49,6 @@
   query(<section-opener>).any(m => m.location().page() == cur)
 }
 
-// Detect pages strictly skipped over by cleardoublepage() (auto-inserted blank versos),
-// without ever misclassifying continuation versos (e.g. multi-page endnotes).
 #let is-auto-blank-verso() = {
   let cur = here().page()
   let starts = query(<recto-break-start>)
@@ -77,6 +75,11 @@
   if locs.len() > 0 { str(counter(page).at(locs.first().location()).first()) } else { "—" }
 }
 
+#let section-page(lbl) = {
+  let locs = query(lbl)
+  if locs.len() > 0 { str(counter(page).at(locs.first().location()).first()) } else { "—" }
+}
+
 // Page setup: 6x9 US trade paperback, mirrored margins
 #set page(
   width: 6in,
@@ -88,11 +91,13 @@
     if is-display-page() or is-auto-blank-verso() or is-section-opener() { return none }
     let cur = here().page()
     let is-verso = calc.even(cur)
-    let on-page-entries = query(<entry-marker>).filter(m => m.location().page() == cur)
-    if on-page-entries.len() > 0 {
-      let entry = on-page-entries.first().value
+    let backmatter = query(<backmatter-start>)
+    let in-backmatter = backmatter.len() > 0 and cur >= backmatter.first().location().page()
+    let active-entries = query(<entry-marker>).filter(m => m.location().page() <= cur)
+    if not in-backmatter and active-entries.len() > 0 {
+      let entry = active-entries.last().value
       let date-el = text(size: 8.2pt, fill: ink-muted, tracking: 0.06em, smallcaps(entry.dateline))
-      let day-el = text(size: 7.8pt, fill: ink-faint, tracking: 0.05em, smallcaps("Day " + str(entry.day_of_year)))
+      let right-el = text(size: 7.8pt, fill: ink-faint, tracking: 0.05em, smallcaps(entry.running_right))
       block(
         width: 100%,
         stroke: (bottom: 0.35pt + rule-color),
@@ -100,8 +105,8 @@
         grid(
           columns: (1fr, auto),
           align: (left + bottom, right + bottom),
-          if is-verso { date-el } else { day-el },
-          if is-verso { day-el } else { date-el },
+          if is-verso { date-el } else { right-el },
+          if is-verso { right-el } else { date-el },
         )
       )
     } else {
@@ -163,7 +168,7 @@
 Print version: #meta.version_suffix \
 Built: #meta.built_date \
 Source commit: #text(font: mono-font, size: 7.5pt, meta.git_commit) \
-Entries: #meta.entry_count
+Calendar entries: #meta.entry_count #if meta.bakeoff_count > 0 [ · Bake-off entries: #meta.bakeoff_count]
 
 Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 
@@ -207,6 +212,29 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   ]
 ]
 
+#if data.bakeoff_entries.len() > 0 [
+  #block(sticky: true, below: 6pt, above: 12pt)[
+    #grid(
+      columns: (1fr, auto),
+      text(size: 10pt, tracking: 0.06em, smallcaps("Model Bake-Off & Editorial Rewrites")),
+      text(size: 8.5pt, style: "italic", fill: ink-muted, str(data.bakeoff_entries.len()) + " entries"),
+    )
+    #v(2pt)
+    #line(length: 100%, stroke: 0.3pt + rule-color)
+  ]
+  #for e in data.bakeoff_entries [
+    #block(below: 5.5pt, breakable: false)[
+      #grid(
+        columns: (5.6em, 1fr, auto),
+        column-gutter: 8pt,
+        text(size: 7.8pt, fill: ink-muted, e.short_date),
+        text(size: 8.5pt, e.title + " ") + text(size: 7.5pt, style: "italic", fill: ink-faint, "(" + e.model_label + ")"),
+        context align(right, text(size: 8.5pt, entry-page(e.date))),
+      )
+    ]
+  ]
+]
+
 #v(14pt)
 #line(length: 100%, stroke: 0.3pt + rule-color)
 #v(6pt)
@@ -214,15 +242,13 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   columns: (1fr, auto),
   row-gutter: 5pt,
   text(size: 8.8pt, smallcaps("Notes & Sources")),
-  context align(right, text(size: 8.8pt, {
-    let locs = query(<sec-endnotes>)
-    if locs.len() > 0 { str(counter(page).at(locs.first().location()).first()) } else { "—" }
-  })),
+  context align(right, text(size: 8.8pt, section-page(<sec-endnotes>))),
   text(size: 8.8pt, smallcaps("Appendix: Forecasts")),
-  context align(right, text(size: 8.8pt, {
-    let locs = query(<sec-forecasts>)
-    if locs.len() > 0 { str(counter(page).at(locs.first().location()).first()) } else { "—" }
-  })),
+  context align(right, text(size: 8.8pt, section-page(<sec-forecasts>))),
+  text(size: 8.8pt, smallcaps("Index by Domain")),
+  context align(right, text(size: 8.8pt, section-page(<sec-domains>))),
+  text(size: 8.8pt, smallcaps("Directory of Sources")),
+  context align(right, text(size: 8.8pt, section-page(<sec-sources>))),
 )
 
 // ==================== MAIN BODY (Arabic numerals starting at 1) ====================
@@ -253,6 +279,55 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   }
 }
 
+#let render-entry(e) = {
+  counter(footnote).update(0)
+  [#metadata((dateline: e.dateline, running_right: e.running_right, date: e.date)) <entry-marker>]
+  [#metadata(e.date) #label("entry-" + e.date)]
+
+  // Entry Title
+  block(breakable: false, sticky: true, above: 2pt, below: 12pt)[
+    #text(size: 14.5pt, weight: "regular", fill: ink, e.title)
+    #if e.is_bakeoff [
+      #v(2pt)
+      #text(size: 8pt, style: "italic", fill: ink-faint, e.bakeoff_variant + " · " + e.model_label + if e.fact_check != "" { " · Fact-check: " + e.fact_check } else { "" })
+    ]
+    #v(6pt)
+    #line(length: 0.55in, stroke: 0.45pt + ink-muted)
+  ]
+
+  if e.is_essay [
+    // Continuous Economist-style essay (1-page or 2-page spread)
+    #render-paras(e.essay_paras, "essay", e.gloss_target, e.gloss_note)
+
+    // Quiet Forecast ledger note at the bottom
+    #block(breakable: false, above: 13pt, below: 4pt, inset: (left: 10pt, y: 4pt), stroke: (left: 0.75pt + ink-muted))[
+      #set par(leading: 0.52em, spacing: 0.35em)
+      #text(size: 7.4pt, tracking: 0.08em, fill: ink-muted, smallcaps("Forecast · " + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%"))
+      #linebreak()
+      #if e.gloss_target != none and e.gloss_target.section == "future_claim" [
+        #text(size: 9.1pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]
+      ] else [
+        #text(size: 9.1pt, style: "italic", fill: ink, e.forecast_claim)
+      ]
+    ]
+  ] else [
+    // Legacy 3-part movement (* * *)
+    #render-paras(e.present_paras, "present", e.gloss_target, e.gloss_note)
+    #dinkus()
+    #render-paras(e.past_paras, "past", e.gloss_target, e.gloss_note)
+    #dinkus()
+    #block(above: 9.5pt, below: 9.5pt, inset: (left: 10pt, y: 1.5pt), stroke: (left: 0.5pt + rule-color))[
+      #set par(leading: 0.55em)
+      #if e.gloss_target != none and e.gloss_target.section == "future_claim" [
+        #text(size: 9.4pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
+      ] else [
+        #text(size: 9.4pt, style: "italic", fill: ink, e.forecast_claim)#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
+      ]
+    ]
+    #render-paras(e.future_paras, "future", e.gloss_target, e.gloss_note)
+  ]
+}
+
 #for m in data.months [
   // Month Opener (recto) + blank verso
   #cleardoublepage(weak: true)
@@ -271,47 +346,47 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   #metadata("blank-verso-" + m.name) <display-page>
   #pagebreak()
 
-  // One Page Per Entry
   #for (idx, e) in m.entries.enumerate() [
     #if idx > 0 { pagebreak() }
-    #counter(footnote).update(0)
-    #metadata((month: m.name, dateline: e.dateline, day_of_year: e.day_of_year, date: e.date)) <entry-marker>
-    #metadata(e.date) #label("entry-" + e.date)
+    #render-entry(e)
+  ]
+]
 
-    // Entry Title (date & day live cleanly in the running header)
-    #block(breakable: false, sticky: true, above: 2pt, below: 12pt)[
-      #text(size: 14.5pt, weight: "regular", fill: ink, e.title)
-      #v(6pt)
-      #line(length: 0.55in, stroke: 0.45pt + ink-muted)
-    ]
-
-    // Part I: Present
-    #render-paras(e.present_paras, "present", e.gloss_target, e.gloss_note)
-
-    #dinkus()
-
-    // Part II: Past
-    #render-paras(e.past_paras, "past", e.gloss_target, e.gloss_note)
-
-    #dinkus()
-
-    // Part III: Future
-    #block(above: 9.5pt, below: 9.5pt, inset: (left: 10pt, y: 1.5pt), stroke: (left: 0.5pt + rule-color))[
-      #set par(leading: 0.55em)
-      #if e.gloss_target != none and e.gloss_target.section == "future_claim" [
-        #text(size: 9.4pt, style: "italic", fill: ink)[#e.gloss_target.before#e.gloss_target.match#footnote[#emph(e.gloss_target.match): #e.gloss_note]#e.gloss_target.after]#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
-      ] else [
-        #text(size: 9.4pt, style: "italic", fill: ink, e.forecast_claim)#h(5pt)#box(text(size: 8.2pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
+#if data.bakeoff_entries.len() > 0 [
+  // Special Calibration Chapter: Model Bake-Off & Editorial Rewrites
+  #cleardoublepage(weak: true)
+  #metadata("bakeoff-opener") <display-page>
+  #v(2.0in)
+  #align(center)[
+    #text(size: 9.5pt, tracking: 0.14em, fill: ink-muted, smallcaps("Calibration Experiment · December 23, 2026"))
+    #v(8pt)
+    #text(size: 21pt, tracking: 0.06em, smallcaps("Model Bake-Off & Rewrites"))
+    #v(12pt)
+    #line(length: 1.2in, stroke: 0.45pt + ink-muted)
+    #v(12pt)
+    #block(width: 3.8in)[
+      #set text(size: 9pt, style: "italic", fill: ink-muted)
+      #set par(justify: false, leading: 0.58em)
+      #align(center)[
+        Ten blind-evaluated entries (five each from Gemini~4~Neon and Claude~Opus~5.6), paired back-to-back with their revised continuous-essay editions drafted by Neon-high and independently fact-checked by Claude~Opus~5.6.
       ]
     ]
-    #render-paras(e.future_paras, "future", e.gloss_target, e.gloss_note)
+  ]
+  #pagebreak()
+  #metadata("blank-verso-bakeoff") <display-page>
+  #pagebreak()
+
+  #for (idx, e) in data.bakeoff_entries.enumerate() [
+    #if idx > 0 { pagebreak() }
+    #render-entry(e)
   ]
 ]
 
 // ==================== BACK MATTER ====================
+#cleardoublepage()
+#metadata("backmatter") <backmatter-start>
 
 // 1. Notes & Sources (Endnotes)
-#cleardoublepage()
 #metadata("Notes & Sources") <section-marker>
 #metadata("Notes & Sources") <section-opener>
 #metadata("sec-endnotes") <sec-endnotes>
@@ -323,8 +398,8 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 #set text(size: 8.6pt)
 #set par(leading: 0.54em, spacing: 0.65em)
 
-#for e in data.entries [
-  #block(breakable: true, above: 0pt, below: 16pt)[
+#for e in data.all_entries [
+  #block(breakable: true, above: 0pt, below: 15pt)[
     #metadata(e.date) #label("endnote-" + e.date)
     #block(sticky: true, above: 0pt, below: 6pt)[
       #grid(
@@ -375,7 +450,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   ]
 ]
 
-// 2. Appendix: Forecasts
+// 2. Appendix: Forecasts (calendar entries + bakeoff rewrites)
 #cleardoublepage()
 #metadata("Appendix: Forecasts") <section-marker>
 #metadata("Appendix: Forecasts") <section-opener>
@@ -384,6 +459,8 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 #v(6pt)
 #line(length: 100%, stroke: 0.45pt + ink-muted)
 #v(12pt)
+
+#let forecast-entries = data.all_entries.filter(e => not (e.is_bakeoff and e.bakeoff_variant == "Original"))
 
 #table(
   columns: (5.6em, 1fr, 5.2em, 3.2em, 2.5em),
@@ -395,8 +472,8 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
     bottom: 6pt,
   ),
   align: (left, left, left, right, right),
-  [*Date*], [*Forecast*], [*Horizon*], [*Odds*], [*Pg.*],
-  ..for e in data.entries {
+  [*Entry*], [*Forecast*], [*Horizon*], [*Odds*], [*Pg.*],
+  ..for e in forecast-entries {
     (
       text(size: 8pt, fill: ink-muted, e.short_date),
       text(size: 8.3pt, e.forecast_claim),
@@ -407,7 +484,71 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   }
 )
 
-// 3. Colophon (final recto, display page)
+// 3. Index by Domain
+#cleardoublepage()
+#metadata("Index by Domain") <section-marker>
+#metadata("Index by Domain") <section-opener>
+#metadata("sec-domains") <sec-domains>
+#text(size: 16pt, tracking: 0.06em, smallcaps("Index by Domain"))
+#v(6pt)
+#line(length: 100%, stroke: 0.45pt + ink-muted)
+#v(12pt)
+
+#for grp in data.domains_index [
+  #block(breakable: true, above: 0pt, below: 12pt)[
+    #block(sticky: true, above: 0pt, below: 4pt)[
+      #grid(
+        columns: (1fr, auto),
+        text(size: 9.5pt, tracking: 0.06em, smallcaps(grp.domain)),
+        text(size: 8pt, style: "italic", fill: ink-faint, str(grp.count) + if grp.count == 1 { " entry" } else { " entries" }),
+      )
+      #v(2pt)
+      #line(length: 100%, stroke: 0.25pt + rule-color)
+    ]
+    #for item in grp.entries [
+      #block(breakable: false, above: 2.5pt, below: 2.5pt)[
+        #grid(
+          columns: (5.6em, 1fr, auto),
+          column-gutter: 6pt,
+          text(size: 8pt, fill: ink-muted, item.short_date),
+          text(size: 8.4pt, item.title),
+          context align(right, text(size: 8pt, entry-page(item.date))),
+        )
+      ]
+    ]
+  ]
+]
+
+// 4. Directory of Sources
+#cleardoublepage()
+#metadata("Directory of Sources") <section-marker>
+#metadata("Directory of Sources") <section-opener>
+#metadata("sec-sources") <sec-sources>
+#text(size: 16pt, tracking: 0.06em, smallcaps("Directory of Sources"))
+#v(6pt)
+#line(length: 100%, stroke: 0.45pt + ink-muted)
+#v(6pt)
+#text(size: 8.2pt, style: "italic", fill: ink-muted)[
+  Every publication, wire service, court docket, and primary institution cited in this volume, listed alphabetically with founding date, location, and institutional type.
+]
+#v(10pt)
+
+#for src in data.sources_directory [
+  #block(breakable: false, above: 0pt, below: 8.5pt)[
+    #grid(
+      columns: (1fr, auto),
+      column-gutter: 6pt,
+      text(size: 8.6pt, weight: "semibold", src.outlet),
+      text(size: 7.6pt, style: "italic", fill: ink-faint, src.type + " · " + str(src.count) + if src.count == 1 { " citation" } else { " citations" }),
+    )
+    #v(1.5pt)
+    #text(size: 7.8pt, fill: ink-muted, "Founded " + src.founded + " · " + src.location + ".")
+    #h(4pt)
+    #text(size: 8.2pt, fill: ink, src.note)
+  ]
+]
+
+// 5. Colophon (final recto, display page)
 #cleardoublepage()
 #metadata("colophon") <display-page>
 #v(2.6in)
@@ -424,7 +565,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
       Formatted for 6~×~9~in US trade paperback in true grayscale.
 
       Built #meta.built_date from commit #text(font: mono-font, size: 7.5pt, meta.git_commit)
-      (#meta.entry_count #if meta.entry_count == 1 [entry] else [entries]).
+      (#meta.entry_count calendar #if meta.entry_count == 1 [entry] else [entries]#if meta.bakeoff_count > 0 [, #meta.bakeoff_count bake-off entries]).
     ]
   ]
 ]

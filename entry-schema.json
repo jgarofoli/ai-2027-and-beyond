@@ -7,6 +7,8 @@
     "title",
     "domain",
     "summary",
+    "length_mode",
+    "essay",
     "present",
     "past",
     "future",
@@ -44,15 +46,20 @@
       "maxLength": 160,
       "description": "One-line reader-facing TOC summary for the annual book."
     },
+    "length_mode": {
+      "type": "string",
+      "enum": ["one_page", "two_page"],
+      "description": "Default 'one_page' (310-380 words); choose 'two_page' (480-620 words) only when complex legal, technical, or historical mechanics require extra connective tissue."
+    },
+    "essay": {
+      "type": "string",
+      "description": "Single continuous Economist-style essay (4-6 plain-text paragraphs separated by blank lines; NO section headings, NO '* * *' dividers, NO raw HTML)."
+    },
     "present": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text", "news_topic", "sources"],
+      "required": ["news_topic", "sources"],
       "properties": {
-        "text": {
-          "type": "string",
-          "description": "115-135 words of crisp prose (plain text, 1-2 paragraphs, no markdown headings or raw HTML)."
-        },
         "news_topic": {
           "type": "string",
           "maxLength": 100,
@@ -79,12 +86,8 @@
     "past": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text", "year", "place", "subject", "relation"],
+      "required": ["year", "place", "subject", "relation"],
       "properties": {
-        "text": {
-          "type": "string",
-          "description": "105-125 words of crisp prose (plain text, 1-2 paragraphs, no markdown headings or raw HTML)."
-        },
         "year": {
           "type": "string",
           "minLength": 3,
@@ -111,23 +114,19 @@
     "future": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text", "claim", "horizon", "odds_pct"],
+      "required": ["claim", "horizon", "odds_pct"],
       "properties": {
-        "text": {
-          "type": "string",
-          "description": "105-125 words of crisp prose explaining the causal mechanism (plain text, 1-2 paragraphs)."
-        },
         "claim": {
           "type": "string",
           "minLength": 15,
-          "maxLength": 220,
-          "description": "Single crisp sentence (15-28 words) predicting a downstream cultural, behavioral, or everyday-life shift (not merely a law, policy, or 1-hop sector reaction)."
+          "maxLength": 240,
+          "description": "Single crisp sentence (15-28 words) predicting a downstream cultural, behavioral, or everyday-life shift."
         },
         "horizon": {
           "type": "string",
           "minLength": 4,
           "maxLength": 32,
-          "description": "Target timeframe, e.g. 'By 2029' or 'By 2032'."
+          "description": "Target timeframe, e.g. 'By 2030' or 'By 2031'."
         },
         "odds_pct": {
           "type": "integer",
@@ -144,7 +143,7 @@
         "term": {
           "type": "string",
           "maxLength": 60,
-          "description": "Optional rare historical, period, or specialized term appearing verbatim in the prose (empty string on most days)."
+          "description": "Optional rare historical, period, or specialized term appearing verbatim in `essay` (empty string on most days)."
         },
         "note": {
           "type": "string",
@@ -161,19 +160,19 @@
         "historical_note": {
           "type": "string",
           "minLength": 20,
-          "maxLength": 500,
-          "description": "Extra historical detail, citation, or exact figure that did not fit on the main page."
+          "maxLength": 550,
+          "description": "NEW historical detail, archival citation, or exact figure NOT already stated in the essay."
         },
         "calibration_note": {
           "type": "string",
           "minLength": 20,
-          "maxLength": 500,
+          "maxLength": 550,
           "description": "Base rate, strongest counter-argument, or early falsification signal for the forecast."
         },
         "extra_note": {
           "type": "string",
           "maxLength": 400,
-          "description": "Optional brief editorial aside or callback to an earlier entry."
+          "description": "Optional brief editorial aside, docket citation, or callback to an earlier entry."
         }
       }
     },
@@ -190,7 +189,7 @@
         "echo_bank_idea": {
           "type": "string",
           "maxLength": 280,
-          "description": "Optional unusual historical precedent spotted during research to save for a future day (empty string if none)."
+          "description": "Optional pre-2020 historical precedent spotted during research to save for a future day (empty string if none)."
         }
       }
     }

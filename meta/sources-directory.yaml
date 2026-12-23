@@ -1,0 +1,232 @@
+# Sources Directory for AI 2027 & Beyond
+# Neutral profiles of every outlet and primary institution cited in the book.
+# Keyed by exact outlet name (case-insensitive lookup in book/prepare.py).
+
+outlets:
+  "AFP via Tech Xplore":
+    type: "Wire service / science aggregator"
+    founded: "1835 (AFP) / 2014 (Tech Xplore)"
+    location: "Paris, France / Isle of Man"
+    note: "Agence France-Presse (AFP) is a global news agency; Tech Xplore is a Science X Network portal syndicating technology and engineering reporting."
+
+  "arXiv":
+    type: "Open-access preprint repository"
+    founded: "1991"
+    location: "Ithaca, New York (Cornell University)"
+    note: "Primary non-peer-reviewed preprint archive for physics, mathematics, computer science, and quantitative research."
+
+  "Associated Press via ABC News":
+    type: "Wire service / broadcast network"
+    founded: "1846 (AP) / 1945 (ABC News)"
+    location: "New York, New York"
+    note: "The Associated Press is a nonprofit cooperative news agency; ABC News is the news division of the American Broadcasting Company."
+
+  "Associated Press via News4JAX":
+    type: "Wire service / local TV affiliate"
+    founded: "1846 (AP) / 1949 (WJXT)"
+    location: "New York / Jacksonville, Florida"
+    note: "Syndicated Associated Press wire reporting carried by WJXT (News4JAX), an independent local television station in Jacksonville."
+
+  "Axios Des Moines":
+    type: "Local digital newsroom"
+    founded: "2017 (Axios) / 2021 (Des Moines)"
+    location: "Des Moines, Iowa"
+    note: "Local bureau of Axios (owned by Cox Enterprises), covering Iowa politics, business, and municipal affairs in brief-format reporting."
+
+  "CBS News":
+    type: "National broadcast network"
+    founded: "1927"
+    location: "New York, New York"
+    note: "News division of the CBS television and radio network (Paramount Global)."
+
+  "CBS News Atlanta":
+    type: "Local broadcast bureau"
+    founded: "2022 (CBS News local digital)"
+    location: "Atlanta, Georgia"
+    note: "Atlanta local news desk of CBS News covering Georgia state and county affairs."
+
+  "Colorado Office of the Attorney General":
+    type: "State government (primary source)"
+    founded: "1876"
+    location: "Denver, Colorado"
+    note: "Official press releases and enforcement filings from Colorado's chief legal officer."
+
+  "Cornell Chronicle":
+    type: "University newsroom (primary institution)"
+    founded: "1969"
+    location: "Ithaca, New York"
+    note: "Official news publication of Cornell University covering faculty research and institutional announcements."
+
+  "Courts and Tribunals Judiciary":
+    type: "Judiciary (primary source)"
+    founded: "2005 (modern office)"
+    location: "London, United Kingdom"
+    note: "Official portal publishing practice directions, presidential guidance, and judgments for the courts and tribunals of England and Wales."
+
+  "DeSmog":
+    type: "Investigative nonprofit newsroom"
+    founded: "2006"
+    location: "Vancouver / London / Washington, D.C."
+    note: "Environmental and energy investigative outlet focused on fossil-fuel lobbying, climate policy, and large-scale industrial siting; editorial perspective is climate-advocacy oriented."
+
+  "DroneXL":
+    type: "Trade & niche tech publication"
+    founded: "2019"
+    location: "United States"
+    note: "Independent specialist publication tracking commercial, consumer, and public-safety drone regulation, contracts, and hardware."
+
+  "Engadget":
+    type: "Technology publication"
+    founded: "2004"
+    location: "San Francisco, California"
+    note: "Long-running consumer technology news site (owned by Yahoo) covering hardware, software, and tech-industry litigation."
+
+  "Federal Trade Commission":
+    type: "Federal regulator (primary source)"
+    founded: "1914"
+    location: "Washington, D.C."
+    note: "Independent U.S. federal agency enforcing consumer protection, privacy, and antitrust law."
+
+  "Financial Times":
+    type: "International business newspaper"
+    founded: "1888"
+    location: "London, United Kingdom"
+    note: "Global daily business and policy newspaper owned by Nikkei Inc., known for international financial, legal, and regulatory reporting."
+
+  "FindLaw":
+    type: "Legal information portal"
+    founded: "1995"
+    location: "Eagan, Minnesota"
+    note: "Commercial legal directory and plain-language statutory summary site owned by Internet Brands (formerly Thomson Reuters)."
+
+  "Immigration Analytics":
+    type: "Specialist legal tracker"
+    founded: "2020s"
+    location: "United States"
+    note: "Niche online publication tracking U.S. immigration court dockets, enforcement data, and federal litigation."
+
+  "Insurance Journal":
+    type: "Industry trade publication"
+    founded: "1923"
+    location: "San Diego, California"
+    note: "Long-established property/casualty insurance trade news outlet covering state legislation, liability, and underwriting."
+
+  "Justia Dockets (U.S. District Court, S.D.N.Y.)":
+    type: "Public court docket archive (primary source)"
+    founded: "2003"
+    location: "Mountain View, California"
+    note: "Free public mirror of federal PACER civil court dockets and filings."
+
+  "Kaiser Permanente":
+    type: "Corporate/health system (primary source)"
+    founded: "1945"
+    location: "Oakland, California"
+    note: "Integrated nonprofit health-care system; cited directly for management's official bargaining statements."
+
+  "Los Angeles Times":
+    type: "Metropolitan daily newspaper"
+    founded: "1881"
+    location: "El Segundo, California"
+    note: "Major California daily newspaper covering state politics, labor, business, and technology."
+
+  "National Nurses United":
+    type: "Labor union (primary source)"
+    founded: "2009"
+    location: "Oakland, California"
+    note: "Largest union of registered nurses in the United States; cited directly for union strike notices and bargaining positions."
+
+  "Natural Resources Defense Council":
+    type: "Environmental advocacy nonprofit (primary source)"
+    founded: "1970"
+    location: "New York, New York"
+    note: "Major environmental legal and policy advocacy organization; cited for energy-grid regulatory analysis and stated advocacy positions."
+
+  "New York State Senate":
+    type: "State legislature (primary source)"
+    founded: "1777"
+    location: "Albany, New York"
+    note: "Official legislative portal hosting bill text, roll-call votes, and gubernatorial veto memoranda."
+
+  "Office of Governor Wes Moore (State of Maryland)":
+    type: "State executive (primary source)"
+    founded: "1777 (office)"
+    location: "Annapolis, Maryland"
+    note: "Official press releases and policy statements from the Governor of Maryland."
+
+  "PJM Interconnection":
+    type: "Regional grid operator (primary source)"
+    founded: "1927"
+    location: "Audubon, Pennsylvania"
+    note: "Regional transmission organization coordinating wholesale electricity markets across 13 mid-Atlantic and Midwest states plus Washington, D.C."
+
+  "PPC Land":
+    type: "Digital-marketing & ad-tech trade site"
+    founded: "2018"
+    location: "Portugal / International"
+    note: "Independent specialist publication tracking digital advertising, data-privacy enforcement, and AI platform litigation."
+
+  "Reuters via Kitco":
+    type: "Wire service / financial news portal"
+    founded: "1851 (Reuters) / 1977 (Kitco)"
+    location: "London / Montreal, Canada"
+    note: "Syndicated Reuters wire reporting hosted on Kitco News, a commodities and financial-markets portal."
+
+  "TechCrunch":
+    type: "Technology & startup publication"
+    founded: "2005"
+    location: "San Francisco, California"
+    note: "Major technology-industry news site covering startups, venture capital, and platform regulation."
+
+  "Tennessee Office of the Attorney General":
+    type: "State government (primary source)"
+    founded: "1831"
+    location: "Nashville, Tennessee"
+    note: "Official press releases and multi-state enforcement announcements from Tennessee's chief legal officer."
+
+  "The Law Society Gazette":
+    type: "Legal profession trade journal"
+    founded: "1903"
+    location: "London, United Kingdom"
+    note: "Official weekly publication of the Law Society of England and Wales covering courts, solicitors, and legal practice."
+
+  "Times Union (via Yahoo News)":
+    type: "Regional daily newspaper"
+    founded: "1856"
+    location: "Albany, New York"
+    note: "Primary daily newspaper of New York's Capital Region (Hearst Communications), syndicated via Yahoo News."
+
+  "UC Berkeley Haas Newsroom":
+    type: "University business-school newsroom (primary institution)"
+    founded: "1898 (Haas School)"
+    location: "Berkeley, California"
+    note: "Official research communications office of the Haas School of Business at the University of California, Berkeley."
+
+  "Unite.AI":
+    type: "AI industry news site"
+    founded: "2019"
+    location: "United States"
+    note: "Digital trade publication covering artificial-intelligence research, startups, and legal filings."
+
+  "WAMC Northeast Public Radio":
+    type: "Public radio network"
+    founded: "1958"
+    location: "Albany, New York"
+    note: "NPR member public-radio network serving eastern New York and western New England."
+
+  "We Are Iowa":
+    type: "Local TV newsroom"
+    founded: "1954 (WOI-DT)"
+    location: "West Des Moines, Iowa"
+    note: "Digital news arm of WOI-DT (Local 5, ABC affiliate owned by TEGNA), covering central Iowa municipal government."
+
+  "Wells Fargo":
+    type: "Financial institution (primary source)"
+    founded: "1852"
+    location: "San Francisco, California"
+    note: "Major U.S. retail and commercial bank; cited directly for its published Online Access Agreement terms."
+
+  "WSB-TV Channel 2 Atlanta":
+    type: "Local TV newsroom"
+    founded: "1948"
+    location: "Atlanta, Georgia"
+    note: "Atlanta ABC television affiliate (Cox Media Group), one of the primary local broadcast newsrooms in metro Atlanta."
