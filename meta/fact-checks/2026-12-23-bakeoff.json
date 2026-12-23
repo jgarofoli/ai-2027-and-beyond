@@ -1,0 +1,664 @@
+{
+  "reports": {
+    "01": {
+      "status": "pass",
+      "summary": "No critical errors found. The Ye quote, state bans and dates, eBay ban, Fairplay claim, 1907 sermon, Jewell quote, Hangzhou return rate and ElliQ figure all matched sources. The AARP article and PIRG page returned 403; the AARP claim was confirmed only through search results. The minor fixes concern retailer causation, the $2m sales wording and missing source listings.",
+      "issues": [
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "After testers at PIRG coaxed an AI panda into listing ten places to find knives, Amazon, Walmart and Macy's pulled listings and eBay banned the category.",
+          "finding": "The ten-point knife list is confirmed by AP, but the sentence implies it drove all the removals. Sexual content was a main PIRG finding. Coverage ties Macy's to the Alilo bunny and to a Contixo cat flagged by NBC News, not to the panda.",
+          "suggested_fix": "Loosen the causation: \"After testers, including PIRG, a consumer watchdog, found AI toys giving sexual content and, in one panda's case, a ten-point list of where to find knives, Amazon, Walmart and Macy's pulled listings...\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "eBay banned the category",
+          "finding": "AP describes a global ban on \"chatbot-embedded toys designed or advertised as companions for children\". \"The category\" is vague and could be read as all AI toys, including those sold to adults, which matters to the essay's argument about the senior market.",
+          "suggested_fix": "Write \"eBay banned chatbot toys marketed as companions for children\"."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Mental Floss estimates annual teddy-bear sales approached $2 million by 1907",
+          "finding": "Mental Floss says the industry \"was soon bringing in $2 million in annual sales\". It gives no specific year for the figure and does not say sales merely \"approached\" it.",
+          "suggested_fix": "Write \"the latter says the craze was soon bringing in $2 million a year\"."
+        },
+        {
+          "severity": "minor",
+          "location": "sources",
+          "claim": "Cited sources list only AFP, AP and FindLaw",
+          "finding": "The endnotes rely on WGRD, Mental Floss, AARP and reporting on New York's ElliQ programme, but none is listed. The Esper and Jewell quotations rest on WGRD, and the listed sources do not support the 3,500 applications.",
+          "suggested_fix": "Add WGRD (1907 Michigan teddy bear controversy), Mental Floss (great teddy bear panic of 1907), the AARP companion-robot article and an ElliQ source such as The Robot Report."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "AARP cites a 2023 study finding that most seniors doubt a robot can provide real company",
+          "finding": "Search results for the AARP article support this, but the page itself returned 403, so the wording was not checked directly. The study is unnamed, so a reader cannot trace it.",
+          "suggested_fix": "Name the study's authors or journal, or keep the attribution explicitly second-hand and link the AARP article."
+        }
+      ]
+    },
+    "04": {
+      "status": "pass",
+      "summary": "No critical errors found. News facts match the Times Union, WAMC, Immigration Analytics and IBTimes; Merrill, the Panama Refining dates and the Pew 49%/33% figures match the opinions and Pew. Not confirmed: the repeated-indictments and \"federal agent's copy\" details (Waxman essay returned HTTP 403). The da Costa opinion itself was also unreadable, so its quotes rest on press reports.",
+      "issues": [
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Prosecutors kept bringing indictments anyway.",
+          "finding": "Not confirmed. The Panama Refining opinion says parties, prosecutors and courts were all ignorant of the change; NPR says some oil companies were prosecuted under the lapsed provision. I found no source for repeated indictments, and \"anyway\" implies prosecutors knew.",
+          "suggested_fix": "Write \"Prosecutors, unaware of the change, went on enforcing it,\" or confirm the indictments in Waxman's essay before print."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "The producers' lawyer complained that the only copy of the governing regulations he could locate belonged to a federal agent.",
+          "finding": "Plausible and consistent with the well-known \"hip pocket\" anecdote, but I could not confirm it: Waxman's essay returned HTTP 403 and searches did not surface the passage. The December 1934 argument date is confirmed (Dec. 10-11).",
+          "suggested_fix": "Check the line against the Waxman text (88 Geo. L.J. 2399) and attribute the anecdote to that essay in the endnote."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Adoption among under-40s already runs substantially higher.",
+          "finding": "The sentence runs on from the Pew figure, but the Pew pages I read give no under-40 number. Pew reports ChatGPT use of 57% under 50 versus 28% at 50 and over, and uses 18-29 and 30-49 brackets.",
+          "suggested_fix": "Cite Pew's actual split: \"57% of under-50s have used ChatGPT, against 28% of those 50 and over.\""
+        },
+        {
+          "severity": "minor",
+          "location": "sources",
+          "claim": "Cited sources list only the three da Costa news items.",
+          "finding": "The Pew survey, the two Supreme Court opinions and Waxman's essay support key claims but are missing from the source list. The Waxman endnote also omits the publication details.",
+          "suggested_fix": "Add the Pew report of June 17, 2026, links to both opinions, and Waxman, \"The Physics of Persuasion: Arguing the New Deal,\" 88 Geo. L.J. 2399 (2000)."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Docket: No. 9:26-cv-02546-MAD (N.D.N.Y.); 708 F. Supp. 3d 371; Rule 11.",
+          "finding": "The docket number and reporter citation check out, though I did not see the \"-MAD\" judge suffix in sources. Rule 11 and the court abbreviation are unexplained for a general reader.",
+          "suggested_fix": "Gloss Rule 11 as \"the federal rule penalizing lawyers for unfounded filings\" and spell out \"Northern District of New York.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Idaho farmers named Merrill planted reseeded wheat that a local federal committee assured them qualified for government crop insurance.",
+          "finding": "\"Planted reseeded wheat\" is muddled. Per the opinion, the Merrills planted 460 acres of spring wheat, 400 of them reseeded on winter wheat acreage, and the committee advised that the entire crop was insurable.",
+          "suggested_fix": "Write \"replanted failed winter-wheat fields with spring wheat, which a local federal committee assured them qualified...\" after confirming the winter crop failed; otherwise say \"reseeded winter-wheat acreage.\""
+        }
+      ]
+    },
+    "03": {
+      "status": "needs_revision",
+      "summary": "The tribunal-guidance facts and quotes hold up via secondary reports and the judiciary's prompts page; the guidance PDF itself could not be read, nor the FT piece (403). The Dacey citation, 6–1 vote and Stevens dissent are confirmed. Two Dacey claims fail: the contempt penalty was a $250 fine with 30 days only on default, and 700,000 copies is a cumulative figure, not 1966 sales.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "The New York County Lawyers' Association sued... winning a state ban and a 30-day contempt sentence",
+          "finding": "The penalty was a fine, not a jail sentence. Stevens's Appellate Division dissent (283 N.Y.S.2d 984) says: \"Dacey was fined $250 and upon default in payment was to be committed for thirty days.\" Time's 1967 and 1968 reports word it differently (\"and\"/\"or\"), but the court opinion is the better source.",
+          "suggested_fix": "Write: \"winning a state ban and a $250 contempt fine, with 30 days' jail if he failed to pay, before New York's highest court...\""
+        },
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "Over 700,000 copies sold in 1966.",
+          "finding": "This turns a cumulative total into one year's sales. Time (Jan 12, 1968) says the book hit bestseller lists in 1966 and sold more than 700,000 overall; Time (July 1967) says about 700,000. Stevens's October 1967 dissent says \"to date it has sold over 600,000 copies.\"",
+          "suggested_fix": "Write: \"It hit the bestseller lists in 1966 and had sold some 700,000 copies by early 1968.\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "the vacated trial-court contempt order had also offered a $250 fine as an alternative to custody",
+          "finding": "This reverses the order's structure. The $250 fine was the punishment and custody applied only on default. Once the essay is corrected, the clause would also repeat it.",
+          "suggested_fix": "Delete the clause, or replace it with new information, such as that Crown, Doubleday and Brentano's were enjoined but not held in criminal contempt."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "a backlog above 77,000 claims",
+          "finding": "The Ministry of Justice figure is about 77,000 open single claims at end-September 2026 (77,074 in one trade report). Including multiple claims, about 554,000 were open, so the unqualified figure understates the total.",
+          "suggested_fix": "Write: \"a backlog of some 77,000 single-claimant cases\" and, if space allows, date it to the end of September."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "The guidance caps filing lengths",
+          "finding": "The caps are not yet in force. Ashtons Legal reports they apply to documents and bundles finalised after 21 February 2027, and a tribunal can vary them. The present tense implies they already bind.",
+          "suggested_fix": "Write: \"The guidance caps filing lengths from late February 2027\"."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Yet the tribunals stopped short of a ban.",
+          "finding": "Broadly right, but there is one outright exception. Local Government Lawyer quotes the guidance: \"An AI tool should never be used in a case involving national security.\"",
+          "suggested_fix": "Write: \"stopped short of a general ban\" or add \"except in national-security cases\"."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "mandated a new declaration on every witness statement",
+          "finding": "The wording quoted is accurate, but \"mandated\" is strong. Ashtons Legal notes the guidance \"is not law, but tribunals must have regard to it\"; omitting the declaration means a statement may be given less weight or disregarded.",
+          "suggested_fix": "Write \"told parties to add a new declaration to every witness statement\", or state the consequence of omitting it."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Homemade trusts often snagged on local property rules, forcing heirs to hire counsel.",
+          "finding": "I found no source for this in my searches, and none is cited. \"Often\" asserts a frequency without evidence.",
+          "suggested_fix": "Cite a law-review critique or case, or soften to: \"Lawyers warned that homemade trusts could snag on local property rules.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "deference broke... pushing states toward the 1969 Uniform Probate Code",
+          "finding": "The 1969 date is right, and one law review ties the code to public attacks on probate. But it was drafted by the Uniform Law Commissioners, and only about 18–20 states adopted it in near-complete form. I found no source crediting Dacey directly.",
+          "suggested_fix": "Write: \"and public anger at probate helped spur the 1969 Uniform Probate Code, a model law later adopted in full by only a minority of states.\""
+        }
+      ]
+    },
+    "02": {
+      "status": "needs_revision",
+      "summary": "Votes, prices, docks and supplier check out. Two critical errors: Ankeny's opposition was mainly about privacy and surveillance, not officer numbers, and the \"1968 federal survey\" was a March 1967 Lakewood City Council postcard poll. The 1968 report was unreadable to my tools, so its grant terms, helicopter count, 32% return and under-5% privacy figures are unconfirmed there.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "Because city officials proposed funding the deal by forgoing at least three new officers, residents packed the hall to oppose the trade-off.",
+          "finding": "Wrong cause. The Times of Ankeny, KCCI and DroneXL report opposition centred on privacy, plate readers, warrantless tracking and immigration enforcement. Hollinrake cited \"the red line of mass surveillance\". Preferring people to machines was one speaker's point. The chamber was indeed packed.",
+          "suggested_fix": "Residents packed the hall, objecting chiefly to plate readers, drones and mass surveillance; some also disliked a plan that meant forgoing at least three planned officer hires."
+        },
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "a 1968 federal survey found that 92 percent of Lakewood residents supported the flights",
+          "finding": "A Justice Department-archived report (NCJRS 31) says the Lakewood City Council ran the survey in March 1967, using some 23,500 postcards. More than 92% of those responding, not of residents, favoured continuing; 6% did not and under 2% had no opinion.",
+          "suggested_fix": "a March 1967 city council postcard survey found that more than 92 percent of residents who replied wanted the patrols continued"
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "fewer than 5 percent cited privacy objections",
+          "finding": "I found no support for this figure in searches, and the scanned 1968 project report could not be read with my tools. It is unconfirmed, not shown to be false.",
+          "suggested_fix": "Check the figure against the 1968 report and cite the page, or cut it."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Despite rotor noise and searchlights... Sustained opposition emerged only later",
+          "finding": "Federal archive documents say early noise complaints \"bombarded\" City Hall until operations were changed. One says complaints had practically ceased within the first week. \"Sustained\" is defensible, but the initial backlash is omitted.",
+          "suggested_fix": "Add that early noise complaints flooded City Hall and faded after flight operations were changed."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Today's reversal owes as much to municipal finance as to shifting privacy norms.",
+          "finding": "This is argued from two cities and stated as fact. Ankeny's recorded objections were mostly about privacy, though Perry also cited cost. No source found attributes the split to income or tax base.",
+          "suggested_fix": "Hedge: \"may owe something to municipal finance as well as privacy norms\", and acknowledge that privacy dominated Ankeny's debate."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Expanding suburbs with deeper revenues can still decline that bargain... and decline continuous aerial monitoring",
+          "finding": "Ankeny is not drone-free: its police already fly drones, its 16 Flock plate-reader cameras stay, and staff are expected to return with a revised plan. The essay omits all three.",
+          "suggested_fix": "Add a clause noting that Ankeny keeps its existing drones and 16 plate-reader cameras and that a revised plan is expected."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Hours later, in Dubuque... the council voted 4–3 to sign a comparable ten-year Axon package",
+          "finding": "The opening dates both decisions to December 21. Dubuque's vote came at about 1 a.m. on December 22, at the end of Monday's meeting.",
+          "suggested_fix": "Write \"At about 1 a.m. the next morning, in Dubuque...\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Dubuque... $9.96 million for four rooftop drone docks, rising to $13.56 million for eleven",
+          "finding": "Figures are correct, but the staffing parallel is missing. DroneXL reports Dubuque will leave three vacant sworn posts unfilled in fiscal 2028, saving $288,087. That is direct evidence for the essay's trade-off argument.",
+          "suggested_fix": "Add that Dubuque will hold three sworn vacancies open in fiscal 2028."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "The mailed resident survey drew a 32 percent return rate, recording 6 percent disapproval and 2 percent no opinion.",
+          "finding": "The 6% matches; the source says \"less than 2%\" had no opinion. The 32% return rate was not found. The note also implies the survey was part of the federal trial, when the city council conducted it.",
+          "suggested_fix": "Credit the Lakewood City Council, March 1967, say \"under 2 percent\", and confirm the 32 percent against the report or drop it."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Dubuque's contract specifies autonomous drones supplied by Skydio.",
+          "finding": "Correct per DroneXL, but Skydio is unexplained and this contract fact sits at the end of an unrelated aside. DroneXL says the Skydio drones are supplied through Axon.",
+          "suggested_fix": "Say \"drones made by Skydio, a Californian manufacturer, and supplied through Axon\", and move it to a contract note."
+        }
+      ]
+    },
+    "06": {
+      "status": "pass",
+      "summary": "No critical errors found. The veto, quotes, NYC law, disclosure notice, penalties, Instacart figures, McConnell quotes and date, and Bitterman citation match the sources I opened or search results. I read the McConnell opinion through extracts and did not see the full veto memo. The main weakness: the essay says the railroads' fence \"collapsed\" but omits that they won an injunction.",
+      "issues": [
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"Even so, the fence collapsed.\" / \"a boundary Nashville's railroads failed to hold\"",
+          "finding": "In McConnell the court held the railroads \"entitled to an injunction as prayed for\" against dealing in signed Centennial tickets. The essay cites the case only as proof of failure and never states the outcome. The endnote mentions injunctions only via Bitterman.",
+          "suggested_fix": "Soften to \"Even so, the fence leaked badly enough that the railroads went to court,\" and add to the endnote that the court granted the injunction on August 19th 1897, while the fair was still open."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"A federal court recorded that scalpers 'carefully instructed' buyers in 'the safest method of making a false identification'\"",
+          "finding": "The quoted words are accurate, but the court said that, \"with one or two exceptions,\" permanently based local brokers did not use these methods. It distinguished them from out-of-state \"foreign brokers.\" The body implies scalpers in general did so; only the endnote qualifies it.",
+          "suggested_fix": "Write \"some scalpers\" in the body, and have the endnote explain that the court distinguished local brokers from out-of-state \"foreign brokers\" who came for the fair."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"roughly a third of the ordinary round-trip rate—less than a single standard one-way fare\"",
+          "finding": "The opinion says the ticket was sold \"as a round-trip ticket only, and at one-third of the regular price.\" In the extracts I read, it makes no comparison with a one-way fare. The essay's comparison is a sound inference if a regular round trip cost about two one-way fares, but it is not a recorded fact.",
+          "suggested_fix": "Mark it as arithmetic: \"a third of the regular price—by implication, less than an ordinary one-way fare.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"Visitors staying in Nashville, traveling onward, or returning by another route arrived holding an unused return coupon.\"",
+          "finding": "The opinion confirms brokers bought return coupons from passengers. The extracts I read support only the onward-travel motive, through a hypothetical about a Chicago traveler going on to New York. I found no support for the other two motives.",
+          "suggested_fix": "Lead with the documented case, such as a Chicago traveler continuing to New York, or phrase the other motives as possibilities (\"might hold\")."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"Elsewhere in the state, shoppers rely on a disclosure law\"",
+          "finding": "The disclosure law (General Business Law § 349-a) is statewide and covers New York City too. The city's ban does not start until December 12, 2027, so city shoppers also rely on the notice for now. \"Elsewhere\" suggests otherwise.",
+          "suggested_fix": "Change to \"Until then, and everywhere else in the state, shoppers rely on a disclosure law enacted last year...\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "\"State and municipal bans in Connecticut, Maryland, New Jersey, and Seattle also narrow the market.\"",
+          "finding": "The bans exist but differ in scope. Maryland's covers food retailers and grocery delivery, and New Jersey's is described as targeting grocery pricing. Some are not yet in force: Seattle's is listed for September 2027 and most New Jersey provisions for August 2027.",
+          "suggested_fix": "Add \"some limited to groceries and some not yet in force\" after the list."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "\"Instacart ended item-level price testing in December 2025 after a Consumer Reports investigation found shoppers paying up to 23% more\"",
+          "finding": "The date and 23% figure check out, but 23% was the largest gap observed; the average spread on flagged items was 13%. These were price tests, so the example shows backlash to visible price gaps, not proven pricing from personal data.",
+          "suggested_fix": "Add that 23% was the maximum and 13% the average, and note that these were price tests rather than proven personal-data pricing."
+        }
+      ]
+    },
+    "05": {
+      "status": "needs_revision",
+      "summary": "Core deal facts check out: judge, $24.7m, buyer, case number, 21m/2.1m accounts, Dec 31 deadline. So do the half-cent price, \"sacred confidence\" and the Guild Co. address. Two critical problems: the essay inverts the opt-in rule (chats transfer without new consent), and its claim that letter-writing declined is unsourced and sits badly with its own endnote. TN and CO releases could not be opened.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "Adult archives enter segregated storage: users must opt in to transfer their histories to the successor corporate owner",
+          "finding": "Inverted. PPC Land quotes the order: \"no new or additional consent of any user shall be required for such sale or transfer.\" Opt-in governs restoring old chats to the app. The ombudsman's opt-in-before-transfer proposal was not adopted. Latin Times words it as the draft does, but the quoted order controls.",
+          "suggested_fix": "\"Most other adult chats pass to the buyer without fresh consent but sit in segregated storage; users must opt in before they are restored to the app, and chats are deleted if users decline or do not respond within three years.\""
+        },
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "Disclosure still reshaped consumer habits without a statutory ban: once readers saw that confidential letters traded as commercial stock, confiding by post fell out of favor.",
+          "finding": "No source found for this causal claim, on which the forecast rests. Contrary signs: in 1908 the Guild Company advertised as the \"largest letter brokerage in the world\" with \"millions\" of letters (Time), and the draft's own endnote has it still listed that year.",
+          "suggested_fix": "Cite evidence of a decline, or rewrite: \"Disclosure embarrassed the trade but did not end it: in 1908 one New York broker still advertised millions of letters.\" Then adjust the forecast's reliance on the analogy."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Asking adults, in court disclosures, whether to transfer years of private transcripts to an acquisition vehicle",
+          "finding": "Repeats the opt-in error. Adults are asked whether to preserve or restore chats, not whether to transfer them. The prompt comes from the buyer under the privacy terms, not in court disclosures.",
+          "suggested_fix": "\"Asking adults whether to restore years of private transcripts now held by an acquisition vehicle recasts...\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "or three years of inactivity will erase them",
+          "finding": "Blurs two rules. Segregated chats are deleted if the user declines or makes no choice within 36 months of closing. Separately, accounts inactive since Nov 25, 2025 are deleted after 36 months without an age check.",
+          "suggested_fix": "Say \"no response within three years of closing\" rather than \"three years of inactivity.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Rejecting a $40 million competing bid over foreign data-transfer risks, the court addressed...",
+          "finding": "Character.AI itself excluded the bid from Blackrand, linked to Justin Sun. Judge Shannon overruled Blackrand's objection and found the exclusion reasonable. He ruled on Dec 16; the written order was signed Dec 22.",
+          "suggested_fix": "\"After upholding the company's exclusion of a $40 million rival bid over foreign data-transfer risks...\" and say he \"signed the order\" on December 22."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Docket No. 405 sets an outside closing deadline... alongside a separate $20 million non-exclusive intellectual-property license with Disney Worldwide Services that excluded user transcripts.",
+          "finding": "The Disney license has its own order, Docket No. 394, signed Dec 18. Disney added $1.5m, for $21.5m in cash by PPC Land's arithmetic; most outlets still say $20m. The order excludes \"personally identifiable information\"; I found no wording naming transcripts.",
+          "suggested_fix": "\"A separate December 18 order (Docket No. 394) approved Disney's non-exclusive license, struck at $20 million and later raised by $1.5 million, and excluded users' personal information.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "When a firm exhausted a customer's spending or went insolvent, sacks of letters passed to New York letter brokers",
+          "finding": "The Ladies' Home Journal extract in Adams supports resale once a firm was done with a patient, at half a cent a letter. I found no support for the insolvency trigger, which props up the bankruptcy parallel. Adams also cites a Chicago letter broker, so the trade was not only in New York.",
+          "suggested_fix": "Delete \"or went insolvent\" unless sourced, and write \"letter brokers, many in New York.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "used for bereavement support, romance, and informal counseling",
+          "finding": "The coverage I could open does not list these uses for the 21 million accounts. It mentions role-play, confession, advice and mental-health disclosures. The Tennessee (403) and Colorado (empty page) releases could not be read, so they may contain support.",
+          "suggested_fix": "Attribute the list to a source, or use the reported uses: \"role-play, confession and advice.\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Consumer Privacy Ombudsman (11 U.S.C. § 332)... the statutory office invoked in Case No. 26-11603",
+          "finding": "The case number is correct but never identified, and the ombudsman's role is unexplained. The note also omits the most relevant fact: the ombudsman, Lucy Thomson, recommended opt-in before any transfer, and the order did not adopt it.",
+          "suggested_fix": "Identify it as \"Character Technologies' Chapter 11 case (No. 26-11603)\" and add that the ombudsman, a court-appointed privacy adviser, urged opt-in before transfer but was not followed."
+        }
+      ]
+    },
+    "08": {
+      "status": "needs_revision",
+      "summary": "Core auction figures match PJM, Maryland and NRDC. Two critical errors: the Aside misstates FERC's 50 MW rule (a netting limit adopted in June 2026, upheld on December 17), and \"paying more\" conflicts with PJM's own release, which shows the total falling from $16.4bn to $16.2bn. Not checked against text: Platt and Hughes books, FERC's order (law-firm summaries only), the Chicago Reader article.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "FERC, five days before the auction results, \"capped at 50 megawatts the power a co-located data center can draw directly from a generator behind the meter without passing through the regional grid.\"",
+          "finding": "Holland & Knight: the cap is on netting load against on-site generation for transmission charges, not on physical draw. Load above 50 MW must be covered by transmission service. Search summaries say FERC accepted 50 MW in June 2026 (195 FERC ¶ 61,209); the Dec 17 order largely upheld earlier rulings.",
+          "suggested_fix": "\"...five days after FERC largely upheld rules letting big customers in PJM offset no more than 50 megawatts of demand at a site with their own on-site generation when transmission charges are calculated; demand above that must be covered by transmission service.\""
+        },
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "\"ratepayers from Ohio to New Jersey are paying more for a thinner safety margin\"; the price cap \"imposing a $16.2 billion bill\"",
+          "finding": "The cited PJM release says $16.2bn is a decrease from $16.4bn in the 2028/29 auction, and that the sum is not what consumers will ultimately pay. The charges also apply only from June 2029, so \"are paying\" is wrong. Only the unit price rose (about $325 to $337.83).",
+          "suggested_fix": "\"...ratepayers from Ohio to New Jersey will pay roughly as much as after the last auction, for a far thinner safety margin.\" Call $16.2bn the auction's total value, not a bill. If \"more\" is kept, name an earlier baseline, such as before the recent price surge."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"around 1909, sent trucks across Chicago offering 10,000 electric flatirons on free trial\"",
+          "finding": "A search excerpt from the Chicago Reader dates the handout to 1908: canvassers gave out 10,000 General Electric irons for six months' free use. PBS pages support the trucks and the 10,000 figure. No source found gives 1909 for the giveaway. The Reader page itself could not be opened (HTTP 429).",
+          "suggested_fix": "Change to \"in 1908\" or \"around 1908\" after checking Platt, and specify \"six months' free use\"."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"Because Monday was washday, Tuesday ironing absorbed the midday trough, spreading fixed capital costs... and pulling residential rates down\"",
+          "finding": "Searches found no source linking Tuesday ironing to Insull's midday load. One weekday's ironing could not by itself fill the trough or drive rates down; the wider mix of streetcar, factory and household load did that. The causal claim is overstated.",
+          "suggested_fix": "Soften: \"Ironing, a daytime chore, helped fill the midday trough; with streetcar and factory load it spread fixed costs over more hours and helped bring rates down.\" Cite a page in Platt if the Tuesday detail stays."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"leaving a 7.1 percent reserve margin against a 20.4 percent target\"",
+          "finding": "PJM gives two figures: 7.1% for the auction (RPM) footprint and 8.0% for the whole region including utilities that supply their own capacity. The draft presents 7.1% as the single figure for the grid.",
+          "suggested_fix": "Say \"a 7.1 percent reserve margin in the auction area (8.0 percent across the whole grid) against a 20.4 percent target\"."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"With under 1 percent of that $16.2 billion buying new plants\"",
+          "finding": "The figure is NRDC's, an advocacy group's calculation, but it is stated as neutral fact. PJM reports 1,344 MW of new generation and uprates cleared, about 1% of the 131,466 MW procured.",
+          "suggested_fix": "Attribute it: \"By the Natural Resources Defense Council's reckoning, under 1 percent...\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Utilities \"steer renters and budget-constrained families\" to thermostat rebates while affluent homeowners \"from Virginia to New Jersey\" install whole-home batteries",
+          "finding": "None of the three cited sources, as summarised on fetching, supports this class split, yet the essay's conclusion rests on it. The draft's own endnote says battery deployment is concentrated in California and Texas rather than the mid-Atlantic.",
+          "suggested_fix": "Add a source for thermostat-program targeting and mid-Atlantic battery buyers, or hedge: \"Some affluent homeowners... are starting to take another route.\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Solar-plus-storage attachment \"reached 49% in Q3 2026 (up from roughly 38–45% in 2025...)\"",
+          "finding": "The 49% is confirmed. Figures found for the same series are 41% in Q2 2025, 41% in Q3 2025 and 46% in Q2 2026; the 38–45% range was not found. \"Attachment\" is unexplained, and it measures new solar systems, not homes, so it is a weak base rate for home listings.",
+          "suggested_fix": "\"49% of new U.S. home solar systems were sold with a battery in Q3 2026, up from 41% a year earlier.\" Add that this is not the share of all homes with batteries."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "\"load factor\" (essay); \"two-part tariffs\", \"marginal consumption\", \"co-located\" and \"behind the meter\" (endnotes)",
+          "finding": "These technical terms are used without a plain explanation, which a general reader needs. Load factor is central to the Insull comparison.",
+          "suggested_fix": "Gloss briefly: load factor (average use as a share of peak use); two-part tariff (one charge for peak demand, another for energy used); behind the meter (on the customer's side of the utility meter)."
+        }
+      ]
+    },
+    "07": {
+      "status": "needs_revision",
+      "summary": "Three critical errors: Dobson's 1993 study added four spurious entries, not scores; Tsinghua is not an affiliation on the Nature paper; the Cornell URL is a 404. The 128,193 estimate, 46% figure, and Barnhart and Schindler citations check out. Nature says 5.5 million papers, Cornell 2.5 million. I read Nature via an extraction tool and could not open Dobson's full text.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "John Blythe Dobson's 1993 bibliographic survey identified scores of additional spurious entries.",
+          "finding": "False. The catalogue abstract of Dobson's article (Biography 16:4, 1993) says earlier writers had found 84 forgeries and that four more are identified. Wikisource and Wikipedia also credit Dobson with four, all under the letter I: Iff, Illiers, Iselin and Issertieux.",
+          "suggested_fix": "Replace with: 'and John Blythe Dobson's 1993 study in Biography, noting 84 forgeries already found by earlier writers, added four more.' Or credit the larger jump to Joseph Cantillon, whose 1938 article 'Some Phantom Jesuits' listed 94, including Schindler's 47."
+        },
+        {
+          "severity": "critical",
+          "location": "essay",
+          "claim": "Researchers at Cornell, Tsinghua, and the University of California at Berkeley and Los Angeles published a Nature audit.",
+          "finding": "The Nature paper lists three affiliations: Cornell Information Science, UCLA Sociology and UC Berkeley Haas. A search of the page found no mention of Tsinghua. alphaXiv lists Tsinghua for the May preprint, which is probably where the error came from.",
+          "suggested_fix": "Delete Tsinghua: 'researchers at Cornell and the University of California at Berkeley and Los Angeles'."
+        },
+        {
+          "severity": "critical",
+          "location": "sources",
+          "claim": "Cornell Chronicle URL ending 'where-its-not-due-in-research-citations'.",
+          "finding": "Broken link: it returns HTTP 404. The live article's address has no 'in' before 'research-citations'. The article itself is real and supports the 128,193, 111 million and 2.5 million figures.",
+          "suggested_fix": "Use https://news.cornell.edu/stories/2026/12/ai-sometimes-gives-credit-where-its-not-due-research-citations"
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "A Nature audit of 111 million references across 2.5 million papers.",
+          "finding": "Cornell's release and the May preprint give these figures, but the Nature page describes four corpora 'encompassing 5.5 million papers'. The extraction found neither 111 million nor 2.5 million as the study's own totals there. I could not reconcile the two counts.",
+          "suggested_fix": "Check the full Nature text before publication. Either use its 5.5 million figure or attribute the 111 million and 2.5 million totals to Cornell's announcement."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Fully 46% of confirmed fabrications tracked from bioRxiv biology preprints survived peer review into published journals.",
+          "finding": "The figure is supported by Berkeley Haas, but it rests on only 134 confirmed hallucinated citations. 'Fully 46%' beside corpus totals in the millions hides how small the sample is.",
+          "suggested_fix": "Write: 'About 46% of 134 confirmed fabrications in bioRxiv biology preprints persisted into the published journal versions.'"
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Smaller, early-career teams produced the largest share of phantom references.",
+          "finding": "The sources describe a higher rate: fake citations are more common in solo and small-team papers and among less-experienced researchers. None of the sources I read says these teams account for the largest share of the total.",
+          "suggested_fix": "Write: 'Phantom references were more common in papers by small teams and early-career authors.'"
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "The study covers four open-access repositories, including the biomedical archive PubMed Central.",
+          "finding": "Berkeley Haas says the 2025 estimate covers a sample of PubMed Central, not the whole archive. The draft implies full coverage. The authors also call the estimate conservative.",
+          "suggested_fix": "Write 'and a sample of the biomedical archive PubMed Central', and describe 128,193 as a conservative estimate."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Historians and rival reference works copied its imaginary scientists for three decades.",
+          "finding": "I found no support for this in the sources I could open. They confirm the fake entries, pay by article length and Barnhart's 1919 exposé about 30 years later, but not copying by rival works. No cited source covers it.",
+          "suggested_fix": "Cite a named work that copied an entry, or cut the copying claim and say only that Barnhart's 1919 article, some 30 years later, was the first exposure."
+        },
+        {
+          "severity": "minor",
+          "location": "sources",
+          "claim": "The source list cites two press releases and the May preprint.",
+          "finding": "The Nature paper is the essay's central source but is not listed. Nor is any source given for the Appletons' history. The preprint carries the older 146,932 estimate, so it cannot support the 128,193 figure.",
+          "suggested_fix": "Add https://www.nature.com/articles/s41586-026-11457-9 and a source for the Appletons' material, such as Wikisource's list of fictitious entries."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Calibration note: 'Base rate: credentialing systems routinely revert to oral defenses, viva exams...'; 'inline provenance tools'.",
+          "finding": "'Viva', 'base rate' and 'provenance tools' are left unexplained or only partly explained for a general reader. The claim that credentialing systems 'routinely revert' to oral defences is asserted without an example or source.",
+          "suggested_fix": "Gloss 'viva' as an oral examination and 'base rate' as how often this has happened before. Add one concrete precedent, or label the claim as the author's judgement."
+        }
+      ]
+    },
+    "09": {
+      "status": "needs_revision",
+      "summary": "Core news, Wells Fargo quotes, case citation, $51.55, 17 pairs of stockings and the 1906 date check out. Two endnote claims fail: the court did not rest its ruling on Alice's $40,000 inheritance, and the Reuters story cites no consumer advocates. Regulation E's $500 \"cap\" also omits the unlimited tier. The opinion and web pages were read through a summarizing fetch tool, not line by line.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "Court records noted Alice's roughly $40,000 inheritance, \"leading the bench to conclude she was already amply supplied.\"",
+          "finding": "The opinion (176 N.Y. 75) cites the $1,500 allowance; my read found no mention of an inheritance. Remus draws the $40,000 from Simon's trial testimony and says the court relied on household goods and the allowance. The causal link is unsupported.",
+          "suggested_fix": "\"The court noted that Simon gave Alice $1,500 a year, in monthly installments, for the household table and her clothing. At trial he also testified that she had inherited about $40,000, though the opinion does not rely on it.\""
+        },
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "\"Consumer advocates pushed back against the broader industry shift in early December (Reuters, December 7, 2026).\"",
+          "finding": "The Reuters story names no consumer advocates or groups. The critics are Rohit Chopra, secretary of California's Business and Consumer Services Agency, and John Zazzera, a former banker who advises on electronic payments.",
+          "suggested_fix": "\"California's consumer-agency chief, Rohit Chopra, and a former banker criticized the broader industry shift in early December (Reuters, December 7, 2026).\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Regulation E \"caps losses from unauthorized electronic transfers at $50 if reported promptly or $500 if delayed.\"",
+          "finding": "Incomplete. The $50 tier requires notice within two business days of learning of a lost or stolen access device. Failing to report within 60 days of a statement can bring unlimited liability for later transfers, so $500 is not an absolute cap.",
+          "suggested_fix": "\"...which generally caps losses at $50 if reported within two business days or $500 if later, with no cap on some losses left unreported for 60 days after a statement...\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Anything third-party software does with a customer's login is \"deemed\" authorized; the bank placed agents \"outside its protection.\"",
+          "finding": "The quotes are genuine (Section 15(d)-(e)), but these provisions are qualified by \"Unless otherwise provided by law or regulation.\" Omitting that overstates the terms, and it matters to the Regulation E point.",
+          "suggested_fix": "Add \"unless law or regulation provides otherwise\" after the \"deemed\" clause, and soften the opening to \"sought to place.\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Section 15 \"places the burden of revocation on the account holder, requiring proof that a third-party tool's access was properly terminated.\"",
+          "finding": "Section 15(f) says customers must revoke access, \"should retain evidence of such revocation and provide such evidence to us, at our request,\" and remain responsible until they notify the bank. Proof is due on request, not automatically.",
+          "suggested_fix": "\"...telling customers to keep evidence of revocation, supply it on request, and notify the bank; until then they remain responsible.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"On a joint account, one partner can connect an AI assistant while both bear any loss.\"",
+          "finding": "Stated as fact without a source. Section 15 does not mention joint owners, and neither the AP nor the Reuters story was found to address joint accounts. Section 2(b) does treat transactions by AI agents as authorized in a passage on joint owners.",
+          "suggested_fix": "Cite the agreement's joint-owner terms (Section 2), or hedge: \"while both may bear the loss.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "A store extending credit to a wife on her husband's account \"had to verify her authority or bear the risk.\"",
+          "finding": "Slightly broad. The court put proof of the wife's agency on the merchant, but in a case where the husband already supplied her adequately. A husband who failed to provide necessaries could still be liable.",
+          "suggested_fix": "\"...where a husband already provided for his wife, a store selling to her on his credit had to establish her authority or bear the risk.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "Retailers \"instead absorbed the risk, pooling credit files to spot strained marriages early.\"",
+          "finding": "Remus supports pooling through credit associations and says monitoring made \"fraying marriages\" easier to detect. But that was one benefit of general credit screening, not its stated purpose, and stores sought to limit losses rather than simply absorb them.",
+          "suggested_fix": "\"...and instead managed the risk by pooling credit files, which also helped them spot customers in fraying marriages.\""
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "\"In January 1900, Alice Weaver... opened a charge account... and charged towels, shoes, and 17 pairs of stockings.\"",
+          "finding": "The sentence implies the purchases were made in January. Remus dates the account to January 3, 1900, and the disputed purchases to July 14-20, 1900, during a visit to Philadelphia.",
+          "suggested_fix": "\"In January 1900, Alice Weaver... opened a charge account...; that July she charged towels, shoes, and 17 pairs of stockings.\""
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "Emily Remus, \"Credit and Coverture in the Age of American Mass Consumption,\" Law and History Review.",
+          "finding": "The citation has no year. Cambridge published the article online on April 20, 2026. It is also the source for the \"preposterous\" quote, which the essay leaves unattributed.",
+          "suggested_fix": "Add \"(published online April 20, 2026)\" and note that the quote is from John Murray, credit manager at New York's Simpson-Crawford store."
+        }
+      ]
+    },
+    "10": {
+      "status": "needs_revision",
+      "summary": "The core Coweta facts check out: dates, 3-2 vote, 10,971 threshold, 94-name margin, $17bn, 829 acres. Two endnote errors need fixing: the Thompson citation points to the chapter on the 1887 election, not the 1885 one, and the pending legal challenges are wrongly attributed to developers. Some points could not be confirmed: 900 MW, the 216/225 tallies and the wine-room comparison.",
+      "issues": [
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "See H. Paul Thompson Jr. (2012), ch. 7, which documents how Black Atlanta's evangelical temperance coalition proved decisive in the first ballot.",
+          "finding": "Wrong chapter. Project MUSE's contents list ch. 7 as 'Prohibition Revisited: Atlanta's 1887 Local Option Election' (pp. 215-240). The first ballot (1885) is ch. 5 (pp. 154-195). I could not open the chapter text, so 'proved decisive' is also unconfirmed.",
+          "suggested_fix": "Cite ch. 5 (pp. 154-195) for the 1885 ballot, and ch. 7 only for the 1887 rematch. Soften 'proved decisive' to 'helped carry' unless the chapter text supports it."
+        },
+        {
+          "severity": "critical",
+          "location": "endnotes",
+          "claim": "whether a repeal vote survives pending state and federal legal challenges from developers",
+          "finding": "Misattributed. The Newnan Times-Herald says four Coweta residents filed the pending state suit. A Project Pegasus landowner filed the federal suit, which Atlas later joined. On Dec 17 the judge denied an injunction without prejudice; DeSmog, a source cited here, reports the suit dismissed.",
+          "suggested_fix": "Write: 'whether a repeal vote survives a pending state suit by four residents over the signature count, and any renewed federal challenge after a judge declined in December to halt the vote.' Check the federal docket for dismissal."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "in January 2026, Ambrook's rural publication Offrange profiled a Saline Township, Michigan, farmer who sold land for a data center",
+          "finding": "Offrange's Jan 3, 2026 article mentions an unnamed 'farmer in Michigan' in passing and does not name Saline Township. The original report is Bridge Michigan, Nov 10, 2025, which names Dennis Wilkin. The no-waving detail itself is accurate.",
+          "suggested_fix": "Credit Bridge Michigan (November 2025) for the Saline Township farmer, and say Offrange repeated the anecdote in January 2026. Replace 'profiled' with 'mentioned'. Add the source to the list."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "a probate-court petition signed by 10 percent of registered electors ... Coweta's 10,971-signature threshold",
+          "finding": "The 10,971 figure is 10% of 109,703 active voters, per the probate order as reported by the Times-Herald. The pending state suit argues that all registered voters should count. With a 94-name margin, that distinction could decide the petition's validity.",
+          "suggested_fix": "Say the threshold was calculated from active registered voters, and note that a pending lawsuit disputes that method."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "rezoning 829 acres of rural conservation land for Project Sail",
+          "finding": "CBS News Atlanta, a cited source, says the 829.41-acre site was rezoned from 'rural conservation and industrial' to industrial, so not all of it was rural conservation land.",
+          "suggested_fix": "Write 'rezoning 829 acres, mostly or partly rural conservation land, for industrial use', choosing the qualifier after checking the county rezoning file."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "overturn the county commission's April 3–2 vote",
+          "finding": "A general reader can misread 'April 3–2' as a date. The month and the vote tally run together.",
+          "suggested_fix": "Write 'the county commission's 3–2 vote in April'."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "wine rooms flourished alongside private clubs, leaving nearly as many places to drink",
+          "finding": "Thompson's notes cite 1886 Atlanta Constitution articles on wine rooms, so they existed. I found no source for the comparison that nearly as many drinking places remained.",
+          "suggested_fix": "Cite a source for the count, or cut to 'wine rooms and private clubs kept drink available'."
+        },
+        {
+          "severity": "minor",
+          "location": "endnotes",
+          "claim": "recorded as 216, 225, or 228 votes across contemporary accounts",
+          "finding": "The Atlanta Constitution page found supports 228. A Macon paper's garbled scan suggests roughly 210 to 220. I could not confirm 216 or 225.",
+          "suggested_fix": "Name the newspaper behind each tally, or say 'between roughly 210 and 228, depending on the account'."
+        },
+        {
+          "severity": "minor",
+          "location": "essay",
+          "claim": "a proposed $17 billion, 900-megawatt data-center campus",
+          "finding": "The $17 billion figure is confirmed. The 900-megawatt figure did not appear in the page summaries of any of the three cited sources, so a reader cannot trace it from the source list.",
+          "suggested_fix": "Add a source for the 900-megawatt capacity, such as a county or state project filing, or drop the figure."
+        }
+      ]
+    }
+  },
+  "revised": {
+    "01": false,
+    "04": false,
+    "03": true,
+    "02": true,
+    "06": false,
+    "05": true,
+    "08": true,
+    "07": true,
+    "09": true,
+    "10": true
+  }
+}

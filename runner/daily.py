@@ -554,7 +554,7 @@ def _git_commit_and_push(iso_date: str, title: str, cfg: Dict[str, Any], push: b
     gcfg = cfg.get("git", {})
     if not gcfg.get("auto_commit", True):
         return
-    subprocess.run(["git", "add", "entries", "meta/ledger.jsonl", "notebook"], cwd=str(REPO_ROOT), check=True)
+    subprocess.run(["git", "add", "entries", "meta/ledger.jsonl", "meta/fact-checks", "notebook"], cwd=str(REPO_ROOT), check=True)
     status = subprocess.run(["git", "status", "--porcelain"], cwd=str(REPO_ROOT), capture_output=True, text=True, check=True)
     if not status.stdout.strip():
         log.info("No git changes to commit.")
@@ -651,7 +651,7 @@ def _extract_claude_json(stdout: str) -> Dict[str, Any]:
     raise ValueError(f"Unexpected claude envelope keys: {list(env.keys())}")
 
 
-def _run_claude_factcheck(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Tuple[Dict[str, Any], float]:
+def _run_claude_factcheck(entry: Dict[str, Any], cfg: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str], float]:
     claude_bin = cfg.get("claude_bin", "/home/justing/.local/bin/claude")
     fc_cfg = cfg.get("fact_check", {})
     fc_model = fc_cfg.get("model", "opus")
@@ -733,7 +733,7 @@ Return ONLY the JSON verdict matching the schema.
         elapsed = round(time.monotonic() - t0, 2)
         if proc.returncode != 0:
             raise RuntimeError(f"claude fact-check rc={proc.returncode}: {(proc.stderr or proc.stdout)[:400]}")
-        return _extract_claude_json(proc.stdout), elapsed
+        return _extract_claude_json(proc.stdout), url_statuses, elapsed
 
 
 def _run_agy_isolated(agy_bin: str, model: str, schema_path: Path, timeout_str: str, prompt: str) -> Tuple[str, int, str, float]:
@@ -875,7 +875,7 @@ def main() -> int:
     fc_enabled = bool(cfg.get("fact_check", {}).get("enabled", False)) and not args.no_fact_check and not args.from_file
     if fc_enabled:
         try:
-            verdict, fc_sec = _run_claude_factcheck(entry, cfg)
+            verdict, url_statuses, fc_sec = _run_claude_factcheck(entry, cfg)
             crits = [i for i in verdict.get("issues", []) if i.get("severity") == "critical"]
             minors = [i for i in verdict.get("issues", []) if i.get("severity") == "minor"]
             log.info(
@@ -890,7 +890,26 @@ def main() -> int:
                 "summary": verdict.get("summary", ""),
                 "revised": False,
             }
+            audit_record: Dict[str, Any] = {
+                "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "date": iso_date,
+                "title": entry["title"],
+                "author_model": model,
+                "fact_checker": cfg.get("fact_check", {}),
+                "elapsed_sec": fc_sec,
+                "url_checks": url_statuses,
+                "verdict": verdict,
+                "revised": False,
+            }
             if verdict["status"] == "needs_revision" and crits:
+                pre_revision_snapshot = {
+                    "title": entry["title"],
+                    "length_mode": entry.get("length_mode", "one_page"),
+                    "essay": entry.get("essay", ""),
+                    "future": entry.get("future", {}),
+                    "gloss": entry.get("gloss", {}),
+                    "endnotes": entry.get("endnotes", {}),
+                }
                 fix_list = "\n".join(
                     f"- [{i['severity'].upper()} / {i['location']}] Claim: {i['claim']} | Finding: {i['finding']} | Fix: {i['suggested_fix']}"
                     for i in verdict["issues"]
@@ -912,12 +931,23 @@ def main() -> int:
                     fc_status = "revised"
                     fc_meta["revised"] = True
                     fc_meta["revision_sec"] = rev_sec
+                    audit_record["revised"] = True
+                    audit_record["revision_sec"] = rev_sec
+                    audit_record["pre_revision_draft"] = pre_revision_snapshot
                     log.info("Revision validated for %s in %.1fs — words: %s", iso_date, rev_sec, wc)
                 else:
                     log.warning("Revision pass failed (rc=%d): %s", rev_rc, (rev_err or rev_out)[:300])
                     fc_status = "needs_review"
+                    audit_record["revision_error"] = (rev_err or rev_out)[:400]
             else:
                 fc_status = "pass"
+
+            fc_dir = REPO_ROOT / "meta" / "fact-checks"
+            fc_dir.mkdir(parents=True, exist_ok=True)
+            (fc_dir / f"{iso_date}.json").write_text(
+                json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
         except Exception as exc:
             log.warning("Fact-check pass failed (continuing with unverified draft): %s", exc)
             fc_status = "error"
