@@ -209,7 +209,12 @@ def main() -> None:
             "",
         )
 
-    # 3. Standalone utility pages: /forecasts/ and /sources/
+    # 3. Standalone utility pages: /about/, /forecasts/, and /sources/
+    _write_hugo_page(
+        CONTENT_DIR / "about.md",
+        {"title": "About", "layout": "about", "url": "/about/"},
+        "",
+    )
     _write_hugo_page(
         CONTENT_DIR / "forecasts.md",
         {"title": "Forecasts", "layout": "forecasts", "url": "/forecasts/"},
