@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "On Your Own Account"
+title: "Major banks shift AI-agent liability onto customers"
 domain: finance
 summary: "Banks make customers answer for their AI agents, a wife's 1900 charge account tests who bears the risk, and couples gain a new alibi."
 news_topic: "banks-shift-ai-agent-liability-to-customers-wells-fargo-jpmorgan-citi-december-2026"

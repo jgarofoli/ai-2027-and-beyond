@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "Renting the Sky"
+title: "Two Iowa cities split on ten-year Axon police AI contracts"
 domain: governance
 summary: "Two Iowa city councils split on ten-year Axon drone and AI police bundles, inverting 1966 Lakewood's embrace of aerial patrols."
 news_topic: "dubuque-ankeny-iowa-axon-drone-ai-police-votes-december-2026"

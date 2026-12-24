@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: two_page
 fact_check: pass
-title: "No Documents Found"
+title: "Government lawyers cite an inverted ruling in a habeas brief"
 domain: law
 summary: "Government lawyers cite a ruling that said the opposite, and the official letter starts to lose its power to frighten."
 news_topic: "costa-v-rhoney-ndny-government-ai-false-citation-habeas-december-2026"

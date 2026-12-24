@@ -21,7 +21,7 @@
       "type": "string",
       "minLength": 4,
       "maxLength": 90,
-      "description": "Concise, evocative essay-style title for the day's page (no colons unless necessary, no clickbait)."
+      "description": "Plain, declarative sentence-case news headline stating the concrete present-day development (no puns, metaphors, riddles, rhetorical questions, or colons unless necessary)."
     },
     "domain": {
       "type": "string",

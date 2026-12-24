@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "Off the Common Wire"
+title: "PJM grid auction posts 16.3-gigawatt capacity shortfall"
 domain: infrastructure
 summary: "PJM's 16.3-gigawatt capacity shortfall inverts the industrial load bargain that once made household power cheap."
 news_topic: "pjm-2029-2030-capacity-auction-16gw-shortfall-december-2026"

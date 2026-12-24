@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "The Confidant's Estate"
+title: "Delaware judge quarantines Character.AI's chat archives"
 domain: relationships
 summary: "A Delaware bankruptcy judge puts Character.AI's chat archives into opt-in quarantine, echoing 1906 New York letter brokers."
 news_topic: "character-ai-delaware-bankruptcy-sale-order-december-2026"

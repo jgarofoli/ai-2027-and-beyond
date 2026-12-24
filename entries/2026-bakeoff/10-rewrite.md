@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: two_page
 fact_check: revised
-title: "Dry County"
+title: "Georgia county votes on overturning data-center rezoning"
 domain: infrastructure
 summary: "A Georgia county votes on banning data centers, 141 years after its neighbor Atlanta voted itself dry by the same kind of petition."
 news_topic: "coweta-county-georgia-data-center-referendum-project-sail-december-2026"

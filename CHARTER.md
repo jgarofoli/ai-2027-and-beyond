@@ -14,6 +14,7 @@ A daily chronicle of how artificial intelligence is reshaping human society in 2
   - No *"quietly rewriting,"* *"underscores,"* *"highlights,"* *"serves as a reminder,"* *"landscape,"* *"navigate,"* *"pivotal,"* *"unprecedented."*
   - No throat-clearing openings and **no obligatory mic-drop aphorisms** at the end of paragraphs. End on a plain, concrete consequence or institutional tension, not a fortune-cookie maxim.
 - **Continuous essay flow.** Write a single cohesive essay of 4–6 paragraphs—no section headings and no `* * *` dividers. Weave today's reporting, the historical comparison, and the forward implication together with real narrative transitions and unbroken logical connective tissue.
+- **Plain news-chronicle titles.** Write a straightforward, declarative sentence-case headline stating the concrete present-day development (e.g., *"Delaware judge quarantines Character.AI's chat archives"* or *"Two Iowa cities split on ten-year Axon police AI contracts"*). No puns, cute metaphors, literary riddles, or rhetorical questions.
 
 ---
 

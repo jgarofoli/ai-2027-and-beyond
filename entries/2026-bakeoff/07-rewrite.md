@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "Footnotes to Nowhere"
+title: "Nature audit finds 128,193 AI-invented scholarly citations"
 domain: science
 summary: "A Nature audit finds 128,193 AI-invented citations slipping past peer review, exposing how scholarly deference outruns verification."
 news_topic: "nature-cornell-berkeley-128k-hallucinated-citations-december-2026"

@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: revised
-title: "In Their Own Words"
+title: "England's tribunals require 'no AI' witness declarations"
 domain: law
 summary: "England's employment tribunals mandate 'no AI' declarations on witness statements, flipping polished prose from a credential into a tell."
 news_topic: "england-wales-employment-tribunals-ai-witness-oath-prompts-december-2026"

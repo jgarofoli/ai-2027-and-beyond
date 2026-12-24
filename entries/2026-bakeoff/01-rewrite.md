@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: one_page
 fact_check: pass
-title: "Grandmother to a Teddy Bear"
+title: "States ban AI chatbot toys for children"
 domain: relationships
 summary: "As states ban chatbot toys for children, the talking bear finds a new home with the grandparents."
 news_topic: "ai-chatbot-toys-retailer-pullback-ca-ny-bans-december-2026"

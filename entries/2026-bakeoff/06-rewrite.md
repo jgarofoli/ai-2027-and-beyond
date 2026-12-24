@@ -8,7 +8,7 @@ bakeoff_variant: Rewrite
 format: essay
 length_mode: two_page
 fact_check: pass
-title: "What Did You Pay for Yours?"
+title: "New York's governor vetoes ban on algorithmic personal pricing"
 domain: governance
 summary: "New York's governor vetoes a ban on algorithmic personal pricing, and shoppers are left to compare phones."
 news_topic: "hochul-veto-one-fair-price-act-surveillance-pricing-december-2026"
