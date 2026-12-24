@@ -144,7 +144,7 @@ Historical echo bank (pre-2020 precedents previously spotted — optional to dra
 === RESEARCH & WRITING PROCESS ===
 1. Use web search to find concrete AI-and-society news from the last 24-72 hours (around {human_date}), verified with 1-6 canonical https:// sources (soft target 2-5: 1-3 for today's news plus up to 2-3 for primary studies, court opinions, or historical sources actually relied on), each with a brief one-sentence `note` stating what was drawn from it.
 2. Pair it with a sharp, specific historical precedent, contrast, or inversion (exact year, place, named mechanism) and weave today's reporting, the historical comparison, and the downstream human implication into one continuous essay.
-3. Put the structured prediction in `future` (`claim`, `horizon`, `odds_pct`), leave `gloss` empty on most days (only verbatim rare terms, <=18 words), and keep `endnotes` strictly non-redundant (never repeat figures already in `essay`).
+3. Put the structured prediction in `future` (`claim`, `horizon`, `odds_pct`), leave `gloss` empty on most days (only verbatim rare terms, <=18 words), and write `endnotes` in clean Economist prose (no rubric labels, no raw URLs, no repeated essay figures; leave `extra_note` empty on most days unless making a genuine cross-entry callback).
 4. For `notebook_updates`: put ongoing 2026-2027 storylines in `thread_note`; put ONLY pre-2020 historical precedents in `echo_bank_idea` (leave empty string if none).
 5. Return ONLY the JSON object conforming to the schema.
 """
@@ -315,6 +315,11 @@ def validate_entry(
             raise ValueError(f"Disallowed HTML tag detected in output: {s[:120]!r}")
         if MARKDOWN_IMG_RE.search(s):
             raise ValueError(f"Disallowed markdown image detected in output: {s[:120]!r}")
+
+    for ek in ("historical_note", "calibration_note", "extra_note"):
+        ev = str(entry["endnotes"].get(ek, ""))
+        if "https://" in ev or "http://" in ev:
+            raise ValueError(f"Raw URL not allowed in endnotes.{ek}; put canonical links in present.sources")
 
     if bool(gloss_term) != bool(gloss_note):
         raise ValueError("gloss.term and gloss.note must either both be set or both be empty")
@@ -915,7 +920,7 @@ def _apply_revision(
         f"2. For MINOR issues, apply only concrete factual/attribution fixes that fit cleanly inside the word budget; skip defensive hedging or stylistic bloat that dulls Economist prose.\n"
         f"3. Fix errors by correcting, qualifying, or cutting — NEVER expand the essay with new tangents or unverified claims.\n"
         f"4. If a flagged finding conflicts with a primary source you verify directly, keep the verified primary-source fact and make the citation and `sources[].note` explicit so re-verification confirms it.\n"
-        f"5. Preserve hard constraints: `length_mode` is `{length_mode}` (essay target {target_min}-{target_max} words; hard bounds {min_total}-{max_total}); `present.sources` must have 1-6 canonical https:// URLs, each with a concise `note`; endnotes must not repeat essay figures.\n"
+        f"5. Preserve hard constraints: `length_mode` is `{length_mode}` (essay target {target_min}-{target_max} words; hard bounds {min_total}-{max_total}); `present.sources` must have 1-6 canonical https:// URLs, each with a concise `note`; write endnotes in clean Economist prose (no raw URLs, no rubric labels like 'Base rate:', no revision narration like 'Lowered to X%' or 'Scope caveat:', no repeated essay figures; leave `extra_note` empty unless it is a genuine cross-entry callback or crisp postscript).\n"
         f"Return ONLY the corrected JSON object.\n\n"
         f"=== CRITICAL ISSUES (MANDATORY) ===\n{crit_block}\n\n"
         f"=== MINOR ISSUES (OPTIONAL — FACTUAL ONLY) ===\n{minor_block}\n"

@@ -68,3 +68,9 @@ Notes for exploring how to surface early hints of **rule flips** and **states of
 - `/home/justing/.local/bin/claude` is already installed and signed in on `garage`.
 - When ready, add a small provider dispatch (`agy` vs. `claude`) in `runner/daily.py`—preserving the isolated empty temp dir, `--json-schema`, web search, and sanitized env—plus a day-based rotation in `config.json` to alternate between Neon and Claude Opus 5.6.
 - `model` and `model_label` are already wired into entry frontmatter, `meta/ledger.jsonl`, the daily email header, and the book's `Notes & Sources`, so alternating authors will show up cleanly without extra plumbing.
+
+---
+
+## 6. Year-End Proper Index & Site Cross-References (Deferred Until Year-End)
+
+- As `Aside` is tightened to focus on genuine cross-entry callbacks, consider accumulating those cross-references on the site (e.g., bidirectional links between related entries) and building a proper back-of-book index (matching the `verbose-garbanzo` / `areyouelectronic` book projects) as 2027 finishes.

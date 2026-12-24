@@ -36,10 +36,10 @@ The book is typeset in 10pt Libertinus Serif on 6 × 9 inch pages. Most days fit
 
 ## Endnotes, Fact-Checking & Research Notebook
 
-- **Zero redundancy:** Endnotes must NEVER repeat figures, dollar amounts, or facts already stated in the essay body.
-  - **Historical note:** New archival detail, exact court/book citation, or secondary figure that did not fit in the essay.
-  - **Calibration note:** Base rate, strongest counter-argument, and an early observable signal.
-  - **Aside (optional):** Brief callback to an earlier entry or supplementary docket/context note.
+- **Endnote craft:** Write endnotes in the same dry *Economist* prose as the essay—no rubric labels (`Base rate:`, `Counter-argument:`, `Scope caveat:`), no raw `https://` URLs (put those in `sources`), and no revision narration (`Lowered to X%`, `not independently verified here`). Never repeat essay figures, though a 3–6 word anchor phrase is welcome so each note connects cleanly.
+  - **Historical note:** Open with a brief anchor to the essay's historical episode, then add one vivid archival detail, quote, or primary citation that did not fit in the body.
+  - **Calibration note:** Flowing 2–3 sentence prose weighing the empirical base rate, the strongest counter-argument, and an early observable signal for the forecast.
+  - **Aside (rare — default empty on ~70% of days):** Reserve strictly for a genuine cross-entry callback or a crisp, high-interest postscript—never docket, statute, or fact-check overflow.
 - **Cross-model verification:** Every daily draft undergoes an automated URL check and an independent adversarial fact-check pass (Claude Opus 5.6) before publication; any critical factual error triggers a targeted revision pass.
 - **Notebook:** `notebook/threads.md` tracks ongoing 2026–2027 storylines; `notebook/echo-bank.md` stores pre-2020 historical precedents only; `meta/ledger.jsonl` is the machine-readable anti-repetition index.
 

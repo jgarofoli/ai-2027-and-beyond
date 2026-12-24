@@ -168,18 +168,18 @@
           "type": "string",
           "minLength": 20,
           "maxLength": 550,
-          "description": "NEW historical detail, archival citation, or exact figure NOT already stated in the essay."
+          "description": "Plain Economist prose (no raw URLs). Open with a 3-6 word anchor to the essay's historical episode, then add new archival detail, quote, or primary citation NOT already stated in the essay."
         },
         "calibration_note": {
           "type": "string",
           "minLength": 20,
           "maxLength": 550,
-          "description": "Base rate, strongest counter-argument, or early falsification signal for the forecast."
+          "description": "Flowing 2-3 sentence Economist prose (NO rubric labels like 'Base rate:' or 'Counter-argument:', no revision narration like 'Lowered to X%'). Weigh empirical base rate, strongest counter-argument, and an early observable signal."
         },
         "extra_note": {
           "type": "string",
           "maxLength": 400,
-          "description": "Optional brief editorial aside, docket citation, or callback to an earlier entry."
+          "description": "Optional and rare (leave empty string on ~70% of days). Reserve strictly for a genuine callback to an earlier entry or a crisp, high-interest postscript—never docket/statute spillover or raw URLs."
         }
       }
     },
