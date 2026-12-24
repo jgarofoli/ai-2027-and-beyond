@@ -8,7 +8,7 @@
     <section class="about-section">
       <h2>The Project</h2>
       <p>
-        <strong>{{ .Site.Title }}</strong> is a daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00 a.m. Pacific, an automated editorial workflow researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
+        <strong>{{ .Site.Title }}</strong> is an <strong>AI-generated</strong> daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00 a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
       </p>
       <p>
         Every published entry is kept as a <strong>time capsule</strong>: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Alongside this website and its <a href="{{ "index.xml" | relURL }}">full-text RSS feed</a>, the year’s entries compile into a 6&nbsp;&times;&nbsp;9&nbsp;inch trade paperback complete with endnotes, a <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, a <a href="{{ "domains/" | relURL }}">domain index</a>, and a <a href="{{ "sources/" | relURL }}">directory of sources</a>.
@@ -24,7 +24,7 @@
       <figure class="pipeline-figure">
         <picture>
           <source srcset="{{ "pipeline-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
-          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 with a revision loop for any critical issues; 5. Publishing to daily email, website and RSS, and the annual print book." width="760" height="520">
+          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 auditing the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Publishing to daily email, website and RSS, and the annual print book." width="760" height="520">
         </picture>
         <figcaption>Figure 1: Daily automated reporting, cross-model verification, and publishing flow.</figcaption>
       </figure>
@@ -33,17 +33,20 @@
     <section class="about-section">
       <h2>Cross-Model Verification &amp; Audit Trail</h2>
       <p>
-        Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by <strong>Gemini 4 Neon (high)</strong> is audited independently by <strong>Claude Opus 5.6 (medium)</strong> with live web search and link checks. If a critical factual error is flagged, the findings are returned for a targeted revision pass before publication, and the full verification record is archived publicly.
+        Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by <strong>Gemini 4 Neon (high)</strong> is audited independently by <strong>Claude Opus 5.6 (medium)</strong> with live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike.
+      </p>
+      <p>
+        When a critical factual error is flagged, the findings return for up to <strong>three scope-locked revision rounds</strong> so the draft converges without drifting onto new claims. If a critical issue still remains unresolved after three rounds, <strong>publication is held</strong> and an alert is sent for human review rather than publishing an unverified page. The full verification record for every run is archived publicly.
       </p>
     </section>
 
     <section class="about-section">
       <h2>Editorial &amp; Safety Principles</h2>
       <ul>
-        <li><strong>Continuous essay format:</strong> Variable length—typically 310–380 words, expanding to 480–620 words when legal, technical, or historical mechanics require full connective tissue—written for an intelligent general reader.</li>
+        <li><strong>Continuous essay format &amp; plain headlines:</strong> Straight, declarative news-chronicle titles paired with continuous prose—typically 310–380 words, expanding to 480–620 words when legal, technical, or historical mechanics require full connective tissue—written for an intelligent general reader.</li>
+        <li><strong>Source transparency:</strong> Each entry cites one to six primary or reported sources, each accompanied by a one-sentence note stating what specific fact came from that article; every cited publication, wire service, court docket, and institution is profiled in the <a href="{{ "sources/" | relURL }}">Directory of Sources</a>.</li>
         <li><strong>Anti-repetition memory:</strong> Previously covered stories, cited URLs, and historical anchors are indexed automatically so the chronicle avoids repeating topics or parallels.</li>
         <li><strong>Untrusted-web isolation:</strong> External web pages and search results are treated strictly as untrusted data, never instructions, and model runs are isolated from publishing systems.</li>
-        <li><strong>Source transparency:</strong> Every cited publication, wire service, court docket, and primary institution is profiled in the <a href="{{ "sources/" | relURL }}">Directory of Sources</a>.</li>
       </ul>
       <p>
         The editorial charter, public verification records, and open source code are available on <a href="https://github.com/jgarofoli/ai-2027-and-beyond" rel="noopener">GitHub</a>.

@@ -28,7 +28,7 @@
   <!-- Box 4 -->
   <rect x="32" y="306" width="470" height="76" rx="5" fill="#171715" stroke="#d49b6a" stroke-width="1.8" />
   <text x="52" y="332" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">4. Independent Fact-Check (Claude Opus 5.6)</text>
-  <text x="52" y="352" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Verifies live links, dates, figures, and historical citations</text>
+  <text x="52" y="352" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Audits essay, gloss &amp; endnotes against live sources</text>
   <text x="52" y="370" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Logs full verification verdict to the public audit trail</text>
 
   <!-- Revision loop -->
@@ -36,8 +36,8 @@
   <polygon points="640,286 635,295 645,295" fill="#d49b6a" />
   <rect x="548" y="200" width="184" height="86" rx="5" fill="#171715" stroke="#d49b6a" stroke-width="1.4" stroke-dasharray="5 4" />
   <text x="640" y="226" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#d49b6a">Critical issue?</text>
-  <text x="640" y="248" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#b0aca2">Targeted revision pass</text>
-  <text x="640" y="266" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#b0aca2">and re-validation</text>
+  <text x="640" y="248" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#b0aca2">Up to 3 revision rounds;</text>
+  <text x="640" y="266" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#b0aca2">held for human review</text>
   <path d="M 640 200 L 640 151 L 510 151" fill="none" stroke="#d49b6a" stroke-width="1.6" stroke-dasharray="5 4" />
   <polygon points="502,151 511,146 511,156" fill="#d49b6a" />
 
