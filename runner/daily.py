@@ -1163,7 +1163,7 @@ Return ONLY the JSON object matching the schema.
             cmd.extend(["--tools", "WebSearch", "--allowedTools", "WebSearch"])
         else:
             cmd.extend(["--tools", ""])
-        cmd.append(prompt)
+        cmd.extend(["--", prompt])
 
         t0 = time.monotonic()
         proc = subprocess.run(
