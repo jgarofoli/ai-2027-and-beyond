@@ -39,7 +39,9 @@
         {{- with .Params.sources -}}
           {{- printf "<ol>" | safeHTML -}}
           {{- range . -}}
-            {{- printf "<li>%s, &ldquo;<a href=%q>%s</a>,&rdquo; %s.</li>" (.outlet | htmlEscape) .url (.title | htmlEscape) (.date | htmlEscape) | safeHTML -}}
+            {{- printf "<li>%s, &ldquo;<a href=%q>%s</a>,&rdquo; %s." (.outlet | htmlEscape) .url (.title | htmlEscape) (.date | htmlEscape) | safeHTML -}}
+            {{- with .note }}{{- printf "<br><em>%s</em>" (. | htmlEscape) | safeHTML }}{{- end -}}
+            {{- printf "</li>" | safeHTML -}}
           {{- end -}}
           {{- printf "</ol>" | safeHTML -}}
         {{- end -}}

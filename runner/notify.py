@@ -143,8 +143,14 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         outlet = html.escape(str(src["outlet"]))
         sdate = html.escape(str(src["date"]))
         url = html.escape(str(src["url"]))
+        note = html.escape(str(src.get("note", "")).strip())
+        note_html = (
+            f'<div style="font-style:italic;color:#6b6860;margin-top:2px;">{note}</div>'
+            if note
+            else ""
+        )
         parts.append(
-            f'<li style="margin-bottom:6px;">{outlet}, &ldquo;<a href="{url}" style="color:#7a4b2a;">{stitle}</a>,&rdquo; {sdate}.</li>'
+            f'<li style="margin-bottom:8px;">{outlet}, &ldquo;<a href="{url}" style="color:#7a4b2a;">{stitle}</a>,&rdquo; {sdate}.{note_html}</li>'
         )
     parts.append("</ol>")
 
@@ -220,6 +226,9 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     ])
     for i, src in enumerate(present.get("sources", []), start=1):
         lines.append(f"{i}. {src['outlet']}, \"{src['title']},\" {src['date']}.")
+        note = str(src.get("note", "")).strip()
+        if note:
+            lines.append(f"   {note}")
         lines.append(f"   {src['url']}")
     if endnotes.get("historical_note"):
         lines.append(f"\nHistorical note: {endnotes['historical_note'].strip()}")
@@ -352,7 +361,13 @@ if __name__ == "__main__":
             "title": "Test Dispatch from Garage",
             "present": {
                 "text": "This is a test dispatch verifying the Resend email pipe for ai-2027-and-beyond.",
-                "sources": [{"title": "Example Source", "outlet": "Test", "date": "2026-12-21", "url": "https://example.com"}],
+                "sources": [{
+                    "title": "Example Source",
+                    "outlet": "Test",
+                    "date": "2026-12-21",
+                    "url": "https://example.com",
+                    "note": "One-sentence summary of the specific fact drawn from this source.",
+                }],
             },
             "past": {
                 "text": "What hath God wrought — test paragraph two.",
