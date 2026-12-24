@@ -10,7 +10,8 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
+from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = Path(__file__).resolve().parent
@@ -19,6 +20,33 @@ DATA_DIR = SITE_DIR / "data"
 
 sys.path.insert(0, str(REPO_ROOT / "book"))
 import prepare as book_prepare  # reuse exact parser, smart quotes, and sources directory builder
+
+
+def _site_base_path() -> str:
+    """Extract the URL path prefix (e.g. '/ai-2027-and-beyond') from site/hugo.toml."""
+    toml_path = SITE_DIR / "hugo.toml"
+    if toml_path.exists():
+        m = re.search(r'^\s*baseURL\s*=\s*"([^"]+)"', toml_path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return urlparse(m.group(1)).path.rstrip("/")
+    return ""
+
+
+def _render_linked_html(text: str, entry_links: Dict[str, Tuple[str, str]]) -> str:
+    """Render a paragraph with [label](entry:<id>) cross-references as HTML hyperlinks."""
+    parts: List[str] = []
+    for run in book_prepare._parse_linked_para(text):
+        if run["type"] == "ref":
+            label_html = html.escape(run["text"])
+            target = run["target"]
+            if target in entry_links:
+                href, title = entry_links[target]
+                parts.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{label_html}</a>')
+            else:
+                parts.append(label_html)
+        else:
+            parts.append(html.escape(run["text"]))
+    return "".join(parts)
 
 
 def _render_para_html(para: str, gloss_target: Dict[str, Any] | None, sec: str, idx: int) -> str:
@@ -85,6 +113,9 @@ def main() -> None:
     CONTENT_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+    base_path = _site_base_path()
+    entry_links: Dict[str, Tuple[str, str]] = {}
+
     # 1. Load all calendar entries across all year folders (entries/2026/, entries/2027/, ...)
     calendar_entries: List[Dict[str, Any]] = []
     entries_root = REPO_ROOT / "entries"
@@ -95,6 +126,7 @@ def main() -> None:
             calendar_entries.append(book_prepare._parse_entry_md(md_path, is_bakeoff=False))
 
     for e in calendar_entries:
+        entry_links[e["date"]] = (f"{base_path}/entries/{e['date']}/", e["title"])
         body_html = _render_body_html(e)
         fm = {
             "title": e["title"],
@@ -141,6 +173,7 @@ def main() -> None:
             cal_entries.append(book_prepare._parse_entry_md(md_path, is_bakeoff=True))
 
         for idx, e in enumerate(cal_entries, start=1):
+            entry_links[e["date"]] = (f"{base_path}/calibration/dispatch-{idx:02d}/", e["title"])
             body_html = _render_body_html(e)
             fm = {
                 "title": e["title"],
@@ -178,20 +211,27 @@ def main() -> None:
                 sfm = yaml.safe_load(sm.group(1)) or {}
                 sbody = sm.group(2).strip()
                 paras = [
-                    f"<p>{html.escape(book_prepare._smart_quotes(p.strip()))}</p>"
+                    f"<p>{_render_linked_html(p.strip(), entry_links)}</p>"
                     for p in re.split(r"\n\s*\n", sbody)
                     if p.strip()
                 ]
                 _write_hugo_page(
                     CONTENT_DIR / "calibration" / "synthesis.md",
                     {
-                        "title": book_prepare._smart_quotes(str(sfm.get("title", "Where the Friction Lands"))),
+                        "title": book_prepare._smart_quotes(str(sfm.get("title", "Horizontal Synthesis"))),
                         "date": "2026-12-23T00:30:00-08:00",
                         "weight": 99,
                         "slug": "synthesis",
-                        "dateline": "Horizontal Synthesis · Ten Dispatches",
+                        "dateline": book_prepare._smart_quotes(str(sfm.get("subtitle", "Horizontal Synthesis · Ten Dispatches"))),
                         "short_date": "Afterword",
-                        "summary": "Closed-book horizontal synthesis tracing three cross-domain fault lines across the Ten Dispatches.",
+                        "summary": book_prepare._smart_quotes(
+                            str(
+                                sfm.get(
+                                    "summary",
+                                    "Closed-book horizontal synthesis across the Ten Dispatches.",
+                                )
+                            )
+                        ),
                         "is_calibration": True,
                         "is_synthesis": True,
                         "model_label": str(sfm.get("model_label", "")),
@@ -208,6 +248,43 @@ def main() -> None:
             },
             "",
         )
+
+    # 2b. Load monthly synthesis posts from entries/syntheses/YYYY-MM.md into /entries/
+    synth_dir = entries_root / "syntheses"
+    monthly_count = 0
+    if synth_dir.exists():
+        import yaml
+        for md_path in sorted(synth_dir.glob("*.md")):
+            sraw = md_path.read_text(encoding="utf-8")
+            sm = re.match(r"^---\n(.*?)\n---\n(.*)$", sraw, re.DOTALL)
+            if not sm:
+                continue
+            sfm = yaml.safe_load(sm.group(1)) or {}
+            sbody = sm.group(2).strip()
+            ym = str(sfm.get("month", md_path.stem)).strip()
+            pub_date = str(sfm.get("date", f"{ym}-28")).strip()
+            paras = [
+                f"<p>{_render_linked_html(p.strip(), entry_links)}</p>"
+                for p in re.split(r"\n\s*\n", sbody)
+                if p.strip()
+            ]
+            _write_hugo_page(
+                CONTENT_DIR / "entries" / f"{ym}-synthesis.md",
+                {
+                    "title": book_prepare._smart_quotes(str(sfm.get("title", f"{ym} Synthesis"))),
+                    "date": f"{pub_date}T18:00:00-08:00",
+                    "slug": f"{ym}-synthesis",
+                    "dateline": book_prepare._smart_quotes(str(sfm.get("dateline", f"{ym} · Monthly Synthesis"))),
+                    "short_date": book_prepare._smart_quotes(str(sfm.get("short_date", ym))),
+                    "domain_label": "Synthesis",
+                    "summary": book_prepare._smart_quotes(str(sfm.get("summary", ""))),
+                    "is_synthesis": True,
+                    "model_label": str(sfm.get("model_label", "")),
+                    "in_main_feed": True,
+                },
+                "\n".join(paras),
+            )
+            monthly_count += 1
 
     # 3. Standalone utility pages: /about/, /forecasts/, and /sources/
     _write_hugo_page(

@@ -384,10 +384,17 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
       #v(2.5pt)
       #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(data.bakeoff_synthesis.subtitle))
     ]
-    #for (i, p) in data.bakeoff_synthesis.paras.enumerate() [
-      #if i > 0 { parbreak() }
-      #p
-    ]
+    #for (i, runs) in data.bakeoff_synthesis.para_runs.enumerate() {
+      if i > 0 { parbreak() }
+      for r in runs {
+        if r.type == "ref" {
+          r.text
+          context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
+        } else {
+          r.text
+        }
+      }
+    }
   ]
 ]
 

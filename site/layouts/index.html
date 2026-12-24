@@ -15,7 +15,9 @@
       <div class="entry-body">
         {{ .Content }}
       </div>
-      <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
+      {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note }}
+        <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
+      {{ end }}
     </article>
   {{ end }}
 

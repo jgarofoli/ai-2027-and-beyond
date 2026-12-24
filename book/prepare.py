@@ -35,6 +35,31 @@ def _git_short_hash() -> str:
         return "uncommitted"
 
 
+ENTRY_REF_RE = re.compile(r"\[([^\]]+)\]\(entry:([A-Za-z0-9_-]+)\)")
+
+
+def _parse_linked_para(text: str) -> List[Dict[str, str]]:
+    """Split a paragraph containing [label](entry:<id>) links into typed text/ref runs."""
+    runs: List[Dict[str, str]] = []
+    pos = 0
+    for m in ENTRY_REF_RE.finditer(text):
+        if m.start() > pos:
+            runs.append({"type": "text", "text": _smart_quotes(text[pos:m.start()])})
+        runs.append({
+            "type": "ref",
+            "text": _smart_quotes(m.group(1)),
+            "target": m.group(2),
+        })
+        pos = m.end()
+    if pos < len(text):
+        runs.append({"type": "text", "text": _smart_quotes(text[pos:])})
+    return runs
+
+
+def _strip_entry_links(text: str) -> str:
+    return _smart_quotes(ENTRY_REF_RE.sub(r"\1", text))
+
+
 def _smart_quotes(text: str) -> str:
     """Convert straight ASCII quotes in prose to typographic curly quotes."""
     if not text:
@@ -284,11 +309,14 @@ def main() -> None:
         if sm:
             sfm = yaml.safe_load(sm.group(1)) or {}
             sbody = sm.group(2).strip()
+            raw_paras = [p.strip() for p in re.split(r"\n\s*\n", sbody) if p.strip()]
             bakeoff_synthesis = {
                 "title": _smart_quotes(str(sfm.get("title", "Synthesis"))),
                 "subtitle": _smart_quotes(str(sfm.get("subtitle", "Horizontal Synthesis"))),
+                "summary": _smart_quotes(str(sfm.get("summary", ""))),
                 "model_label": str(sfm.get("model_label", "")),
-                "paras": [_smart_quotes(p.strip()) for p in re.split(r"\n\s*\n", sbody) if p.strip()],
+                "paras": [_strip_entry_links(p) for p in raw_paras],
+                "para_runs": [_parse_linked_para(p) for p in raw_paras],
             }
 
     months_map: Dict[int, List[Dict[str, Any]]] = {}

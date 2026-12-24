@@ -57,8 +57,11 @@ Notes for exploring how to surface early hints of **rule flips** and **states of
 
 ### Horizontal memory & closed-book monthly meta-analysis
 - `notebook/threads.md` tracks single storylines *vertically* over time. Paradigm shifts more often appear *horizontally*—when unrelated domains (e.g., courts, schools, hiring) independently invent the same awkward workaround in the same month.
-- **Closed-book guardrail:** Run a monthly synthesis strictly bounded to that month's ~30 entries—no web search, no pulling in outside threads, only citing dates and details already on the page. That constraint is what prevents grandiosity or punditry and keeps it grounded as a quiet cross-reference.
-- **Signposting vs. trusting the reader (decide after Jan–Feb):** An almanac's understated strength can be dulled if an editor taps the reader on the shoulder every 30 pages to explain the theme. Start by saving monthly notes privately (e.g. `notebook/monthly/`) for January and February, read them alongside the entries, and only add a restrained 1–2 page intro after each Month Opener in `book/template.typ` if they genuinely sharpen the book rather than explaining the joke.
+- **Closed-book guardrail & selective style:** Monthly syntheses stay strictly bounded to the chronicle's own entries—no web search, no pulling in outside threads, and no 10-for-10 roll-call recaps. Focus on 2–3 cross-cutting institutional tensions, historical inversions vs. repeats, and what the forecast odds distribution reveals. Reference entries with `[label](entry:<id>)` so `site/prepare.py` emits clickable hyperlinks and `book/prepare.py` + `book/template.typ` emit clickable `(p. N)` print cross-references.
+- **Rollout plan:**
+  - **End of December 2026:** Generate a synthesis and publish it as a post on the site. For December 2026 only, include both the ~10 December daily entries and the 10 calibration dispatches (`entries/2026-bakeoff/`).
+  - **January 2027 onward:** Monthly syntheses cover that month's entries only and publish to the site (style subject to revision after reviewing the calibration synthesis and end-of-December post).
+- **Open design question (monthly vs. cumulative scope):** Decide after December–January whether successive 2027 syntheses should stay tightly focused on that single month or span progressively more of the year (allowing a slightly longer word budget if cumulative). Also decide whether they belong in the print book after each Month Opener in `book/template.typ` or remain web/back-matter essays.
 
 ---
 
