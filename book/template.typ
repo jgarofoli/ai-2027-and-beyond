@@ -280,7 +280,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   let fc-failed = e.fact_check != "" and e.fact_check != "pass" and e.fact_check != "revised"
   block(breakable: false, sticky: true, above: if is-first { 2pt } else { 22pt }, below: 9pt)[
     #metadata(e.date) #label("entry-" + e.date)
-    #text(size: 13pt, weight: "semibold", fill: ink, e.title)
+    #text(size: 11pt, weight: "bold", fill: ink, e.title)
     #v(2.5pt)
     #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(e.dateline + "  ·  " + e.running_right))
     #if fc-failed [
@@ -380,7 +380,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
     #pagebreak()
     #metadata("sec-bakeoff-synthesis") <sec-bakeoff-synthesis>
     #block(breakable: false, sticky: true, above: 2pt, below: 11pt)[
-      #text(size: 13pt, weight: "semibold", fill: ink, data.bakeoff_synthesis.title)
+      #text(size: 11pt, weight: "bold", fill: ink, data.bakeoff_synthesis.title)
       #v(2.5pt)
       #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(data.bakeoff_synthesis.subtitle))
     ]
