@@ -41,7 +41,7 @@ The book is typeset in 10pt Libertinus Serif on 6 × 9 inch pages. Most days fit
   - **Historical note:** Open with a brief anchor to the essay's historical episode, then add one vivid archival detail, quote, or primary citation that did not fit in the body.
   - **Calibration note:** Flowing 2–3 sentence prose weighing the outside-view reference class and base rate, the strongest premortem reason the claim fails, and an early observable signal.
   - **Aside (rare — default empty on ~70% of days):** Reserve strictly for a genuine cross-entry callback or a crisp, high-interest postscript—never docket, statute, or fact-check overflow.
-- **Cross-model verification & blind forecast pricing:** Every daily draft undergoes an automated URL check and an independent adversarial fact-check pass (Claude Opus 5.6) before publication; any critical factual error triggers a targeted revision pass. Once verified, Claude independently prices the forecast claim without seeing the author's odds, and the published probability combines both estimates in log-odds.
+- **Cross-model verification & blind forecast pricing:** Every daily draft undergoes an automated URL check and an independent adversarial cross-model fact-check pass before publication; any critical factual error triggers a targeted revision pass. Once verified, an independent model prices the forecast claim blind—without seeing the author's essay or odds—and the published probability combines both estimates in log-odds.
 - **Notebook:** `notebook/threads.md` tracks ongoing 2026–2027 storylines; `notebook/echo-bank.md` stores pre-2020 historical precedents only; `meta/ledger.jsonl` is the machine-readable anti-repetition index.
 
 ---

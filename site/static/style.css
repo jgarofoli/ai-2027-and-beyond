@@ -452,6 +452,16 @@ a:hover { text-decoration: underline; }
   color: var(--ink);
 }
 
+.about-section h3 {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 1.75rem 0 0.5rem;
+}
+
 .about-section p {
   margin: 0 0 1rem;
 }
@@ -465,12 +475,73 @@ a:hover { text-decoration: underline; }
   margin-bottom: 0.55rem;
 }
 
-.about-section code {
+.about-section code,
+.entry-body code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.88em;
+  font-size: 0.86em;
   background: var(--surface);
   padding: 0.1em 0.35em;
   border-radius: 3px;
+}
+
+.entry.featured + .entry.featured {
+  margin-top: 2.5rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.entry-body ul {
+  padding-left: 1.3rem;
+  margin: 0 0 1.05rem;
+}
+
+.entry-body li {
+  margin-bottom: 0.45rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.update-changes {
+  margin: 0 0 1.35rem;
+  padding: 0.8rem 1.05rem;
+  border-left: 2.5px solid var(--accent);
+  background: var(--surface);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.update-changes-meta {
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.update-changes ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.update-changes li {
+  margin-bottom: 0.28rem;
+  text-align: left;
+  hyphens: none;
+}
+
+.update-changes li:last-child {
+  margin-bottom: 0;
+}
+
+.update-meta-foot {
+  margin-top: 1.25rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--muted);
 }
 
 .pipeline-figure {

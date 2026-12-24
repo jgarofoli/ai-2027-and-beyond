@@ -24,7 +24,7 @@
       <figure class="pipeline-figure">
         <picture>
           <source srcset="{{ "pipeline-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
-          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 auditing the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Blind cross-model forecast pricing by Claude Opus 5.6 using outside-view base rates and a premortem, combined with the author's estimate in log-odds; 6. Publishing to the website and RSS feed and the annual print book." width="760" height="596">
+          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by the drafting model; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by a cross-model auditor covering the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Blind cross-model forecast pricing by an independent pricer using outside-view base rates and a premortem, combined with the author's estimate in log-odds; 6. Publishing to the website and RSS feed and the annual print book." width="760" height="596">
         </picture>
         <figcaption>Figure 1: Daily automated reporting, cross-model verification, blind forecast pricing, and publishing flow.</figcaption>
       </figure>
@@ -33,15 +33,62 @@
     <section class="about-section">
       <h2>Cross-Model Verification &amp; Audit Trail</h2>
       <p>
-        Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by <strong>Gemini 4 Neon (high)</strong> is audited independently by <strong>Claude Opus 5.6 (medium)</strong> with live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike.
+        Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by the <strong>drafting model</strong> is audited independently by a <strong>cross-model fact-checker</strong> from a separate model family, using live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike.
       </p>
       <p>
         When a critical factual error is flagged, the findings return for up to <strong>three scope-locked revision rounds</strong> so the draft converges without drifting onto new claims. If a critical issue still remains unresolved after three rounds, <strong>publication is held</strong> and an alert is sent for human review rather than publishing an unverified page. The full verification record for every run is archived publicly.
       </p>
       <p>
-        To counter narrative lock-in on the <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once the entry passes fact-checking, <strong>Claude Opus 5.6</strong> runs a separate <strong>blind forecast-pricing pass</strong>—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
+        To counter narrative lock-in on the <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once the entry passes fact-checking, an <strong>independent forecast pricer</strong> runs a separate <strong>blind pricing pass</strong>—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
       </p>
     </section>
+
+    {{ with .Site.Data.pipeline }}
+      <section class="about-section" id="models">
+        <h2>Active Models &amp; Pipeline Trajectory</h2>
+        <p>
+          Frontier models, editorial guidelines, and verification tools will inevitably change over the course of the year. Each entry records the exact resolved models used across its drafting, fact-checking, and forecast-pricing roles in <em>Notes &amp; Sources</em> and in the public ledger.
+        </p>
+        {{ with .current_stack }}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Active Model</th>
+                  <th>Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{ range . }}
+                  <tr>
+                    <td class="nowrap"><strong>{{ .role }}</strong></td>
+                    <td class="nowrap">{{ .model }}</td>
+                    <td>{{ .notes }}</td>
+                  </tr>
+                {{ end }}
+              </tbody>
+            </table>
+          </div>
+        {{ end }}
+
+        {{ with .updates }}
+          <h3>Pipeline &amp; Model Updates</h3>
+          <ul class="entry-index compact">
+            {{ range . }}
+              <li>
+                <span class="index-date">{{ .short_date }}</span>
+                <div class="index-main">
+                  <a class="index-title" href="{{ .url | relURL }}">{{ .title }}</a>
+                  {{ with .kind_label }}<span class="index-domain">{{ . }}</span>{{ end }}
+                  {{ with .summary }}<p class="index-summary">{{ . }}</p>{{ end }}
+                </div>
+              </li>
+            {{ end }}
+          </ul>
+        {{ end }}
+      </section>
+    {{ end }}
 
     <section class="about-section">
       <h2>Editorial &amp; Safety Principles</h2>

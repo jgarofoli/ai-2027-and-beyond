@@ -287,9 +287,9 @@ Each morning’s run separates drafting, validation, fact-checking, forecast pri
   #text(size: 10pt, tracking: 0.05em, smallcaps("Cross-Model Verification & Blind Forecast Pricing"))
 ]
 
-Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by *Gemini 4 Neon (high)* is audited independently by *Claude Opus 5.6 (medium)* with live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike. Critical factual errors return for up to *three scope-locked revision rounds*; if a critical issue remains unresolved after three rounds, *publication is held* for human review. The full verification record for every run is archived publicly.
+Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by the *drafting model* is audited independently by a *cross-model fact-checker* from a separate model family, using live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike. Critical factual errors return for up to *three scope-locked revision rounds*; if a critical issue remains unresolved after three rounds, *publication is held* for human review. Because frontier models evolve over the course of a year, the exact model versions used in each role are recorded per entry in *Notes & Sources* and archived publicly alongside every verification record.
 
-To counter narrative lock-in on the forecast ledger, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once an entry passes fact-checking, *Claude Opus 5.6* runs a separate *blind forecast-pricing pass*—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
+To counter narrative lock-in on the forecast ledger, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once an entry passes fact-checking, an *independent forecast pricer* runs a separate *blind pricing pass*—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
 
 #v(4pt)
 #text(size: 10.5pt, tracking: 0.05em, smallcaps("Editorial & Safety Principles"))
@@ -475,6 +475,8 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   #block(breakable: true, above: 0pt, below: 15pt)[
     #metadata(e.date) #label("endnote-" + e.date)
     #block(sticky: true, above: 0pt, below: 6pt)[
+      #let attr = e.at("models_attribution", default: e.model_label)
+      #let is-multi = attr != "" and attr != e.model_label
       #grid(
         columns: (1fr, auto),
         column-gutter: 8pt,
@@ -485,10 +487,14 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
           #h(4pt)
           #context text(fill: ink-faint, "(p. " + entry-page(e.date) + ")")
         ],
-        if e.model_label != "" {
-          align(right, text(size: 7.8pt, style: "italic", fill: ink-faint, e.model_label))
+        if not is-multi and attr != "" {
+          align(right, text(size: 7.8pt, style: "italic", fill: ink-faint, attr))
         },
       )
+      #if is-multi [
+        #v(1.5pt)
+        #text(size: 7.6pt, style: "italic", fill: ink-faint, attr)
+      ]
       #v(3pt)
       #line(length: 100%, stroke: 0.25pt + rule-color)
     ]

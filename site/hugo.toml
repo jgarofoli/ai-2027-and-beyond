@@ -2,6 +2,7 @@ baseURL = "https://jgarofoli.github.io/ai-2027-and-beyond/"
 languageCode = "en-us"
 title = "AI 2027 & Beyond"
 enableRobotsTXT = true
+buildFuture = true
 disableKinds = ["sitemap"]
 
 [params]

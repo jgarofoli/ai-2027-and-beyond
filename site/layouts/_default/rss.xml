@@ -35,7 +35,12 @@
       {{- end }}
       <description>{{ printf "<![CDATA[%s" .Content | safeHTML }}
       {{- if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note -}}
-        {{- printf "<hr><h3>Notes &amp; Sources</h3>" | safeHTML -}}
+        {{- $attr := .Params.models_attribution | default .Params.model_label -}}
+        {{- if $attr -}}
+          {{- printf "<hr><h3>Notes &amp; Sources &middot; <em>%s</em></h3>" ($attr | htmlEscape) | safeHTML -}}
+        {{- else -}}
+          {{- printf "<hr><h3>Notes &amp; Sources</h3>" | safeHTML -}}
+        {{- end -}}
         {{- with .Params.sources -}}
           {{- printf "<ol>" | safeHTML -}}
           {{- range . -}}

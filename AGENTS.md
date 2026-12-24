@@ -27,8 +27,10 @@ At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch U
 - `meta/ledger.jsonl` — Machine-readable anti-repetition index of covered topics, URLs, historical anchors, and forecasts.
 - `meta/sources-directory.yaml` — Directory metadata for every cited publication, wire service, court docket, and institution.
 - `meta/fact-checks/` — Public cross-model verification logs.
-- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, monthly synthesis, deferred multi-model rotation, year-end index).
+- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, monthly synthesis, deferred multi-model rotation, year-end index, model/pipeline trajectory).
+- `entries/updates/` — Manually triggered structured update posts logging model switches, editorial/charter revisions, skill additions, and pipeline upgrades (ingested into the Hugo stream and `/about/`).
 - `.agents/skills/resolve-held-entry/SKILL.md` — Runbook for inspecting and resolving a held daily entry in `logs/held/YYYY-MM-DD.json`.
+- `.agents/skills/publish-update/SKILL.md` — Runbook for drafting and publishing structured model, editorial, skill, and pipeline update posts in `entries/updates/`.
 
 ## Core Invariants
 

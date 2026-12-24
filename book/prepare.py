@@ -176,6 +176,15 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
                 break
 
     raw_domain = str(fm.get("domain", "")).strip()
+    model_id = str(fm.get("model", "")).strip()
+    model_label = str(fm.get("model_label", model_id)).strip()
+    fact_check_model = str(fm.get("fact_check_model", "")).strip()
+    fact_check_model_label = str(fm.get("fact_check_model_label", "")).strip()
+    pricer_model = str(fm.get("pricer_model", "")).strip()
+    pricer_model_label = str(fm.get("pricer_model_label", "")).strip()
+    models_attribution = _format_models_attribution(
+        model_label, fact_check_model_label, pricer_model_label
+    )
     return {
         "date": iso_date,
         "year": d_year,
@@ -206,8 +215,13 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "forecast_odds_author": int(fm["forecast_odds_author"]) if fm.get("forecast_odds_author") is not None else None,
         "forecast_odds_pricer": int(fm["forecast_odds_pricer"]) if fm.get("forecast_odds_pricer") is not None else None,
         "word_count": int(fm.get("word_count", 0)),
-        "model": str(fm.get("model", "")),
-        "model_label": str(fm.get("model_label", fm.get("model", ""))),
+        "model": model_id,
+        "model_label": model_label,
+        "fact_check_model": fact_check_model,
+        "fact_check_model_label": fact_check_model_label,
+        "pricer_model": pricer_model,
+        "pricer_model_label": pricer_model_label,
+        "models_attribution": models_attribution,
         "fact_check": str(fm.get("fact_check", "")),
         "is_bakeoff": is_bakeoff,
         "bakeoff_variant": str(fm.get("bakeoff_variant", "")),
@@ -219,6 +233,30 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "calibration_note": calibration_note,
         "extra_note": extra_note,
     }
+
+
+def _format_models_attribution(
+    author_label: str,
+    fact_check_label: str = "",
+    pricer_label: str = "",
+) -> str:
+    """Build a compact role attribution line for Notes & Sources."""
+    author = str(author_label or "").strip()
+    fc = str(fact_check_label or "").strip()
+    fp = str(pricer_label or "").strip()
+    if not fc and not fp:
+        return author
+    parts: List[str] = []
+    if author:
+        parts.append(f"Drafted by {author}")
+    if fc and fp and fc == fp:
+        parts.append(f"Verified & priced by {fc}")
+    else:
+        if fc:
+            parts.append(f"Fact-checked by {fc}")
+        if fp:
+            parts.append(f"Priced by {fp}")
+    return " · ".join(parts)
 
 
 def _build_domains_index(entries: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

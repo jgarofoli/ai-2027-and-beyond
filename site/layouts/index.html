@@ -1,41 +1,52 @@
 {{ define "main" }}
   {{ $entries := where .Site.RegularPages "Section" "entries" }}
-  {{ with index $entries 0 }}
-    <article class="entry featured">
-      <header class="entry-header">
-        <h1><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
-        <div class="entry-meta">
-          <span>{{ .Params.dateline }}</span>
-          {{ if and .Params.domain_label .Params.domains }}
-            &middot; <a href="{{ printf "domains/%s/" (index .Params.domains 0) | relURL }}">{{ .Params.domain_label }}</a>
-          {{ end }}
-          &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">AI-generated</a>
-        </div>
-      </header>
-      <div class="entry-body">
-        {{ .Content }}
-      </div>
-      {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note }}
-        <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
-      {{ end }}
-    </article>
-  {{ end }}
+  {{ if gt (len $entries) 0 }}
+    {{ $latestDay := (index $entries 0).Params.pub_day }}
+    {{ $today := where $entries "Params.pub_day" $latestDay }}
+    {{ $older := where $entries "Params.pub_day" "ne" $latestDay }}
 
-  {{ if gt (len $entries) 1 }}
-    <section class="archive-list">
-      <h2 class="section-heading">Recent Entries</h2>
-      <ul class="entry-index">
-        {{ range after 1 $entries }}
-          <li>
-            <span class="index-date">{{ .Params.short_date }}</span>
-            <div class="index-main">
-              <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
-              {{ with .Params.domain_label }}<span class="index-domain">{{ . }}</span>{{ end }}
-              {{ with .Params.summary }}<p class="index-summary">{{ . }}</p>{{ end }}
-            </div>
-          </li>
+    {{ range $today }}
+      {{ $badge := .Params.authorship_label | default "AI-generated" }}
+      <article class="entry featured{{ if .Params.is_update }} entry-update{{ end }}">
+        <header class="entry-header">
+          <h1><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
+          <div class="entry-meta">
+            <span>{{ .Params.dateline }}</span>
+            {{ if and .Params.domain_label .Params.domains }}
+              &middot; <a href="{{ printf "domains/%s/" (index .Params.domains 0) | relURL }}">{{ .Params.domain_label }}</a>
+            {{ else if .Params.domain_label }}
+              &middot; <span>{{ .Params.domain_label }}</span>
+            {{ end }}
+            &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">{{ $badge }}</a>
+          </div>
+        </header>
+        <div class="entry-body">
+          {{ .Content }}
+        </div>
+        {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note }}
+          <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
+        {{ else if and .Params.is_update .Params.author_model_label }}
+          <p class="update-meta-foot">Drafted with {{ .Params.author_model_label }}</p>
         {{ end }}
-      </ul>
-    </section>
+      </article>
+    {{ end }}
+
+    {{ if gt (len $older) 0 }}
+      <section class="archive-list">
+        <h2 class="section-heading">Recent Entries</h2>
+        <ul class="entry-index">
+          {{ range $older }}
+            <li>
+              <span class="index-date">{{ .Params.short_date }}</span>
+              <div class="index-main">
+                <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+                {{ with .Params.domain_label }}<span class="index-domain">{{ . }}</span>{{ end }}
+                {{ with .Params.summary }}<p class="index-summary">{{ . }}</p>{{ end }}
+              </div>
+            </li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
   {{ end }}
 {{ end }}

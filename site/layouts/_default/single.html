@@ -1,13 +1,16 @@
 {{ define "main" }}
-  <article class="entry">
+  {{ $badge := .Params.authorship_label | default "AI-generated" }}
+  <article class="entry{{ if .Params.is_update }} entry-update{{ end }}">
     <header class="entry-header">
       <h1>{{ .Title }}</h1>
       <div class="entry-meta">
         {{ with .Params.dateline }}<span>{{ . }}</span>{{ end }}
         {{ if and .Params.domain_label .Params.domains }}
           &middot; <a href="{{ printf "domains/%s/" (index .Params.domains 0) | relURL }}">{{ .Params.domain_label }}</a>
+        {{ else if .Params.domain_label }}
+          &middot; <span>{{ .Params.domain_label }}</span>
         {{ end }}
-        &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">AI-generated</a>
+        &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">{{ $badge }}</a>
         {{ $fc := .Params.fact_check }}
         {{ if and $fc (ne $fc "pass") (ne $fc "revised") }}
           &middot; <span class="fc-warn">fact-check: {{ $fc }}</span>
@@ -19,9 +22,14 @@
       {{ .Content }}
     </div>
 
+    {{ if and .Params.is_update .Params.author_model_label }}
+      <p class="update-meta-foot">Drafted with {{ .Params.author_model_label }}</p>
+    {{ end }}
+
     {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note }}
+      {{ $attr := .Params.models_attribution | default .Params.model_label }}
       <section class="endnotes" id="notes">
-        <h2>Notes &amp; Sources{{ with .Params.model_label }} <span class="model-note">&middot; {{ . }}</span>{{ end }}</h2>
+        <h2>Notes &amp; Sources{{ with $attr }} <span class="model-note">&middot; {{ . }}</span>{{ end }}</h2>
         {{ with .Params.sources }}
           <ol class="sources-list">
             {{ range . }}

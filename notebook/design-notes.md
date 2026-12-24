@@ -77,3 +77,14 @@ Notes for exploring how to surface early hints of **rule flips** and **states of
 ## 6. Year-End Proper Index & Site Cross-References (Deferred Until Year-End)
 
 - As `Aside` is tightened to focus on genuine cross-entry callbacks, consider accumulating those cross-references on the site (e.g., bidirectional links between related entries) and building a proper back-of-book index (matching the `verbose-garbanzo` / `areyouelectronic` book projects) as 2027 finishes.
+
+---
+
+## 7. Model & Pipeline Trajectory (Data Captured Now; Book Shape Deferred to Year-End)
+
+Frontier models, editorial rules, and agent skills will inevitably evolve over 2027. Rather than baking model versions into static prose or committing to a single print layout early, the repository captures both **per-entry provenance** and **human-triggered update posts** as first-class data:
+
+- **Per-entry resolved provenance:** `runner/daily.py` extracts the concrete resolved model IDs returned by both `agy` and `claude` (`modelUsage`) and records `model` / `model_label` (author), `fact_check_model` / `fact_check_model_label`, and `pricer_model` / `pricer_model_label` in entry frontmatter, `meta/ledger.jsonl`, and `meta/fact-checks/YYYY-MM-DD.json`. `Notes & Sources` surfaces the full role attribution across email, site, and print.
+- **Structured update posts (`entries/updates/YYYY-MM-DD-<slug>.md`):** Manually triggered (via `.agents/skills/publish-update/SKILL.md` or hand-authored) to document model switches, editorial/charter adjustments, and skill/pipeline upgrades. Each file carries structured YAML frontmatter (`date`, `effective_from`, `kind`, `significance`, `authored_by`, `author_model_label`, `changes: [{role, from, to}]`, `summary`) plus a concise prose note—publishing into the Hugo stream/RSS and populating the live trajectory table on `/about/`. Tracking formally starts `2027-01-01` (with git history covering Dec 2026 development).
+- **Deferred year-end book shape (leaning Option B):** At year's end, decide how to present the 2027 model & pipeline arc alongside other year-end analyses (forecast Brier scoring by model era, etc.)—likely keeping the 365 daily pages uninterrupted with quiet inline seam markers pointing `(p. N)` to a dedicated back-matter **Production Log / Model Trajectory** chapter (timeline table + collected update notes).
+

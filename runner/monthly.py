@@ -227,8 +227,9 @@ def _invoke_agy(prompt: str, cfg: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
             raise RuntimeError(
                 f"agy exited {proc.returncode}: {(proc.stderr or proc.stdout)[-800:]}"
             )
-        parsed, _env = daily._extract_entry_json(proc.stdout)
-        return parsed, model
+        parsed, env = daily._extract_entry_json(proc.stdout)
+        resolved = daily._extract_resolved_agy_model(env, model)
+        return parsed, resolved
 
 
 def _write_synthesis_md(
@@ -247,7 +248,7 @@ def _write_synthesis_md(
     essay = data["essay"].strip()
     wc = len(re.findall(r"\S+", book_prepare._strip_entry_links(essay)))
 
-    model_label = model.replace("gemini-4-neon-high", "Gemini 4 Neon (high)")
+    model_label = daily._format_model_label(model)
     scope = f"{ym} + calibration" if include_calibration else ym
 
     fm = "\n".join([

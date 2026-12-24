@@ -604,14 +604,66 @@ def validate_entry(
 
 
 def _format_model_label(model_id: str, effort: str = "") -> str:
-    """Turn a CLI model ID like 'gemini-4-neon-high' into 'Gemini 4 Neon (high)'."""
-    parts = [p for p in model_id.strip().split("-") if p]
+    """Turn a CLI/resolved model ID like 'gemini-4-neon-high' or 'claude-opus-5-6-20261101' into a clean label."""
+    raw = str(model_id or "").strip()
+    if not raw:
+        return ""
+    if ":" in raw:
+        provider, rest = raw.split(":", 1)
+        if rest and not rest.lower().startswith(provider.lower()):
+            raw = f"{provider}-{rest}"
+        else:
+            raw = rest or raw
+    parts = [p for p in raw.split("-") if p]
+    if len(parts) >= 2 and re.fullmatch(r"20\d{6}", parts[-1]):
+        parts.pop()
     thinking_levels = {"none", "low", "medium", "high", "xhigh", "max"}
     level = effort.strip()
     if not level and parts and parts[-1].lower() in thinking_levels:
         level = parts.pop().lower()
-    name = " ".join(p.upper() if p.lower() in {"ai", "gpt"} else p.capitalize() for p in parts) or model_id
+    if len(parts) == 1 and parts[0].lower() in {"opus", "sonnet", "haiku"}:
+        parts = ["claude", parts[0]]
+    merged: List[str] = []
+    i = 0
+    while i < len(parts):
+        if (
+            i + 1 < len(parts)
+            and parts[i].isdigit()
+            and parts[i + 1].isdigit()
+            and len(parts[i]) <= 2
+            and len(parts[i + 1]) <= 2
+        ):
+            merged.append(f"{parts[i]}.{parts[i + 1]}")
+            i += 2
+        else:
+            merged.append(parts[i])
+            i += 1
+    name = " ".join(p.upper() if p.lower() in {"ai", "gpt"} else p.capitalize() for p in merged) or raw
     return f"{name} ({level})" if level else name
+
+
+def _format_models_attribution(
+    author_label: str,
+    fact_check_label: str = "",
+    pricer_label: str = "",
+) -> str:
+    """Build a compact role attribution line for Notes & Sources."""
+    author = str(author_label or "").strip()
+    fc = str(fact_check_label or "").strip()
+    fp = str(pricer_label or "").strip()
+    if not fc and not fp:
+        return author
+    parts: List[str] = []
+    if author:
+        parts.append(f"Drafted by {author}")
+    if fc and fp and fc == fp:
+        parts.append(f"Verified & priced by {fc}")
+    else:
+        if fc:
+            parts.append(f"Fact-checked by {fc}")
+        if fp:
+            parts.append(f"Priced by {fp}")
+    return " · ".join(parts)
 
 
 def render_markdown(
@@ -622,6 +674,10 @@ def render_markdown(
     model_label: str,
     fact_check_status: str = "",
     forecast_pricing: Optional[Dict[str, Any]] = None,
+    fact_check_model: str = "",
+    fact_check_model_label: str = "",
+    pricer_model: str = "",
+    pricer_model_label: str = "",
 ) -> str:
     d = dt.date.fromisoformat(iso_date)
     day_of_year = d.timetuple().tm_yday
@@ -661,6 +717,14 @@ def render_markdown(
         f"model: {_yaml_quote(model_id)}",
         f"model_label: {_yaml_quote(model_label)}",
     ])
+    if fact_check_model:
+        lines.append(f"fact_check_model: {_yaml_quote(fact_check_model)}")
+    if fact_check_model_label:
+        lines.append(f"fact_check_model_label: {_yaml_quote(fact_check_model_label)}")
+    if pricer_model:
+        lines.append(f"pricer_model: {_yaml_quote(pricer_model)}")
+    if pricer_model_label:
+        lines.append(f"pricer_model_label: {_yaml_quote(pricer_model_label)}")
     if is_essay:
         lines.extend([
             "format: essay",
@@ -735,6 +799,10 @@ def _update_ledger(
     model_id: str,
     model_label: str,
     forecast_pricing: Optional[Dict[str, Any]] = None,
+    fact_check_model: str = "",
+    fact_check_model_label: str = "",
+    pricer_model: str = "",
+    pricer_model_label: str = "",
 ) -> None:
     ledger_path = REPO_ROOT / "meta" / "ledger.jsonl"
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
@@ -757,6 +825,14 @@ def _update_ledger(
         "model": model_id,
         "model_label": model_label,
     }
+    if fact_check_model:
+        row["fact_check_model"] = fact_check_model
+    if fact_check_model_label:
+        row["fact_check_model_label"] = fact_check_model_label
+    if pricer_model:
+        row["pricer_model"] = pricer_model
+    if pricer_model_label:
+        row["pricer_model_label"] = pricer_model_label
     if forecast_pricing:
         if isinstance(forecast_pricing.get("author_odds_pct"), int):
             row["forecast_author_odds_pct"] = forecast_pricing["author_odds_pct"]
@@ -879,7 +955,7 @@ def _check_source_urls(sources: List[Dict[str, Any]]) -> List[str]:
     return notes
 
 
-def _extract_claude_json(stdout: str) -> Dict[str, Any]:
+def _extract_claude_json(stdout: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     text = stdout.strip()
     start = text.find("{")
     if start == -1:
@@ -888,17 +964,67 @@ def _extract_claude_json(stdout: str) -> Dict[str, Any]:
     if env.get("is_error"):
         raise ValueError(f"claude returned error: {env.get('result')}")
     if isinstance(env.get("structured_output"), dict):
-        return env["structured_output"]
+        return env["structured_output"], env
     res = env.get("result")
     if isinstance(res, dict):
-        return res
+        return res, env
     if isinstance(res, str):
         s = res.find("{")
         if s != -1:
             obj, _ = json.JSONDecoder().raw_decode(res, s)
             if isinstance(obj, dict):
-                return obj
+                return obj, env
     raise ValueError(f"Unexpected claude envelope keys: {list(env.keys())}")
+
+
+def _extract_resolved_claude_model(env: Dict[str, Any], fallback: str) -> str:
+    """Extract the concrete resolved Claude model ID from --output-format json metadata."""
+    usage = env.get("modelUsage")
+    if isinstance(usage, dict) and usage:
+        def _tokens(item: Tuple[str, Any]) -> int:
+            v = item[1]
+            if not isinstance(v, dict):
+                return 0
+            return sum(
+                int(v.get(k, 0) or 0)
+                for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")
+            )
+
+        fb = fallback.strip().lower()
+        candidates = [(k, v) for k, v in usage.items() if isinstance(k, str) and k.strip()]
+        if fb:
+            matching = [c for c in candidates if fb in c[0].lower()]
+            if matching:
+                matching.sort(key=_tokens, reverse=True)
+                return matching[0][0].strip()
+        if candidates:
+            candidates.sort(key=_tokens, reverse=True)
+            return candidates[0][0].strip()
+    direct = env.get("model")
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    return fallback
+
+
+def _extract_resolved_agy_model(env: Dict[str, Any], fallback: str) -> str:
+    """Extract a concrete resolved model ID from agy --output-format json metadata when present."""
+    if not isinstance(env, dict):
+        return fallback
+    direct = env.get("model")
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    stats = env.get("stats")
+    if isinstance(stats, dict):
+        models = stats.get("models")
+        if isinstance(models, dict) and models:
+            keys = [k.strip() for k in models.keys() if isinstance(k, str) and k.strip()]
+            fb = fallback.strip().lower()
+            for k in keys:
+                if fb and fb in k.lower():
+                    return k
+            if keys:
+                return keys[0]
+    return fallback
 
 
 def _run_claude_factcheck(
@@ -906,7 +1032,7 @@ def _run_claude_factcheck(
     cfg: Dict[str, Any],
     iso_date: str = "",
     prior_criticals: Optional[List[Dict[str, Any]]] = None,
-) -> Tuple[Dict[str, Any], List[str], float]:
+) -> Tuple[Dict[str, Any], List[str], float, str]:
     claude_bin = cfg.get("claude_bin", "/home/justing/.local/bin/claude")
     fc_cfg = cfg.get("fact_check", {})
     fc_model = fc_cfg.get("model", "opus")
@@ -1029,7 +1155,9 @@ Return ONLY the JSON verdict matching the schema.
         elapsed = round(time.monotonic() - t0, 2)
         if proc.returncode != 0:
             raise RuntimeError(f"claude fact-check rc={proc.returncode}: {(proc.stderr or proc.stdout)[:400]}")
-        return _extract_claude_json(proc.stdout), url_statuses, elapsed
+        verdict, env = _extract_claude_json(proc.stdout)
+        resolved = _extract_resolved_claude_model(env, fc_model)
+        return verdict, url_statuses, elapsed, resolved
 
 
 FORECAST_PRICE_SCHEMA: Dict[str, Any] = {
@@ -1096,8 +1224,8 @@ def _run_claude_forecast_pricing(
     entry: Dict[str, Any],
     cfg: Dict[str, Any],
     iso_date: str = "",
-) -> Tuple[Dict[str, Any], float]:
-    """Run an independent, blind superforecasting pass via Claude Opus.
+) -> Tuple[Dict[str, Any], float, str]:
+    """Run an independent, blind superforecasting pass via Claude.
 
     Intentionally hides the author's essay prose, odds_pct, and calibration_note
     to prevent narrative lock-in and anchoring.
@@ -1179,7 +1307,9 @@ Return ONLY the JSON object matching the schema.
         elapsed = round(time.monotonic() - t0, 2)
         if proc.returncode != 0:
             raise RuntimeError(f"claude forecast-pricing rc={proc.returncode}: {(proc.stderr or proc.stdout)[:400]}")
-        return _extract_claude_json(proc.stdout), elapsed
+        fp_res, env = _extract_claude_json(proc.stdout)
+        resolved = _extract_resolved_claude_model(env, fp_model)
+        return fp_res, elapsed, resolved
 
 
 def _run_agy_isolated(agy_bin: str, model: str, schema_path: Path, timeout_str: str, prompt: str) -> Tuple[str, int, str, float]:
@@ -1458,23 +1588,34 @@ def main() -> int:
             return 1
         log.info("Validated %s (%r) in %.1fs — words: %s", iso_date, entry["title"], elapsed, wc)
 
-    # Cross-model adversarial Fact-Check loop (Claude Opus -> Neon-high revision -> re-verify)
+    # Cross-model adversarial Fact-Check loop
+    author_model_recorded = _extract_resolved_agy_model(envelope, model)
     fc_status = ""
     fc_meta: Dict[str, Any] = {}
+    fc_resolved_model = ""
     audit_record: Optional[Dict[str, Any]] = None
     all_rounds: List[Dict[str, Any]] = list(prior_rounds)
+    for r in reversed(all_rounds):
+        if isinstance(r.get("resolved_model"), str) and r["resolved_model"].strip():
+            fc_resolved_model = r["resolved_model"].strip()
+            break
     fc_cfg = cfg.get("fact_check", {})
     fc_enabled = bool(fc_cfg.get("enabled", False)) and not args.no_fact_check and not args.from_file
 
     if args.approve_held:
         fc_status = "approved_override"
-        fc_meta = {"status": "approved_override", "rounds": len(all_rounds)}
+        if not fc_resolved_model:
+            fc_resolved_model = str(fc_cfg.get("model", "")).strip()
+        fc_meta = {"status": "approved_override", "rounds": len(all_rounds), "resolved_model": fc_resolved_model}
+        fc_record_cfg = dict(fc_cfg)
+        if fc_resolved_model:
+            fc_record_cfg["resolved_model"] = fc_resolved_model
         audit_record = {
             "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "date": iso_date,
             "title": entry["title"],
-            "author_model": model,
-            "fact_checker": fc_cfg,
+            "author_model": author_model_recorded,
+            "fact_checker": fc_record_cfg,
             "final_status": fc_status,
             "rounds": all_rounds,
         }
@@ -1514,7 +1655,7 @@ def main() -> int:
         for r_idx in range(1, max_rounds + 1):
             round_num = len(all_rounds) + 1
             try:
-                verdict, url_statuses, fc_sec = _run_claude_factcheck(
+                verdict, url_statuses, fc_sec, round_resolved_model = _run_claude_factcheck(
                     entry, cfg, iso_date=iso_date, prior_criticals=prior_criticals
                 )
             except Exception as exc:
@@ -1522,15 +1663,20 @@ def main() -> int:
                 all_rounds.append({"round": round_num, "error": str(exc)})
                 break
 
+            if round_resolved_model:
+                fc_resolved_model = round_resolved_model
+
             crits = [i for i in verdict.get("issues", []) if i.get("severity") == "critical"]
             minors = [i for i in verdict.get("issues", []) if i.get("severity") == "minor"]
             log.info(
-                "Fact-check %s [round %d]: %s (%d critical, %d minor, %.1fs) — %s",
-                iso_date, round_num, verdict["status"], len(crits), len(minors), fc_sec, verdict.get("summary", "")[:140],
+                "Fact-check %s [round %d, %s]: %s (%d critical, %d minor, %.1fs) — %s",
+                iso_date, round_num, fc_resolved_model or fc_cfg.get("model", ""),
+                verdict["status"], len(crits), len(minors), fc_sec, verdict.get("summary", "")[:140],
             )
             round_rec: Dict[str, Any] = {
                 "round": round_num,
                 "mode": "scoped_recheck" if prior_criticals else "full_audit",
+                "resolved_model": round_resolved_model,
                 "elapsed_sec": fc_sec,
                 "url_checks": url_statuses,
                 "verdict": verdict,
@@ -1561,13 +1707,17 @@ def main() -> int:
                     round_rec["revision_error"] = str(exc)
                     break
 
+        fc_record_cfg = dict(fc_cfg)
+        if fc_resolved_model:
+            fc_record_cfg["resolved_model"] = fc_resolved_model
+
         if not passed:
             held_file.parent.mkdir(parents=True, exist_ok=True)
             held_payload = {
                 "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "date": iso_date,
-                "author_model": model,
-                "fact_checker": fc_cfg,
+                "author_model": author_model_recorded,
+                "fact_checker": fc_record_cfg,
                 "entry": entry,
                 "rounds": all_rounds,
             }
@@ -1585,14 +1735,15 @@ def main() -> int:
             "status": fc_status,
             "rounds": len(all_rounds),
             "minor": len([i for i in last_v.get("issues", []) if i.get("severity") == "minor"]),
+            "resolved_model": fc_resolved_model,
             "summary": last_v.get("summary", ""),
         }
         audit_record = {
             "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "date": iso_date,
             "title": entry["title"],
-            "author_model": model,
-            "fact_checker": fc_cfg,
+            "author_model": author_model_recorded,
+            "fact_checker": fc_record_cfg,
             "final_status": fc_status,
             "rounds": all_rounds,
         }
@@ -1609,17 +1760,23 @@ def main() -> int:
     fp_cfg = cfg.get("forecast_pricing", {})
     fp_enabled = bool(fp_cfg.get("enabled", False)) and not args.no_forecast_pricing and not args.from_file
     forecast_pricing: Optional[Dict[str, Any]] = None
+    fp_resolved_model = ""
     if fp_enabled:
         author_odds = int(entry["future"]["odds_pct"])
         try:
-            fp_res, fp_sec = _run_claude_forecast_pricing(entry, cfg, iso_date=iso_date)
+            fp_res, fp_sec, fp_resolved_model = _run_claude_forecast_pricing(entry, cfg, iso_date=iso_date)
             pricer_odds = int(fp_res["odds_pct"])
             combined_odds = _combine_odds_log_odds(author_odds, pricer_odds)
             spread_pp = abs(author_odds - pricer_odds)
             entry["future"]["odds_pct"] = combined_odds
+            fp_effort = str(fp_cfg.get("effort", "medium")).strip()
+            fp_model_id = fp_resolved_model or str(fp_cfg.get("model", "opus")).strip()
+            fp_label = _format_model_label(fp_model_id, effort=fp_effort)
             forecast_pricing = {
-                "author_model": model,
-                "pricer_model": f"{fp_cfg.get('provider', 'claude')}:{fp_cfg.get('model', 'opus')} ({fp_cfg.get('effort', 'medium')})",
+                "author_model": author_model_recorded,
+                "pricer_model": f"{fp_cfg.get('provider', 'claude')}:{fp_cfg.get('model', 'opus')} ({fp_effort})",
+                "pricer_resolved_model": fp_model_id,
+                "pricer_model_label": fp_label,
                 "author_odds_pct": author_odds,
                 "pricer_odds_pct": pricer_odds,
                 "combined_odds_pct": combined_odds,
@@ -1633,8 +1790,8 @@ def main() -> int:
                 "ambiguity_flag": fp_res.get("ambiguity_flag", ""),
             }
             log.info(
-                "Forecast pricing %s: author=%d%%, pricer=%d%% -> ensemble=%d%% (spread=%dpp, %.1fs)",
-                iso_date, author_odds, pricer_odds, combined_odds, spread_pp, fp_sec,
+                "Forecast pricing %s [%s]: author=%d%%, pricer=%d%% -> ensemble=%d%% (spread=%dpp, %.1fs)",
+                iso_date, fp_model_id, author_odds, pricer_odds, combined_odds, spread_pp, fp_sec,
             )
             if spread_pp >= 20:
                 log.warning(
@@ -1663,7 +1820,7 @@ def main() -> int:
                 "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "date": iso_date,
                 "title": entry["title"],
-                "author_model": model,
+                "author_model": author_model_recorded,
                 "forecast_pricing": forecast_pricing,
             }
             fc_file.write_text(json.dumps(minimal_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1674,20 +1831,50 @@ def main() -> int:
         log.info("Cleared held state: %s", held_file)
 
     entry_path.parent.mkdir(parents=True, exist_ok=True)
-    model_label = _format_model_label(model)
+    model_label = _format_model_label(author_model_recorded)
+    fc_model_label = (
+        _format_model_label(fc_resolved_model, effort=str(fc_cfg.get("effort", "")))
+        if fc_resolved_model
+        else ""
+    )
+    fp_model_id_final = (
+        str(forecast_pricing.get("pricer_resolved_model", "")).strip()
+        if forecast_pricing
+        else ""
+    )
+    fp_model_label = (
+        str(forecast_pricing.get("pricer_model_label", "")).strip()
+        if forecast_pricing
+        else ""
+    )
     entry_path.write_text(
         render_markdown(
             iso_date,
             entry,
             wc,
-            model,
+            author_model_recorded,
             model_label,
             fact_check_status=fc_status,
             forecast_pricing=forecast_pricing,
+            fact_check_model=fc_resolved_model,
+            fact_check_model_label=fc_model_label,
+            pricer_model=fp_model_id_final,
+            pricer_model_label=fp_model_label,
         ),
         encoding="utf-8",
     )
-    _update_ledger(iso_date, entry, wc, model, model_label, forecast_pricing=forecast_pricing)
+    _update_ledger(
+        iso_date,
+        entry,
+        wc,
+        author_model_recorded,
+        model_label,
+        forecast_pricing=forecast_pricing,
+        fact_check_model=fc_resolved_model,
+        fact_check_model_label=fc_model_label,
+        pricer_model=fp_model_id_final,
+        pricer_model_label=fp_model_label,
+    )
 
     nb = entry.get("notebook_updates", {})
     if nb.get("thread_note", "").strip():
@@ -1708,7 +1895,9 @@ def main() -> int:
         fh.write(json.dumps({
             "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "date": iso_date,
-            "model": model,
+            "model": author_model_recorded,
+            "fact_check_model": fc_resolved_model,
+            "pricer_model": fp_model_id_final,
             "elapsed_sec": elapsed,
             "word_count": wc,
             "length_mode": entry.get("length_mode", "one_page"),
@@ -1719,6 +1908,7 @@ def main() -> int:
                     "pricer_odds_pct": forecast_pricing["pricer_odds_pct"],
                     "combined_odds_pct": forecast_pricing["combined_odds_pct"],
                     "spread_pp": forecast_pricing["spread_pp"],
+                    "pricer_resolved_model": fp_model_id_final,
                     "elapsed_sec": forecast_pricing["elapsed_sec"],
                 }
                 if forecast_pricing
@@ -1728,7 +1918,8 @@ def main() -> int:
         }) + "\n")
 
     if not args.no_email:
-        send_daily_email(iso_date, entry, cfg, model_label=model_label)
+        notes_attribution = _format_models_attribution(model_label, fc_model_label, fp_model_label)
+        send_daily_email(iso_date, entry, cfg, model_label=notes_attribution)
 
     if not args.no_commit:
         try:
