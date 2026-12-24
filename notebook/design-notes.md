@@ -36,7 +36,7 @@ Predictions made in January 2027 may look very different by January 2028—even 
 - Extend `book/prepare.py` + `book/template.typ` so **Appendix: Forecasts** shows:
   - `Date | Forecast | Horizon | Initial Odds | Dec 2027 Status / Revised | Pg.`
 - Add a brief **Year-End Calibration Note** at the top of *Appendix: Forecasts*:
-  - Count of forecasts resolved in 2027 (and Brier score / hit rate if enough resolved)
+  - Count of forecasts resolved in 2027 (and Brier score / hit rate if enough resolved—comparing author `forecast_odds_author`, blind pricer `forecast_odds_pricer`, and log-odds ensemble `forecast_odds_pct` side-by-side)
   - Biggest upward/downward odds swings from Jan–Dec 2027
   - Odds distribution across the year (checking for overconfidence or clustering)
 

@@ -128,18 +128,19 @@
           "type": "string",
           "minLength": 15,
           "maxLength": 240,
-          "description": "Single crisp sentence (15-28 words) predicting a downstream cultural, behavioral, or everyday-life shift."
+          "description": "Single crisp sentence (15-28 words) stating a concrete, falsifiable observable proxy for the essay's downstream shift (passes the Clairvoyance Test: clear enough to score YES/NO later)."
         },
         "horizon": {
           "type": "string",
           "minLength": 4,
           "maxLength": 32,
-          "description": "Target timeframe, e.g. 'By 2030' or 'By 2031'."
+          "description": "Target timeframe matched to the claim's natural clock — mix near-term ('By end of 2027', 'By 2028') and medium-term ('By 2029', 'By 2030', 'By 2031')."
         },
         "odds_pct": {
           "type": "integer",
           "minimum": 5,
-          "maximum": 95
+          "maximum": 95,
+          "description": "Calibrated probability (5-95%) anchored on an outside-view base rate before inside-view adjustment; use granular integers rather than defaulting to multiples of 5."
         }
       }
     },
@@ -175,7 +176,7 @@
           "type": "string",
           "minLength": 20,
           "maxLength": 550,
-          "description": "Flowing 2-3 sentence Economist prose (NO rubric labels like 'Base rate:' or 'Counter-argument:', no revision narration like 'Lowered to X%'). Weigh empirical base rate, strongest counter-argument, and an early observable signal."
+          "description": "Flowing 2-3 sentence Economist prose (NO rubric labels like 'Base rate:' or 'Counter-argument:', no revision narration like 'Lowered to X%'). Weigh the outside-view reference class and base rate, the strongest premortem reason the claim fails, and one early observable signal."
         },
         "extra_note": {
           "type": "string",

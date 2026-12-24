@@ -14,6 +14,13 @@
     "effort": "medium",
     "max_rounds": 3
   },
+  "forecast_pricing": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "web_search": true
+  },
   "print_timeout": "10m",
   "word_budget": {
     "one_page": {
