@@ -780,6 +780,81 @@ def _check_agy_auth(agy_bin: str) -> Tuple[bool, str]:
         return False, str(exc)
 
 
+def _held_path(iso_date: str) -> Path:
+    return REPO_ROOT / "logs" / "held" / f"{iso_date}.json"
+
+
+def _snapshot_draft(entry: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "title": entry["title"],
+        "length_mode": entry.get("length_mode", "one_page"),
+        "essay": entry.get("essay", ""),
+        "future": entry.get("future", {}),
+        "gloss": entry.get("gloss", {}),
+        "endnotes": entry.get("endnotes", {}),
+    }
+
+
+def _apply_revision(
+    iso_date: str,
+    entry: Dict[str, Any],
+    issues: List[Dict[str, Any]],
+    cfg: Dict[str, Any],
+    ledger: List[Dict[str, Any]],
+    agy_bin: str,
+    model: str,
+    schema_path: Path,
+    timeout_str: str,
+    human_note: str = "",
+) -> Tuple[Dict[str, Any], Dict[str, int], float]:
+    fix_list = "\n".join(
+        f"- [{i['severity'].upper()} / {i['location']}] Claim: {i['claim']} | Finding: {i['finding']} | Fix: {i['suggested_fix']}"
+        for i in issues
+    )
+    note_block = f"\n=== EDITOR GUIDANCE ===\n{human_note.strip()}\n" if human_note.strip() else ""
+    fix_prompt = (
+        f"An independent fact-checker audited your daily entry for {iso_date} and flagged factual issues.\n"
+        f"Apply the verified corrections cleanly while preserving all schema, word-budget, and editorial rules.\n"
+        f"Do NOT introduce new unverified claims. Return ONLY the corrected JSON object.\n\n"
+        f"=== FACT-CHECK REPORT ===\n{fix_list}\n"
+        f"{note_block}\n"
+        f"=== CURRENT ENTRY JSON ===\n{json.dumps(entry, indent=2, ensure_ascii=False)}\n"
+    )
+    rev_out, rev_rc, rev_err, rev_sec = _run_agy_isolated(agy_bin, model, schema_path, timeout_str, fix_prompt)
+    if rev_rc != 0:
+        raise RuntimeError(f"Revision pass failed (rc={rev_rc}): {(rev_err or rev_out)[:400]}")
+    rev_entry, _ = _extract_entry_json(rev_out)
+    _resolve_sources(rev_entry)
+    rev_wc = validate_entry(rev_entry, cfg, ledger=ledger, iso_date=iso_date)
+    return rev_entry, rev_wc, rev_sec
+
+
+def _send_hold_alert(iso_date: str, entry: Dict[str, Any], rounds: List[Dict[str, Any]], cfg: Dict[str, Any]) -> None:
+    last_round = rounds[-1] if rounds else {}
+    last_verdict = last_round.get("verdict") or {}
+    crits = [i for i in last_verdict.get("issues", []) if i.get("severity") == "critical"]
+    issue_lines = "\n".join(
+        f"- [{i.get('location')}] {i.get('claim')}\n  Finding: {i.get('finding')}\n  Suggested fix: {i.get('suggested_fix')}"
+        for i in crits
+    ) or "(no critical issues listed; check revision error in held JSON)"
+    held_file = _held_path(iso_date)
+    body = (
+        f"Daily entry for {iso_date} ({entry['title']!r}) was HELD after {len(rounds)} fact-check round(s) "
+        f"because {len(crits)} critical issue(s) remained unresolved.\n\n"
+        f"Nothing was published to entries/, website, RSS, or daily email.\n"
+        f"Held state: {held_file}\n\n"
+        f"=== UNRESOLVED CRITICAL ISSUES ===\n{issue_lines}\n\n"
+        f"=== RESOLUTION OPTIONS (on garage) ===\n"
+        f"1. Continue & iterate (optional guidance):\n"
+        f"   python3 {REPO_ROOT}/runner/daily.py --resume-held {iso_date} --max-fc-rounds 2 --note \"...\"\n\n"
+        f"2. Approve & publish held draft as-is (manual override):\n"
+        f"   python3 {REPO_ROOT}/runner/daily.py --approve-held {iso_date}\n\n"
+        f"3. Abandon & trigger a fresh run on a different story:\n"
+        f"   python3 {REPO_ROOT}/runner/daily.py --abandon-held {iso_date}\n"
+    )
+    send_alert_email(f"Held for review ({iso_date}): {entry['title']}", body, cfg)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Generate daily entry for ai-2027-and-beyond.")
     ap.add_argument("--date", help="ISO date YYYY-MM-DD (defaults to today in configured timezone).")
@@ -787,6 +862,11 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Print prompt summary without invoking agy.")
     ap.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing entry for this date.")
     ap.add_argument("--no-fact-check", action="store_true", help="Skip the cross-model Claude fact-check pass.")
+    ap.add_argument("--max-fc-rounds", type=int, help="Override max fact-check rounds (default from config.json, 3).")
+    ap.add_argument("--resume-held", metavar="YYYY-MM-DD", help="Resume a held entry from logs/held/YYYY-MM-DD.json.")
+    ap.add_argument("--approve-held", metavar="YYYY-MM-DD", help="Approve and publish a held entry as-is.")
+    ap.add_argument("--abandon-held", metavar="YYYY-MM-DD", help="Discard a held entry and generate a fresh story for that date.")
+    ap.add_argument("--note", default="", help="Optional editorial guidance passed into --resume-held revision.")
     ap.add_argument("--no-email", action="store_true", help="Skip sending Resend email.")
     ap.add_argument("--no-commit", action="store_true", help="Skip git commit and push.")
     ap.add_argument("--no-push", action="store_true", help="Commit locally without pushing.")
@@ -794,164 +874,264 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config()
-    iso_date = args.date or _local_today(cfg.get("timezone", "America/Los_Angeles"))
+    iso_date = args.resume_held or args.approve_held or args.abandon_held or args.date or _local_today(cfg.get("timezone", "America/Los_Angeles"))
     year = iso_date.split("-")[0]
     entry_path = REPO_ROOT / "entries" / year / f"{iso_date}.md"
+    held_file = _held_path(iso_date)
 
     if entry_path.exists() and not args.overwrite and not args.dry_run:
         log.info("Entry already exists at %s (use --overwrite to regenerate).", entry_path)
         return 0
 
     ledger = _load_ledger()
-    prompt = build_prompt(iso_date, cfg, ledger)
-
-    if args.dry_run:
-        print(f"=== ai-2027-and-beyond dry-run ({iso_date}) ===")
-        print(f"Target file : {entry_path}")
-        print(f"Model       : {args.model or cfg.get('model')}")
-        print(f"Fact-check  : {cfg.get('fact_check', {})}")
-        print(f"Ledger rows : {len(ledger)}")
-        print(f"Prompt size : {len(prompt)} chars")
-        print("\n--- prompt preview (first 1400 chars) ---")
-        print(prompt[:1400])
-        return 0
-
     agy_bin = cfg.get("agy_bin", "/home/justing/.local/bin/agy")
     model = args.model or cfg.get("model", "gemini-4-neon-high")
     timeout_str = cfg.get("print_timeout", "10m")
     schema_path = REPO_ROOT / "entry-schema.json"
 
-    if args.from_file:
-        raw_stdout = Path(args.from_file).read_text(encoding="utf-8")
-        elapsed = 0.0
-    else:
-        auth_ok, auth_detail = _check_agy_auth(agy_bin)
-        if not auth_ok:
-            msg = (
-                f"ai-2027-and-beyond ({iso_date}) could not run because agy is not signed in on garage.\n\n"
-                f"agy login --status returned:\n{auth_detail or '(no output)'}\n\n"
-                f"To re-authenticate over SSH:\n  agy login --no-browser\n"
-                f"Then run today's entry manually:\n  python3 {REPO_ROOT}/runner/daily.py\n"
-            )
-            log.error("agy auth check failed: %s", auth_detail)
-            if not args.no_email:
-                send_alert_email("Action needed: re-login to agy on garage", msg, cfg)
-            return 1
+    # Handle --abandon-held: discard held draft and exclude its news_topic from the fresh run
+    if args.abandon_held:
+        if held_file.exists():
+            abandoned = json.loads(held_file.read_text(encoding="utf-8"))
+            ab_entry = abandoned.get("entry") or {}
+            ab_topic = str((ab_entry.get("present") or {}).get("news_topic", "")).strip()
+            if ab_topic:
+                ledger.append({
+                    "date": f"{iso_date} (abandoned)",
+                    "domain": ab_entry.get("domain", ""),
+                    "title": ab_entry.get("title", ""),
+                    "news_topic": ab_topic,
+                    "source_urls": [
+                        _norm_url(str(s.get("url", "")))
+                        for s in (ab_entry.get("present") or {}).get("sources", [])
+                        if s.get("url")
+                    ],
+                })
+                log.info("Abandoned held entry for %s (excluding topic %r from fresh run).", iso_date, ab_topic)
+            held_file.unlink()
+        else:
+            log.warning("No held file at %s; proceeding with fresh run for %s.", held_file, iso_date)
 
-        log.info("Running isolated agy for %s with model=%s", iso_date, model)
-        raw_stdout, rc, stderr, elapsed = _run_agy_isolated(agy_bin, model, schema_path, timeout_str, prompt)
-        raw_dump = REPO_ROOT / "logs" / "last-agy-stdout.json"
-        raw_dump.parent.mkdir(parents=True, exist_ok=True)
-        raw_dump.write_text(raw_stdout, encoding="utf-8")
-        if rc != 0:
-            err_snippet = (stderr or raw_stdout)[:800]
-            log.error("agy failed (rc=%d, %.1fs): %s", rc, elapsed, err_snippet)
+    envelope: Dict[str, Any] = {}
+    elapsed = 0.0
+    prior_rounds: List[Dict[str, Any]] = []
+    pre_revision_snapshot: Optional[Dict[str, Any]] = None
+    skip_initial_fc = False
+
+    if args.approve_held or args.resume_held:
+        if not held_file.exists():
+            log.error("No held entry found at %s", held_file)
+            return 1
+        held_data = json.loads(held_file.read_text(encoding="utf-8"))
+        entry = held_data["entry"]
+        model = args.model or held_data.get("author_model", model)
+        prior_rounds = list(held_data.get("rounds") or [])
+        pre_revision_snapshot = held_data.get("pre_revision_draft")
+        wc = validate_entry(entry, cfg, ledger=ledger, iso_date=iso_date)
+        log.info("Loaded held entry %s (%r, %d prior FC rounds)", iso_date, entry["title"], len(prior_rounds))
+    else:
+        prompt = build_prompt(iso_date, cfg, ledger)
+        if args.dry_run:
+            print(f"=== ai-2027-and-beyond dry-run ({iso_date}) ===")
+            print(f"Target file : {entry_path}")
+            print(f"Model       : {model}")
+            print(f"Fact-check  : {cfg.get('fact_check', {})}")
+            print(f"Ledger rows : {len(ledger)}")
+            print(f"Prompt size : {len(prompt)} chars")
+            print("\n--- prompt preview (first 1400 chars) ---")
+            print(prompt[:1400])
+            return 0
+
+        if args.from_file:
+            raw_stdout = Path(args.from_file).read_text(encoding="utf-8")
+        else:
+            auth_ok, auth_detail = _check_agy_auth(agy_bin)
+            if not auth_ok:
+                msg = (
+                    f"ai-2027-and-beyond ({iso_date}) could not run because agy is not signed in on garage.\n\n"
+                    f"agy login --status returned:\n{auth_detail or '(no output)'}\n\n"
+                    f"To re-authenticate over SSH:\n  agy login --no-browser\n"
+                    f"Then run today's entry manually:\n  python3 {REPO_ROOT}/runner/daily.py\n"
+                )
+                log.error("agy auth check failed: %s", auth_detail)
+                if not args.no_email:
+                    send_alert_email("Action needed: re-login to agy on garage", msg, cfg)
+                return 1
+
+            log.info("Running isolated agy for %s with model=%s", iso_date, model)
+            raw_stdout, rc, stderr, elapsed = _run_agy_isolated(agy_bin, model, schema_path, timeout_str, prompt)
+            raw_dump = REPO_ROOT / "logs" / "last-agy-stdout.json"
+            raw_dump.parent.mkdir(parents=True, exist_ok=True)
+            raw_dump.write_text(raw_stdout, encoding="utf-8")
+            if rc != 0:
+                err_snippet = (stderr or raw_stdout)[:800]
+                log.error("agy failed (rc=%d, %.1fs): %s", rc, elapsed, err_snippet)
+                if not args.no_email:
+                    send_alert_email(
+                        f"Daily run failed ({iso_date})",
+                        f"agy exited with code {rc} after {elapsed}s.\n\n{err_snippet}\n",
+                        cfg,
+                    )
+                return 1
+
+        try:
+            entry, envelope = _extract_entry_json(raw_stdout)
+            _resolve_sources(entry)
+            wc = validate_entry(entry, cfg, ledger=ledger, iso_date=iso_date)
+        except Exception as exc:
+            log.error("Validation failed for %s: %s", iso_date, exc)
             if not args.no_email:
                 send_alert_email(
-                    f"Daily run failed ({iso_date})",
-                    f"agy exited with code {rc} after {elapsed}s.\n\n{err_snippet}\n",
+                    f"Daily validation failed ({iso_date})",
+                    f"Validation failed: {exc}\n\nRaw output saved to {REPO_ROOT}/logs/last-agy-stdout.json\n",
                     cfg,
                 )
             return 1
+        log.info("Validated %s (%r) in %.1fs — words: %s", iso_date, entry["title"], elapsed, wc)
 
-    try:
-        entry, envelope = _extract_entry_json(raw_stdout)
-        _resolve_sources(entry)
-        wc = validate_entry(entry, cfg, ledger=ledger, iso_date=iso_date)
-    except Exception as exc:
-        log.error("Validation failed for %s: %s", iso_date, exc)
-        if not args.no_email:
-            send_alert_email(
-                f"Daily validation failed ({iso_date})",
-                f"Validation failed: {exc}\n\nRaw output saved to {REPO_ROOT}/logs/last-agy-stdout.json\n",
-                cfg,
-            )
-        return 1
-    log.info("Validated %s (%r) in %.1fs — words: %s", iso_date, entry["title"], elapsed, wc)
-
-    # Cross-model adversarial Fact-Check pass (Claude Opus)
+    # Cross-model adversarial Fact-Check loop (Claude Opus -> Neon-high revision -> re-verify)
     fc_status = ""
     fc_meta: Dict[str, Any] = {}
-    fc_enabled = bool(cfg.get("fact_check", {}).get("enabled", False)) and not args.no_fact_check and not args.from_file
-    if fc_enabled:
-        try:
-            verdict, url_statuses, fc_sec = _run_claude_factcheck(entry, cfg)
+    all_rounds: List[Dict[str, Any]] = list(prior_rounds)
+    fc_cfg = cfg.get("fact_check", {})
+    fc_enabled = bool(fc_cfg.get("enabled", False)) and not args.no_fact_check and not args.from_file
+
+    if args.approve_held:
+        fc_status = "approved_override"
+        fc_meta = {"status": "approved_override", "rounds": len(all_rounds)}
+        audit_record = {
+            "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "date": iso_date,
+            "title": entry["title"],
+            "author_model": model,
+            "fact_checker": fc_cfg,
+            "final_status": fc_status,
+            "rounds": all_rounds,
+        }
+        if pre_revision_snapshot:
+            audit_record["pre_revision_draft"] = pre_revision_snapshot
+        fc_dir = REPO_ROOT / "meta" / "fact-checks"
+        fc_dir.mkdir(parents=True, exist_ok=True)
+        (fc_dir / f"{iso_date}.json").write_text(json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    elif fc_enabled:
+        max_rounds = args.max_fc_rounds or (2 if args.resume_held else int(fc_cfg.get("max_rounds", 3)))
+
+        # If resuming a held entry, apply a revision first using the last held verdict + optional --note
+        if args.resume_held and all_rounds:
+            last_issues = (all_rounds[-1].get("verdict") or {}).get("issues") or []
+            if pre_revision_snapshot is None:
+                pre_revision_snapshot = _snapshot_draft(entry)
+            log.info("Resuming held %s: applying targeted revision before re-checking...", iso_date)
+            try:
+                entry, wc, rev_sec = _apply_revision(
+                    iso_date, entry, last_issues, cfg, ledger, agy_bin, model, schema_path, timeout_str, human_note=args.note
+                )
+                all_rounds[-1]["resume_revision_sec"] = rev_sec
+                if args.note:
+                    all_rounds[-1]["editor_note"] = args.note
+                log.info("Resumed revision validated for %s in %.1fs — words: %s", iso_date, rev_sec, wc)
+            except Exception as exc:
+                log.error("Resumed revision failed for %s: %s", iso_date, exc)
+                if not args.no_email:
+                    send_alert_email(f"Held resume failed ({iso_date})", f"Resumed revision failed: {exc}\n", cfg)
+                return 1
+
+        passed = False
+        revised_any = bool(args.resume_held)
+        for r_idx in range(1, max_rounds + 1):
+            round_num = len(all_rounds) + 1
+            try:
+                verdict, url_statuses, fc_sec = _run_claude_factcheck(entry, cfg)
+            except Exception as exc:
+                log.warning("Fact-check round %d failed (error: %s); holding for safety.", round_num, exc)
+                all_rounds.append({"round": round_num, "error": str(exc)})
+                break
+
             crits = [i for i in verdict.get("issues", []) if i.get("severity") == "critical"]
             minors = [i for i in verdict.get("issues", []) if i.get("severity") == "minor"]
             log.info(
-                "Fact-check %s: %s (%d critical, %d minor, %.1fs) — %s",
-                iso_date, verdict["status"], len(crits), len(minors), fc_sec, verdict.get("summary", "")[:140],
+                "Fact-check %s [round %d]: %s (%d critical, %d minor, %.1fs) — %s",
+                iso_date, round_num, verdict["status"], len(crits), len(minors), fc_sec, verdict.get("summary", "")[:140],
             )
-            fc_meta = {
-                "status": verdict["status"],
-                "critical": len(crits),
-                "minor": len(minors),
-                "elapsed_sec": fc_sec,
-                "summary": verdict.get("summary", ""),
-                "revised": False,
-            }
-            audit_record: Dict[str, Any] = {
-                "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-                "date": iso_date,
-                "title": entry["title"],
-                "author_model": model,
-                "fact_checker": cfg.get("fact_check", {}),
+            round_rec: Dict[str, Any] = {
+                "round": round_num,
                 "elapsed_sec": fc_sec,
                 "url_checks": url_statuses,
                 "verdict": verdict,
                 "revised": False,
             }
-            if verdict["status"] == "needs_revision" and crits:
-                pre_revision_snapshot = {
-                    "title": entry["title"],
-                    "length_mode": entry.get("length_mode", "one_page"),
-                    "essay": entry.get("essay", ""),
-                    "future": entry.get("future", {}),
-                    "gloss": entry.get("gloss", {}),
-                    "endnotes": entry.get("endnotes", {}),
-                }
-                fix_list = "\n".join(
-                    f"- [{i['severity'].upper()} / {i['location']}] Claim: {i['claim']} | Finding: {i['finding']} | Fix: {i['suggested_fix']}"
-                    for i in verdict["issues"]
-                )
-                fix_prompt = (
-                    f"An independent fact-checker audited your daily entry for {iso_date} and flagged factual issues.\n"
-                    f"Apply the verified corrections cleanly while preserving all schema, word-budget, and editorial rules.\n"
-                    f"Do NOT introduce new unverified claims. Return ONLY the corrected JSON object.\n\n"
-                    f"=== FACT-CHECK REPORT ===\n{fix_list}\n\n"
-                    f"=== CURRENT ENTRY JSON ===\n{json.dumps(entry, indent=2, ensure_ascii=False)}\n"
-                )
-                log.info("Running targeted revision pass for %s after %d critical fact-check issue(s)...", iso_date, len(crits))
-                rev_out, rev_rc, rev_err, rev_sec = _run_agy_isolated(agy_bin, model, schema_path, timeout_str, fix_prompt)
-                if rev_rc == 0:
-                    rev_entry, _ = _extract_entry_json(rev_out)
-                    _resolve_sources(rev_entry)
-                    wc = validate_entry(rev_entry, cfg, ledger=ledger, iso_date=iso_date)
-                    entry = rev_entry
-                    fc_status = "revised"
-                    fc_meta["revised"] = True
-                    fc_meta["revision_sec"] = rev_sec
-                    audit_record["revised"] = True
-                    audit_record["revision_sec"] = rev_sec
-                    audit_record["pre_revision_draft"] = pre_revision_snapshot
-                    log.info("Revision validated for %s in %.1fs — words: %s", iso_date, rev_sec, wc)
-                else:
-                    log.warning("Revision pass failed (rc=%d): %s", rev_rc, (rev_err or rev_out)[:300])
-                    fc_status = "needs_review"
-                    audit_record["revision_error"] = (rev_err or rev_out)[:400]
-            else:
-                fc_status = "pass"
+            all_rounds.append(round_rec)
 
-            fc_dir = REPO_ROOT / "meta" / "fact-checks"
-            fc_dir.mkdir(parents=True, exist_ok=True)
-            (fc_dir / f"{iso_date}.json").write_text(
-                json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8",
-            )
-        except Exception as exc:
-            log.warning("Fact-check pass failed (continuing with unverified draft): %s", exc)
-            fc_status = "error"
-            fc_meta = {"error": str(exc)}
+            if verdict["status"] != "needs_revision" or not crits:
+                passed = True
+                break
+
+            # Still has critical issues: revise if we have another round left to verify
+            if r_idx < max_rounds:
+                if pre_revision_snapshot is None:
+                    pre_revision_snapshot = _snapshot_draft(entry)
+                log.info("Running targeted revision pass for %s after %d critical issue(s)...", iso_date, len(crits))
+                try:
+                    entry, wc, rev_sec = _apply_revision(
+                        iso_date, entry, verdict["issues"], cfg, ledger, agy_bin, model, schema_path, timeout_str
+                    )
+                    round_rec["revised"] = True
+                    round_rec["revision_sec"] = rev_sec
+                    revised_any = True
+                    log.info("Revision validated for %s in %.1fs — words: %s", iso_date, rev_sec, wc)
+                except Exception as exc:
+                    log.warning("Revision pass failed on round %d: %s", round_num, exc)
+                    round_rec["revision_error"] = str(exc)
+                    break
+
+        if not passed:
+            held_file.parent.mkdir(parents=True, exist_ok=True)
+            held_payload = {
+                "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "date": iso_date,
+                "author_model": model,
+                "fact_checker": fc_cfg,
+                "entry": entry,
+                "rounds": all_rounds,
+            }
+            if pre_revision_snapshot:
+                held_payload["pre_revision_draft"] = pre_revision_snapshot
+            held_file.write_text(json.dumps(held_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            log.warning("HELD %s after %d round(s) -> %s", iso_date, len(all_rounds), held_file)
+            if not args.no_email:
+                _send_hold_alert(iso_date, entry, all_rounds, cfg)
+            return 0
+
+        fc_status = "revised" if revised_any else "pass"
+        last_v = all_rounds[-1]["verdict"]
+        fc_meta = {
+            "status": fc_status,
+            "rounds": len(all_rounds),
+            "minor": len([i for i in last_v.get("issues", []) if i.get("severity") == "minor"]),
+            "summary": last_v.get("summary", ""),
+        }
+        audit_record = {
+            "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "date": iso_date,
+            "title": entry["title"],
+            "author_model": model,
+            "fact_checker": fc_cfg,
+            "final_status": fc_status,
+            "rounds": all_rounds,
+        }
+        if pre_revision_snapshot:
+            audit_record["pre_revision_draft"] = pre_revision_snapshot
+        fc_dir = REPO_ROOT / "meta" / "fact-checks"
+        fc_dir.mkdir(parents=True, exist_ok=True)
+        (fc_dir / f"{iso_date}.json").write_text(
+            json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    # Clean up held file once published
+    if held_file.exists():
+        held_file.unlink()
+        log.info("Cleared held state: %s", held_file)
 
     entry_path.parent.mkdir(parents=True, exist_ok=True)
     model_label = _format_model_label(model)

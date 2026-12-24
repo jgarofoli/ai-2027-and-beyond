@@ -11,7 +11,8 @@
     "enabled": true,
     "provider": "claude",
     "model": "opus",
-    "effort": "medium"
+    "effort": "medium",
+    "max_rounds": 3
   },
   "print_timeout": "10m",
   "word_budget": {
