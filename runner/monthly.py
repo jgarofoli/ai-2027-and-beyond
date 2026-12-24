@@ -99,11 +99,14 @@ def _format_entry_for_prompt(e: Dict[str, Any]) -> str:
         body = "\n\n".join(e["essay_paras"])
     else:
         body = "\n\n".join(e["present_paras"] + e["past_paras"] + e["future_paras"])
+    odds_str = f"{e['forecast_odds_pct']}%"
+    if e.get("forecast_odds_author") is not None and e.get("forecast_odds_pricer") is not None:
+        odds_str += f" [author {e['forecast_odds_author']}% / blind pricer {e['forecast_odds_pricer']}%]"
     return (
         f"=== ENTRY ID: {e['date']} ({e['dateline']} · {e['domain']}) ===\n"
         f"Title: {e['title']}\n"
         f"Historical anchor: {e['echo_year']} ({e['echo_place']}) — {e['echo_subject']} [relation: {e['echo_relation']}]\n"
-        f"Forecast ({e['forecast_horizon']}, {e['forecast_odds_pct']}%): {e['forecast_claim']}\n\n"
+        f"Forecast ({e['forecast_horizon']}, {odds_str}): {e['forecast_claim']}\n\n"
         f"{body}\n"
     )
 
@@ -143,7 +146,7 @@ STRUCTURE (TWO MOVEMENTS — SYNTHESIS, THEN GROUNDED SPECULATION):
 - **First movement (2-3 paragraphs — tight synthesis):** Bring the month's entries back into view by surfacing 2-3 cross-domain patterns and historical reversals/repeats—do NOT write a roll-call recap of every entry or re-recite headline statistics. Cite referenced entries inline using Markdown links of the exact form `[natural phrase](entry:<id>)`, using ONLY valid entry IDs from this list:
   {valid_ids}
 - Never place a `[phrase](entry:<id>)` link inside parentheses, because the print book appends `(p. N)` right after each linked phrase.
-- **Second movement (2 paragraphs — grounded second-order consequences):** Do NOT end by recapping the forecast odds ledger. Instead, take the exact patterns and seams you just identified and follow them one or two hops forward into how everyday life, social norms, class markers, or institutional incentives noticeably change. Stay grounded, serious, and considered (never grandiose sci-fi or fortune-cookie aphorisms); dry wit is welcome where earned. Do NOT hedge into a mushy average, and do NOT write in an omniscient oracle present tense: name the specific hinge or counter-force that could overturn your thesis, then commit cleanly to a sharp, arguable claim that makes an intelligent reader think something new—something they might even dispute, because it is worth their time to do so.
+- **Second movement (2 paragraphs — grounded second-order consequences):** Do NOT end by recapping the forecast odds ledger. Instead, take the exact patterns and seams you just identified—paying attention where author and blind-pricer odds diverge sharply as a clue to institutional friction—and follow them one or two hops forward into how everyday life, social norms, class markers, or institutional incentives noticeably change. Stay grounded, serious, and considered (never grandiose sci-fi or fortune-cookie aphorisms); dry wit is welcome where earned. Do NOT hedge into a mushy average, and do NOT write in an omniscient oracle present tense: name the specific hinge or counter-force that could overturn your thesis and one concrete observable sign over the next 12–18 months that would confirm or break it, then commit cleanly to a sharp, arguable claim that makes an intelligent reader think something new—something they might even dispute, because it is worth their time to do so.
 
 === ENTRIES IN SCOPE ===
 {corpus}

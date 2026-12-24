@@ -203,6 +203,8 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "forecast_claim": forecast_claim,
         "forecast_horizon": str(fm.get("forecast_horizon", "")),
         "forecast_odds_pct": int(fm.get("forecast_odds_pct", 50)),
+        "forecast_odds_author": int(fm["forecast_odds_author"]) if fm.get("forecast_odds_author") is not None else None,
+        "forecast_odds_pricer": int(fm["forecast_odds_pricer"]) if fm.get("forecast_odds_pricer") is not None else None,
         "word_count": int(fm.get("word_count", 0)),
         "model": str(fm.get("model", "")),
         "model_label": str(fm.get("model_label", fm.get("model", ""))),
