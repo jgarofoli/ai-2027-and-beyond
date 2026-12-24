@@ -138,16 +138,12 @@ VOICE & STYLE (Economist register):
 - Plain, concrete, declarative sentence-case title (e.g., "Who verifies, who opts out, and where habits hold"). No cute metaphors, puns, or magazine-cover slogans.
 - Ban AI-prose tics ("not X, but Y", "quietly rewriting", "underscores", "highlights", "landscape", "navigate", "pivotal", "unprecedented") and ban fortune-cookie aphoristic kickers.
 
-STRUCTURE (SELECTIVE, NOT A ROLL CALL):
+STRUCTURE (TWO MOVEMENTS — SYNTHESIS, THEN GROUNDED SPECULATION):
 - Target {min_words}-{max_words} words across 4-5 continuous paragraphs (no section headings, no bullet lists).
-- Do NOT summarize every entry one by one or re-recite headline statistics the reader already saw.
-- Instead, surface 2-4 non-obvious horizontal patterns that cut across unrelated domains:
-  1. Institutional mechanics repeating across different sectors (e.g., where verification or compliance costs land, or who can afford to opt out).
-  2. What the historical anchors reveal as a group (e.g., twentieth-century bargains running backward vs. half-measure repeats).
-  3. What the forecast ledger's odds distribution reveals about where social norms bend quickly versus where convenience or inertia holds.
-- Cite referenced entries inline using Markdown links of the exact form `[natural phrase](entry:<id>)`, using ONLY valid entry IDs from this list:
+- **First movement (2-3 paragraphs — tight synthesis):** Bring the month's entries back into view by surfacing 2-3 cross-domain patterns and historical reversals/repeats—do NOT write a roll-call recap of every entry or re-recite headline statistics. Cite referenced entries inline using Markdown links of the exact form `[natural phrase](entry:<id>)`, using ONLY valid entry IDs from this list:
   {valid_ids}
 - Never place a `[phrase](entry:<id>)` link inside parentheses, because the print book appends `(p. N)` right after each linked phrase.
+- **Second movement (2 paragraphs — grounded second-order consequences):** Do NOT end by recapping the forecast odds ledger. Instead, take the exact patterns and seams you just identified and follow them one or two hops forward into how everyday life, social norms, class markers, or institutional incentives noticeably change. Stay grounded, serious, and considered (never grandiose sci-fi or fortune-cookie aphorisms); dry wit is welcome where earned. Aim for a sharp, arguable claim that makes an intelligent reader think something new—something they might even dispute, because it is worth their time to do so.
 
 === ENTRIES IN SCOPE ===
 {corpus}
