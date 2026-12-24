@@ -27,14 +27,17 @@ sources:
     outlet: "Courts and Tribunals Judiciary"
     date: "2026-12-21"
     url: "https://www.judiciary.uk/wp-content/uploads/2026/12/Presidential-Guidance-The-Use-of-Artificial-Intelligence.pdf"
+    note: "Primary 18-page Presidential Guidance mandating the 'no AI' witness-statement declaration, filing caps from late February 2027, and approved prompts."
   - title: "Tell AI to keep it brief when suing bosses, judge tells litigants"
     outlet: "Financial Times"
     date: "2026-12-22"
     url: "https://www.ft.com/content/058e8205-8a60-49b9-9899-e2241c17ff43?syn-25a6b1a6=1"
+    note: "Reported Judge Barry Clarke's 'treacle rather than oil' remark and the 77,000-case single-claimant employment tribunal backlog."
   - title: "AI guidance for tribunal LiPs - complete with prompts and checklist"
     outlet: "The Law Society Gazette"
     date: "2026-12-22"
     url: "https://www.lawgazette.co.uk/news/ai-guidance-for-tribunal-lips-complete-with-prompts-and-checklist/5128868.article"
+    note: "Detailed the tribunal guidance's approved prompt checklist and line between spelling fixes and coached testimony for unrepresented litigants."
 ---
 
 ## Essay
@@ -49,8 +52,8 @@ The tribunals confront the inverse problem: not whether laypeople may mimic lega
 
 ## Endnotes
 
-**Historical note:** In Matter of New York County Lawyers' Ass'n v. Dacey, 21 N.Y.2d 694 (Dec. 29, 1967), the majority adopted Appellate Division Justice Harold A. Stevens's dissent holding that selling general legal forms to the public establishes no personalized attorney-client relationship. Crown Publishers, Doubleday, and Brentano's were enjoined from distributing the oversized paperback in New York, though none was held in criminal contempt.
+**Historical note:** In the New York Court of Appeals ruling that overturned Norman Dacey's ban, Matter of New York County Lawyers' Ass'n v. Dacey, 21 N.Y.2d 694 (Dec. 29, 1967), the majority adopted Appellate Division Justice Harold A. Stevens's dissent holding that selling general legal forms creates no personalized attorney-client relationship. Crown Publishers, Doubleday, and Brentano's had been enjoined from distributing the oversized paperback in New York, though none was held in criminal contempt.
 
-**Calibration:** Base rate: British trade unions and Citizens Advice already instruct workers to keep contemporaneous incident logs, so retaining raw drafts requires a modest behavioral shift. Counter-argument: non-native English speakers and anxious claimants will keep using chatbots simply to make themselves understood, and overstretched decision-makers may still favor concise written summaries over rambling audio files. Early confirmation signal: published grievance guides from major union federations or national tenants' associations advising members to retain unedited source files as primary evidence.
+**Calibration:** British trade unions and Citizens Advice already instruct workers to keep contemporaneous incident logs, so retaining raw voice memos and drafts requires only a modest behavioral shift. Non-native English speakers and anxious claimants will still lean on chatbots simply to make themselves understood, however, and overstretched decision-makers may continue favoring concise written summaries over rambling audio. An early sign the norm is sticking will be published grievance guides from major union federations or national tenants' associations advising members to preserve unedited source files as primary evidence.
 
 **Aside:** A companion to December 22's nursing strike ("Who Signs the Chart"): in both hospital wards and hearing rooms, the personal signature is being repurposed to certify unassisted human judgment.

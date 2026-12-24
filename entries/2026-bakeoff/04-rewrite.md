@@ -27,14 +27,17 @@ sources:
     outlet: "WAMC Northeast Public Radio"
     date: "2026-12-22"
     url: "https://www.wamc.org/news/2026-12-22/federal-judge-warns-against-ai-errors-in-immigration-case"
+    note: "Reported Judge Mae D'Agostino's Westlaw check, 'no documents found' result, and December 17 release order in Alessandro Negrini da Costa's habeas case."
   - title: "Judge alleges US officials used AI in immigration case defense"
     outlet: "Times Union (via Yahoo News)"
     date: "2026-12-21"
     url: "https://www.yahoo.com/news/us/articles/judge-alleges-u-officials-used-214929514.html"
+    note: "Covered the government's inverted Raspoutny v. Decker citation, Judge D'Agostino's AI concerns, and the lack of sanctions."
   - title: "AI Citation Error Suspected in DOJ Filing in Albany ICE Case"
     outlet: "Immigration Analytics"
     date: "2026-12-21"
     url: "https://immigration-analytics.com/2026/12/21/ai-citation-error-doj-albany-ice-case/"
+    note: "Provided docket details and background on the Albany federal court filing and the real Raspoutny v. Decker holding."
 ---
 
 ## Essay
@@ -51,8 +54,8 @@ Generative AI unsettles that cost structure from both sides at once. The same to
 
 ## Endnotes
 
-**Historical note:** Panama Refining Co. v. Ryan, 293 U.S. 388 (1935): the quota provision was omitted on September 13, 1933, and restored on September 25, 1934; former Solicitor General Seth Waxman recounts the episode in his essay "The Physics of Persuasion." In Federal Crop Insurance Corp. v. Merrill, 332 U.S. 380 (1947), a 5-4 majority authored by Justice Felix Frankfurter reversed the Idaho Supreme Court; Justice Robert Jackson dissented, calling it "an absurdity to hold that every farmer who insures his crops knows what the Federal Register contains."
+**Historical note:** The East Texas oil case was Panama Refining Co. v. Ryan, 293 U.S. 388 (1935): the quota provision was omitted by mistake on September 13, 1933, and restored on September 25, 1934, an episode former Solicitor General Seth Waxman recounts in "The Physics of Persuasion." In the Idaho crop-insurance ruling, Federal Crop Insurance Corp. v. Merrill, 332 U.S. 380 (1947), a 5-4 majority authored by Justice Felix Frankfurter reversed the Idaho Supreme Court; Justice Robert Jackson dissented, calling it "an absurdity to hold that every farmer who insures his crops knows what the Federal Register contains."
 
-**Calibration:** Pew Research Center found that 49% of all U.S. adults had used a chatbot by February 2026, up from 33% in 2024 (with slightly revised wording), and adoption among under-40s already runs substantially higher as camera- and inbox-integrated assistants turn document checks into a low-friction habit. The main counterweight keeping the estimate below 80% is inertia: for modest, familiar charges, paying remains faster than disputing. An observable early indicator will be the emergence of consumer-facing notice-auditing features built into mobile banking apps, email clients, or tax software, alongside rising appeal rates for automated traffic, toll, and municipal fines.
+**Calibration:** Pew Research Center found that 49 percent of U.S. adults had used a chatbot by February 2026, up from 33 percent in 2024, and adoption among under-40s already runs higher as camera- and inbox-integrated assistants make document checks nearly frictionless. Inertia remains the main counterweight: for modest, familiar charges, paying is still faster than disputing. An early indicator will be consumer-facing notice-auditing features inside mobile banking apps, email clients, or tax software, alongside rising appeal rates for automated traffic, toll, and municipal fines.
 
-**Aside:** Docket: Negrini da Costa v. Rhoney, No. 9:26-cv-02546-MAD (N.D.N.Y. Dec. 17, 2026); the real Raspoutny v. Decker is reported at 708 F. Supp. 3d 371. Although Judge D'Agostino warned government counsel about future sanctions under Rule 11 and set a 5 p.m. December 18 release deadline, the Albany Times Union reported on December 21 that it remained unclear whether immigration authorities had complied.
+**Aside:** Although Judge D'Agostino set a 5 p.m. December 18 release deadline in Negrini da Costa v. Rhoney (No. 9:26-cv-02546-MAD, N.D.N.Y.) and warned counsel about future Rule 11 sanctions, the Albany Times Union reported on December 21 that it remained unclear whether immigration authorities had complied.

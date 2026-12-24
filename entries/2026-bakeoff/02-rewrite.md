@@ -27,14 +27,17 @@ sources:
     outlet: "DroneXL"
     date: "2026-12-23"
     url: "https://dronexl.co/2026/12/23/dubuque-axon-drone-contract-4-3-vote-ankeny/"
+    note: "Reported Dubuque's 4-3 approval of its ten-year Axon drone and AI bundle ($9.96M to $13.56M) and deferred fiscal 2028 vacancies."
   - title: "Ankeny unanimously votes down $10.4M police tech deal featuring drones, AI and license plate readers"
     outlet: "We Are Iowa"
     date: "2026-12-21"
     url: "https://www.weareiowa.com/article/tech/ankeny-considers-104-million-police-technology-deal-featuring-drones-ai-and-license-plate-readers/524-d1cb781a-7c0c-4864-8d85-4fdd6d2dd8d3"
+    note: "Covered Ankeny's unanimous 5-0 rejection of the $10.4M Axon package, resident surveillance objections, and retained existing drones and plate readers."
   - title: "Ankeny bets on drones over officers"
     outlet: "Axios Des Moines"
     date: "2026-12-21"
     url: "https://www.axios.com/local/des-moines/2026/12/21/ankeny-axon-police-ai-drones-contract"
+    note: "Provided Ankeny's officer-hiring trade-off and local context on the Axon renewal debate."
 ---
 
 ## Essay
@@ -49,8 +52,8 @@ Left to local budget pressures, procurement choices of this kind will steadily s
 
 ## Endnotes
 
-**Historical note:** Los Angeles County Sheriff's Department, Project Sky Knight: A Demonstration in Aerial Surveillance and Crime Control (U.S. Government Printing Office, 1968; archived by the Justice Department's National Criminal Justice Reference Service as NCJRS 31). The 18-month trial was funded by a $198,716 federal Office of Law Enforcement Assistance grant using three Hughes 300 helicopters leased at reduced rates from Hughes Tool Company, reaching calls within two minutes. Major crime in Lakewood fell 11 percent during the demonstration while rising 9 percent elsewhere in Los Angeles County. Conducted separately by the Lakewood City Council in March 1967, the resident poll mailed roughly 23,500 postcards and recorded 6 percent disapproval and under 2 percent no opinion among respondents. At the 1960 census, Lakewood was nearly 99 percent white and contracted its policing from the county under the "Lakewood Plan" rather than funding a standalone municipal force.
+**Historical note:** Lakewood's 18-month helicopter trial is documented in the Los Angeles County Sheriff's Department report Project Sky Knight: A Demonstration in Aerial Surveillance and Crime Control (U.S. Government Printing Office, 1968; NCJRS 31). Funded by a $198,716 federal Office of Law Enforcement Assistance grant, three leased Hughes 300 helicopters reached calls within two minutes as major crime in Lakewood fell 11 percent while rising 9 percent elsewhere in Los Angeles County. The separate March 1967 city council poll mailed roughly 23,500 postcards and recorded 6 percent disapproval and under 2 percent no opinion among respondents; at the 1960 census, Lakewood was nearly 99 percent white and contracted policing from the county under the "Lakewood Plan."
 
-**Calibration:** Assigned 25 percent because the base rate for explicit policing-method claims in Multiple Listing Service (MLS) descriptions is low: fair-housing rules and suburban political sensitivities tend to keep safety pitches coded, such as references to dedicated local patrols or response times. The strongest counter-argument is that quieter, smaller drones may trim emergency response times enough that affluent municipalities adopt them under strict local flight-corridor and data-retention rules rather than rejecting them outright. An early falsifiable signal would be suburban brokerages, relocation guides, or homeowners' association materials explicitly highlighting municipal bans on automated drone docks or license-plate readers by 2028.
+**Calibration:** Real-estate listings rarely advertise policing methods openly—fair-housing rules and suburban sensitivities keep safety pitches coded around local patrols or response times—which keeps the odds modest at 25 percent. Quieter, smaller drones could also trim emergency response times enough that affluent suburbs adopt them under strict flight-corridor and data-retention rules rather than rejecting them outright. An early signal to watch is suburban brokerages, relocation guides, or homeowners' associations explicitly touting municipal bans on automated drone docks or plate readers by 2028.
 
-**Aside:** Contract note: Dubuque's agreement uses autonomous drones made by Skydio, a Californian manufacturer, and supplied through Axon, and its staffing deferral is projected to save $288,087. Echoes December 21 ("The Off-Switch Class"): just as public school districts are beginning to diverge between AI-mediated instruction and screen-free classrooms, municipalities face a parallel fiscal sort between automated surveillance bundles and human presence. U.S. Census Bureau American Community Survey figures underscore the underlying gap between the two Iowa cities: Ankeny has grown roughly 12 to 14 percent since 2020 with a poverty rate near 4 percent, whereas Dubuque's population has stayed near 59,000 with a poverty rate approaching 13 percent.
+**Aside:** Echoes December 21 ("The Off-Switch Class"): just as public school districts are beginning to diverge between AI-mediated instruction and screen-free classrooms, municipalities face a parallel fiscal sort between automated surveillance bundles and human presence.

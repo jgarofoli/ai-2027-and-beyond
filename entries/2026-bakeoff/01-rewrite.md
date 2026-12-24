@@ -27,14 +27,17 @@ sources:
     outlet: "AFP via Tech Xplore"
     date: "2026-12-23"
     url: "https://techxplore.com/news/2026-12-ai-toys-hearts-china-safety.html"
+    note: "Reported Hangzhou mother Ann Ye's purchase of a talking AI toy and China's consumer market for chatbot toys."
   - title: "Major retailers pull AI chatbot toys after tests yield sex talk and dangerous advice"
     outlet: "Associated Press via ABC News"
     date: "2026-12-17"
     url: "https://abcnews.com/Technology/wireStory/major-us-retailers-pull-ai-chatbot-toys-after-139029045"
+    note: "Documented US PIRG's knife-advice tests, retailer removals at Amazon, Walmart, Macy's, and eBay, and Fairplay's finding on elderly relabelling."
   - title: "Some States Pressing Pause on Chatty AI Toy Sales"
     outlet: "FindLaw"
     date: "December 2026"
     url: "https://www.findlaw.com/legalblogs/consumer-protection/some-states-pressing-pause-on-chatty-ai-toy-sales/"
+    note: "Detailed California's four-year ban effective January 1 and New York's five-year prohibition on selling chatbot toys to minors."
 ---
 
 ## Essay
@@ -47,8 +50,6 @@ A talking bear upsets that bargain, and statutes aimed solely at minors leave an
 
 ## Endnotes
 
-**Historical note:** Esper's sermon survives only in press excerpts, chiefly in the Detroit Free Press; no full transcript is known. Jewell spoke to the Grand Rapids Press on July 20, 1907. Modern accounts include WGRD and Mental Floss; the latter estimates annual teddy-bear sales approached $2 million by 1907 and notes that demand softened before Christmas, leaving it unclear whether the sermon or a fading fad was responsible.
+**Historical note:** Esper's July 1907 sermon survives only in press excerpts, chiefly in the Detroit Free Press; no full transcript is known. Mrs. Harry Jewell spoke to the Grand Rapids Press on July 20, 1907. Later accounts note that annual teddy-bear sales approached $2 million that year before softening ahead of Christmas, leaving it unclear whether the pulpit attack or a fading fad cooled demand.
 
-**Calibration:** Adoption among older adults remains the main obstacle: AARP, the American retirees' lobby, cites a 2023 study finding that most seniors doubt a robot can provide real company. Against that, New York's Office for the Aging drew more than 3,500 applications for ElliQ companion robots in 2025. Novelty may also fade quickly—a Hangzhou consumer watchdog found nearly 30% of AI toys bought online were returned within a week. An early signal to watch is advice columns fielding disputes over a grandparent's bot.
-
-**Aside:** FindLaw puts New York's effective date at February 22, 2027, counted as 90 days from signing.
+**Calibration:** Adoption among older adults remains the main hurdle: AARP cites a 2023 survey finding that most seniors doubt a robot can provide real company, and a Hangzhou consumer watchdog found nearly 30 percent of AI toys bought online were returned within a week. Against that, New York's Office for the Aging drew more than 3,500 applications for ElliQ companion robots in 2025. An early sign the dynamic is taking hold will be advice columns fielding family disputes over a grandparent's bot.

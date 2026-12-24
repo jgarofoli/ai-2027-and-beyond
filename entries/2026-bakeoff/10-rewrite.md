@@ -27,14 +27,17 @@ sources:
     outlet: "DeSmog"
     date: "2026-12-21"
     url: "https://desmog.com/2026/12/21/first-u-s-county-data-center-referendum-begins-in-georgia"
+    note: "Reported the opening of early voting in Coweta County, petitioner Kristin Wade's objections, and local groundwater and noise concerns."
   - title: "Coweta County data center referendum petition moves to special election after judge's ruling"
     outlet: "CBS News Atlanta"
     date: "November 2026"
     url: "https://www.cbsnews.com/atlanta/news/coweta-county-data-center-referendum-petition-moves-to-special-election-after-judges-ruling/"
+    note: "Covered the probate judge's order calling the January 12 special election and the verified 10,971-signature home-rule petition threshold."
   - title: "Voters will decide fate of Project Sail in Coweta County"
     outlet: "WSB-TV Channel 2 Atlanta"
     date: "2026-11-25"
     url: "https://www.wsbtv.com/news/local/coweta-county/judge-allows-voters-decide-fate-17-billion-data-center-metro-atlanta-county/BQWVJUPJX5EFHO4JQRPWNUQFMQ/"
+    note: "Detailed the 3-2 rezoning of 829 acres for Project Sail, the $17B, 900-MW Prologis and Atlas Development plan, and pending legal challenges."
 ---
 
 ## Essay
@@ -51,8 +54,6 @@ Where a citizen petition can repeal a rezoning, however, secrecy becomes a finan
 
 ## Endnotes
 
-**Historical note:** Archival tallies of the initial Fulton County dry margin diverge slightly—between roughly 210 and 228 votes, depending on the account (the Atlanta Constitution reported 228). Enforcement began on July 1, 1886; the non-alcoholic fountain syrup debuted on May 8 ahead of that deadline, and its inventor resumed selling French Wine Coca after repeal. Georgia voters formally adopted the probate-judge title via a 1974 constitutional amendment. See H. Paul Thompson Jr., A Most Stirring and Significant Episode: Religion and the Rise and Fall of Prohibition in Black Atlanta, 1865–1887 (2012), ch. 5 (pp. 154–195), on how Black Atlanta's evangelical temperance coalition helped carry the 1885 ballot, and ch. 7 (pp. 215–240) on the 1887 rematch.
+**Historical note:** Archival tallies of Fulton County's November 1885 dry margin diverge slightly, from roughly 210 to 228 votes depending on the account (the Atlanta Constitution reported 228). Enforcement began on July 1, 1886; Coca-Cola debuted as a non-alcoholic fountain syrup on May 8 ahead of that deadline, and Pemberton resumed selling French Wine Coca after repeal. Georgia voters formally adopted the probate-judge title via a 1974 constitutional amendment. On how Black Atlanta's evangelical temperance coalition helped carry the 1885 ballot and fought the 1887 rematch, see H. Paul Thompson Jr., A Most Stirring and Significant Episode: Religion and the Rise and Fall of Prohibition in Black Atlanta, 1865–1887 (2012), chs. 5 and 7.
 
-**Calibration:** Against: most rural land transactions remain private, only a handful of states allow citizens to repeal county zoning decisions by petition, and generational financial windfalls often soften neighborhood resentment over time. For: in November 2025, Bridge Michigan reported that Dennis Wilkin, a Saline Township, Michigan, farmer who sold land for a data center, observed that neighbors had stopped waving to him on the road—an anecdote Ambrook's rural publication Offrange repeated in January 2026. Early signals to watch: whether a repeal vote survives the pending state suit by four Coweta residents over the signature count and an active federal challenge (Wingo v. Coweta County), in which a judge denied a preliminary injunction without prejudice in December rather than halting the vote; copycat citizen petitions in neighboring counties; and landowners refusing nondisclosure clauses during parcel negotiations.
-
-**Aside:** Investigative outlet DeSmog describes the ballot as the first U.S. county referendum aimed at overturning a county data-center zoning approval, a claim not independently verified here. Organizers invoked Article IX, Section II, Paragraph I(b)(2) of the Georgia Constitution—the tier governing counties with populations above 50,000—and submitted more than 14,000 raw signatures for verification. Project Sail's planned electrical load is documented in Georgia Development of Regional Impact filing #4361 (with the Georgia Department of Community Affairs and the Three Rivers Regional Commission) and Fox 5 Atlanta reporting.
+**Calibration:** Most rural land deals remain private, only a handful of states allow citizens to repeal county zoning by petition, and generational windfalls tend to soften neighborhood resentment over time. Yet early friction is already visible: in November 2025, Bridge Michigan reported that Dennis Wilkin, a Saline Township farmer who sold land for a data center, noticed neighbors had stopped waving to him on the road. Early tests to watch include whether Coweta's vote survives pending state and federal challenges (including Wingo v. Coweta County), whether copycat petitions spread to neighboring counties, and whether rural landowners begin refusing nondisclosure clauses during parcel negotiations.

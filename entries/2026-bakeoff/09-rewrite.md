@@ -27,14 +27,17 @@ sources:
     outlet: "Associated Press via News4JAX"
     date: "2026-12-23"
     url: "https://news4jax.com/business/2026/12/23/ai-can-help-manage-your-finances-banks-have-concerns"
+    note: "Reported JPMorgan Chase and Citigroup's similar AI-agent disclaimers, Charles Schwab's outright block, and Regulation E liability caps."
   - title: "Online Access Agreement, Section 15: Third-Party Artificial Intelligence Agents or Agentic AI"
     outlet: "Wells Fargo"
     date: "2026-11-24"
     url: "https://www.wellsfargo.com/online-banking/online-access-agreement/"
+    note: "Primary Online Access Agreement (Section 15), effective November 24, deeming third-party AI-agent activity authorized and disclaiming investigation duties."
   - title: "US banks face pushback on efforts to shift liability for AI agents to consumers"
     outlet: "Reuters via Kitco"
     date: "2026-12-07"
     url: "https://www.kitco.com/news/off-the-wire/2026-12-07/us-banks-face-pushback-efforts-shift-liability-ai-agents-consumers"
+    note: "Covered consumer-advocate and regulatory pushback against banks shifting AI-agent liability onto customers."
 ---
 
 ## Essay
@@ -49,8 +52,6 @@ That ambiguity between software error and human intent creates a practical domes
 
 ## Endnotes
 
-**Historical note:** Wanamaker v. Weaver, 176 N.Y. 75, 68 N.E. 135 (1903), opinion by Judge Albert Haight. The court noted that Simon gave Alice $1,500 a year, in monthly installments, for the household table and her clothing. At trial he also testified that she had inherited about $40,000, though the opinion does not rely on it. Retail credit managers organized the National Association of Retail Credit Agencies in 1906; see Emily Remus, "Credit and Coverture in the Age of American Mass Consumption," Law and History Review (published online April 20, 2026), which attributes the "preposterous" remark to John Murray, credit manager at New York's Simpson-Crawford store.
+**Historical note:** The New York Court of Appeals ruling in the Weavers' dispute was Wanamaker v. Weaver, 176 N.Y. 75, 68 N.E. 135 (1903), opinion by Judge Albert Haight, which noted that Simon gave Alice $1,500 a year in monthly installments for household expenses and clothing. Retail credit managers organized the National Association of Retail Credit Agencies in 1906; historian Emily Remus, in "Credit and Coverture in the Age of American Mass Consumption" (Law and History Review, April 2026), attributes the "preposterous" remark to John Murray, credit manager at New York's Simpson-Crawford store.
 
-**Calibration:** Strongest counter-argument: lenders may confine third-party software to read-only access, or require an explicit tap-to-approve prompt before each payment, eliminating plausible deniability. State regulators could also force liability back onto banks; California officials are already reviewing the updated terms. Early signal: personal-finance surveys on financial infidelity begin asking whether respondents have blamed a purchase on an automated assistant.
-
-**Aside:** Under Wells Fargo's Online Access Agreement, Section 2(b) covers AI-agent transactions in its joint-owner provisions, while Section 15 places the burden of revocation on the account holder, telling customers to keep evidence of revocation, supply it on request, and notify the bank; until then they remain responsible. California's consumer-agency chief, Rohit Chopra, and a former banker criticized the broader industry shift in early December (Reuters, December 7, 2026).
+**Calibration:** The odds stay modest because lenders may confine third-party software to read-only access or require an explicit tap-to-approve prompt before each payment, eliminating plausible deniability, while state regulators—California officials are already reviewing the updated terms—could push liability back onto banks. An early sign the alibi is entering domestic life will be personal-finance surveys on financial infidelity beginning to ask whether respondents have blamed a purchase on an automated assistant.

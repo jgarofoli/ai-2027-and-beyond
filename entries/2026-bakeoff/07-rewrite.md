@@ -27,14 +27,27 @@ sources:
     outlet: "Cornell Chronicle"
     date: "2026-12-23"
     url: "https://news.cornell.edu/stories/2026/12/ai-sometimes-gives-credit-where-its-not-due-research-citations"
+    note: "Reported the audit's headline scope of 111 million references across 2.5 million papers and quoted co-author Paul Ginsparg."
   - title: "Fake citations are spreading through academic research, and peer review misses nearly half of them"
     outlet: "UC Berkeley Haas Newsroom"
     date: "2026-12-23"
     url: "https://newsroom.haas.berkeley.edu/fake-citations-are-spreading-through-academic-research-and-peer-review-misses-nearly-half-of-them/"
+    note: "Detailed the 128,193 hallucinated citations in 2025, the 46 percent persistence rate in published bioRxiv papers, and attribution skew toward prominent men."
   - title: "LLM hallucinations in the wild: Large-scale evidence from non-existent citations"
     outlet: "arXiv"
     date: "2026-05-08"
     url: "https://arxiv.org/abs/2605.07723"
+    note: "Earlier May 2026 preprint (arXiv:2605.07723) establishing the methodology and an initial 146,932 fabricated-citation estimate under a different baseline."
+  - title: "Large language model use distorts the scientific record with hallucinated citations"
+    outlet: "Nature"
+    date: "2026-12-23"
+    url: "https://www.nature.com/articles/s41586-026-11457-9"
+    note: "Published peer-reviewed study by Zhao, Wang, Stuart, de Vaan, Ginsparg, and Yin covering four underlying corpora totaling 5.5 million papers."
+  - title: "Appletons' Cyclopædia of American Biography"
+    outlet: "Wikisource"
+    date: "2026"
+    url: "https://en.wikisource.org/wiki/Appletons%27_Cyclop%C3%A6dia_of_American_Biography"
+    note: "Catalogued index of fictitious biographies uncovered in Appletons' Cyclopædia of American Biography."
 ---
 
 ## Essay
@@ -47,8 +60,6 @@ Automated link-checkers will soon catch nonexistent titles before publication. S
 
 ## Endnotes
 
-**Historical note:** The exposé appeared as 'Some Fictitious Botanists' in the Journal of the New York Botanical Garden (Vol. 20, pp. 171–181). Margaret Castle Schindler expanded the count to 47 fabricated biographies in 'Fictitious Biography' (American Historical Review, 1937), and John Blythe Dobson's 1993 study in Biography, noting 84 forgeries already found by earlier writers, added four more. A catalogued index of the encyclopedia's fictitious entries is maintained on Wikisource (https://en.wikisource.org/wiki/Appletons%27_Cyclop%C3%A6dia_of_American_Biography).
+**Historical note:** John Hendley Barnhart's 1919 exposé appeared as "Some Fictitious Botanists" in the Journal of the New York Botanical Garden (Vol. 20, pp. 171–181). Margaret Castle Schindler expanded the count to 47 fabricated biographies in the American Historical Review in 1937, and John Blythe Dobson's 1993 study in Biography noted 84 forgeries found by earlier writers and added four more.
 
-**Calibration:** Base rate (how often similar shifts have occurred): in the editors' judgment, credentialing systems tend to fall back on live spoken tests—such as thesis defenses, oral examinations (vivas), and live case interviews—whenever take-home written work loses credibility, a pattern already visible as universities revive oral exams in response to AI-written coursework. Strongest counter-argument: citation-verification software that checks references automatically and displays the verified source passage beside each citation, combined with remote asynchronous hiring, could preserve written authority without rewarding verbal fluency. Early signal: major universities and research laboratories introducing closed-book questioning on cited sources into PhD admissions and job talks by 2028.
-
-**Aside:** Published in Nature as 'Large language model use distorts the scientific record with hallucinated citations' (Zhenyue Zhao, Yihe Wang, Toby Stuart, Mathijs de Vaan, Paul Ginsparg, and Yian Yin; https://www.nature.com/articles/s41586-026-11457-9), where the four underlying corpora are described as encompassing 5.5 million papers; see also the Cornell Chronicle summary (https://news.cornell.edu/stories/2026/12/ai-sometimes-gives-credit-where-its-not-due-research-citations). An earlier May 2026 preprint (arXiv:2605.07723) had estimated 146,932 fabricated references under a different baseline.
+**Calibration:** Credentialing systems have repeatedly fallen back on live spoken tests—thesis defenses, oral examinations, and live case interviews—whenever take-home writing loses credibility, a shift already visible as universities revive oral exams in response to AI-written coursework. Automated citation checkers that surface the verified source passage beside each reference, combined with remote asynchronous hiring, could still preserve written authority without rewarding rapid verbal recall. An early signal will be major universities and research laboratories introducing closed-book questioning on cited sources into PhD admissions and job talks by 2028.

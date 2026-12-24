@@ -27,14 +27,17 @@ sources:
     outlet: "Insurance Journal"
     date: "2026-12-22"
     url: "https://www.insurancejournal.com/news/east/2026/12/22/896785.htm"
+    note: "Reported Governor Kathy Hochul's December 19 veto of the One Fair Price Act and her objection that the bill was too sweeping."
   - title: "Senate Bill S8623B (One Fair Price Act), Vetoed Memo 167"
     outlet: "New York State Senate"
     date: "2026-12-19"
     url: "https://www.nysenate.gov/legislation/bills/2025/S8623/amendment/B"
+    note: "Primary legislative record for Senate Bill S8623B and Veto Message 167, including the state's existing algorithmic pricing disclosure statute."
   - title: "Hochul kills New York's surveillance pricing ban, leaving NYC's in place"
     outlet: "PPC Land"
     date: "2026-12"
     url: "https://ppc.land/hochul-kills-new-yorks-surveillance-pricing-ban-leaving-nycs-in-place/"
+    note: "Detailed the carve-out impasse over ride-hailing and hotels and noted that New York City's separate ban remains set for December 2027."
 ---
 
 ## Essay
@@ -49,8 +52,6 @@ Algorithmic retail faces the same leak with far less friction. Rather than hirin
 
 ## Endnotes
 
-**Historical note:** Nashville, C. & St. L. Ry. Co. v. McConnell, 82 F. 65 (Circuit Court, M.D. Tenn., August 19, 1897). The court noted that, with one or two exceptions, local brokers avoided the "more offensive methods." The U.S. Supreme Court later affirmed injunctions against nontransferable-ticket trafficking in Bitterman v. Louisville & Nashville R. Co., 207 U.S. 205 (1907), involving New Orleans brokers.
+**Historical note:** The 1897 federal ruling on Nashville's Centennial Exposition tickets was Nashville, C. & St. L. Ry. Co. v. McConnell, 82 F. 65 (Circuit Court, M.D. Tenn., Aug. 19, 1897), which enjoined ticket brokers from trafficking in nontransferable return coupons. A decade later, the U.S. Supreme Court affirmed similar injunctions against New Orleans ticket scalpers in Bitterman v. Louisville & Nashville R. Co., 207 U.S. 205 (1907).
 
-**Calibration:** Strongest counter-argument: public backlash against visible price gaps can force voluntary retreats, as when Instacart ended item-level price testing in December 2025 after a Consumer Reports investigation found shoppers paying up to 23% more for identical groceries. State and municipal bans in Connecticut, Maryland, New Jersey, and Seattle also narrow the market. Early signal: group chats and browser tools built to compare one item's price across multiple accounts.
-
-**Aside:** New York Senate Bill S8623B (Veto Message 167) would have imposed civil penalties of up to $20,000 for repeat violations. The state's Algorithmic Pricing Disclosure Act (General Business Law § 349-a) is enforced by the attorney general with penalties of up to $1,000 per violation; New York City's municipal ordinance was enacted as Local Law 176 of 2026.
+**Calibration:** Public backlash against visible price gaps can still force voluntary retreats, as when Instacart ended item-level price testing in December 2025 after a Consumer Reports investigation found shoppers paying up to 23 percent more for identical groceries. State and municipal curbs in Connecticut, Maryland, New Jersey, and Seattle also narrow the market. An early sign proxy buying is going mainstream will be group chats and browser tools built to compare a single item's price across multiple accounts.

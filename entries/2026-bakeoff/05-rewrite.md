@@ -27,14 +27,17 @@ sources:
     outlet: "PPC Land"
     date: "2026-12-23"
     url: "https://ppc.land/judge-clears-character-ais-24-7m-sale-with-51-chaperones-for-the-chats/"
+    note: "Reported Judge Brendan L. Shannon's Delaware bankruptcy order approving Character.AI's $24.7M sale to Smirks and Pangs and the rejected $40M rival bid."
   - title: "Tennessee Attorney General Jonathan Skrmetti Announces Consumer Privacy and AI Safety Protections in Character.AI Sale"
     outlet: "Tennessee Office of the Attorney General"
     date: "2026-12-22"
     url: "https://www.tn.gov/attorneygeneral/news/2026/12/22/pr26-55.html"
+    note: "Detailed the 51-jurisdiction privacy terms winding down minors' accounts, deleting therapist-bot chats, and requiring opt-in restoration for adult archives."
   - title: "Attorney General Phil Weiser secures major privacy and AI safety protections in Character.AI bankruptcy sale"
     outlet: "Colorado Office of the Attorney General"
     date: "2026-12-22"
     url: "https://coag.gov/press-releases/weiser-secures-major-privacy-and-ai-safety-protections-in-character-ai-bankruptcy-sale/"
+    note: "Confirmed the 21 million U.S. account scope, segregated adult-chat storage, and three-year deletion window for non-responders."
 ---
 
 ## Essay
@@ -47,8 +50,6 @@ That endurance offers a caution against assuming privacy scares quickly alter co
 
 ## Endnotes
 
-**Historical note:** The investigative series was led by Samuel Hopkins Adams in "The Great American Fraud" alongside Mark Sullivan's January 1906 report; Wm. Leonard Berkwitz's Encyclopaedia of the Mail Order Business listed The Guild Co. of 132 Nassau Street in Manhattan among firms trading categorized medical correspondence. In federal bankruptcy law, the 2000 Toysmart.com customer-list dispute prompted Congress in 2005 to create the Consumer Privacy Ombudsman (11 U.S.C. § 332), a court-appointed privacy adviser. In Character Technologies' Chapter 11 case (No. 26-11603), ombudsman Lucy Thomson urged requiring user opt-in before any transfer, a recommendation the final order did not adopt.
+**Historical note:** The 1905–1906 patent-medicine exposés were led by Samuel Hopkins Adams in "The Great American Fraud" alongside Mark Sullivan's January 1906 report; Wm. Leonard Berkwitz's Encyclopaedia of the Mail Order Business listed The Guild Co. of 132 Nassau Street in Manhattan among firms trading categorized medical correspondence. Bankruptcy courts have wrestled with customer-data sales before: the 2000 Toysmart.com customer-list dispute led Congress in 2005 to create the Consumer Privacy Ombudsman (11 U.S.C. § 332), and in Character Technologies' Chapter 11 case (No. 26-11603), ombudsman Lucy Thomson urged requiring user opt-in before any transfer, a step the final order declined.
 
-**Calibration:** Lowered to 30% because historical and recent base rates both favor convenience and attachment over privacy-driven behavioral shifts. Users rarely abandon persistent cloud histories after scandals, and companion-app subscribers strongly resisted personality resets at Replika in 2023. Because continuity is the core product—users want an interlocutor that remembers them—encrypted on-device sync is a more plausible industry adjustment than strict ephemerality. Early signals that would raise these odds: adult opt-in rates below 30% on the post-closing restoration prompt, or mainstream adoption of default auto-expiring chat modes across major consumer platforms by 2028.
-
-**Aside:** Docket No. 405 sets an outside closing deadline of 5:00 p.m. ET on December 31, 2026. A separate December 18 order (Docket No. 394) approved Disney Worldwide Services' non-exclusive intellectual-property license, struck at $20 million and later raised by $1.5 million, and excluded users' personal information.
+**Calibration:** Historical and recent base rates both favor convenience and attachment over privacy-driven behavioral shifts, keeping the odds at 30 percent. Users rarely abandon persistent cloud histories after scandals, and companion-app subscribers strongly resisted personality resets at Replika in 2023. Because continuity is the core product, encrypted on-device sync is a more plausible industry response than strict ephemerality; adult opt-in rates below 30 percent on Character.AI's post-closing restoration prompt, or default auto-expiring chat modes across major platforms by 2028, would point the other way.

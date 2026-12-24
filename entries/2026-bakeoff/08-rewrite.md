@@ -29,14 +29,17 @@ sources:
     outlet: "PJM Interconnection"
     date: "2026-12-22"
     url: "https://insidelines.pjm.com/pjm-capacity-auction-underscores-urgent-need-for-new-electricity-supply/"
+    note: "Primary results for the 2029–2030 capacity auction, including the 16,313 MW shortfall, 7.1%/8.0% reserve margins, $337.83/MW-day cap, and $16.2B total."
   - title: "Governor Moore Announces PJM Price Cap Saves Ratepayers $16.2 Billion"
     outlet: "Office of Governor Wes Moore (State of Maryland)"
     date: "2026-12-22"
     url: "https://governor.maryland.gov/news/press-releases/governor-moore-announces-pjm-price-cap-saves-ratepayers-162-billion"
+    note: "Detailed the price cap's $16.2B ratepayer savings estimate relative to an uncapped auction."
   - title: "Fifth PJM Auction Shows Failure to Adequately Manage Data Center Load Growth and Ensure Reliability"
     outlet: "Natural Resources Defense Council"
     date: "2026-12-22"
     url: "https://www.nrdc.org/press-releases/fifth-pjm-auction-shows-failure-adequately-manage-data-center-load-growth-and-ensure"
+    note: "Provided the estimate that under 1 percent of auction proceeds will fund new generating plants and critique of data-center load management."
 ---
 
 ## Essay
@@ -49,8 +52,6 @@ As reserve margins thin, rising electricity bills widen broader household cost p
 
 ## Endnotes
 
-**Historical note:** Harold L. Platt examines Chicago's early electrification in The Electric City: Energy and the Growth of the Chicago Area, 1880–1930 (University of Chicago Press, 1991). Thomas P. Hughes's Networks of Power: Electrification in Western Society, 1880–1930 (Johns Hopkins University Press, 1983) details how Insull imported the maximum-demand meter devised by Brighton municipal engineer Arthur Wright, enabling two-part tariffs—one charge for peak demand and another for the energy actually used.
+**Historical note:** Samuel Insull's load-factor strategy in Chicago is traced in Harold L. Platt's The Electric City: Energy and the Growth of the Chicago Area, 1880–1930 (University of Chicago Press, 1991). Thomas P. Hughes's Networks of Power: Electrification in Western Society, 1880–1930 (Johns Hopkins University Press, 1983) details how Insull imported the maximum-demand meter devised by Brighton municipal engineer Arthur Wright, enabling two-part tariffs that charged separately for peak demand and total energy used.
 
-**Calibration:** Base rate: 49% of new U.S. home solar systems were sold with a battery in Q3 2026, up from 41% a year earlier (per Wood Mackenzie and the American Clean Power Association). That measures pairings on new solar installations—not the share of all homes with batteries—and deployment remains concentrated in California and Texas rather than the mid-Atlantic. Scope caveat: even if residential battery adoption remains modest in the region, electricity-bill inflation imposes a regressive cost burden on lower-income households well beyond backup hardware. Strongest counter-argument: federal rules requiring data centers to supply dedicated generation, faster gas or nuclear additions, or a pullback in AI capital spending could rebuild PJM's reserve cushion before 2031. Early confirmation or falsification signal: major real-estate portals introducing a standardized battery-backup search filter across mid-Atlantic listings by 2028.
-
-**Aside:** The auction results arrived five days after the Federal Energy Regulatory Commission (FERC) largely upheld rules letting big customers in PJM offset no more than 50 megawatts of demand at a site with their own on-site generation when transmission charges are calculated—demand above that must be covered by transmission service—and six days after member-state officials across PJM's footprint petitioned the agency over the grid operator's governance.
+**Calibration:** Wood Mackenzie and the American Clean Power Association report that 49 percent of new U.S. home solar systems were sold with a battery in Q3 2026, up from 41 percent a year earlier, though that figure covers new solar installations—heavily concentrated in California and Texas—rather than all mid-Atlantic homes. Federal rules forcing data centers to bring dedicated generation, faster gas or nuclear additions, or a pullback in AI capital spending could rebuild PJM's reserve cushion before 2031. An early test will be whether major real-estate portals add a standardized battery-backup search filter across mid-Atlantic listings by 2028.
