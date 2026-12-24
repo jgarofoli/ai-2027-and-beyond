@@ -7,6 +7,7 @@
         {{ if and .Params.domain_label .Params.domains }}
           &middot; <a href="{{ printf "domains/%s/" (index .Params.domains 0) | relURL }}">{{ .Params.domain_label }}</a>
         {{ end }}
+        &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">AI-generated</a>
         {{ $fc := .Params.fact_check }}
         {{ if and $fc (ne $fc "pass") (ne $fc "revised") }}
           &middot; <span class="fc-warn">fact-check: {{ $fc }}</span>
@@ -44,8 +45,8 @@
     {{ end }}
 
     <nav class="pager" aria-label="Entry navigation">
-      <div>{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">&larr; {{ .Title }}</a>{{ end }}</div>
-      <div>{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} &rarr;</a>{{ end }}</div>
+      <div class="pager-prev">{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">&larr; {{ .Title }}</a>{{ end }}</div>
+      <div class="pager-next">{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} &rarr;</a>{{ end }}</div>
     </nav>
   </article>
 {{ end }}

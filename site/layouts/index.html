@@ -6,7 +6,10 @@
         <h1><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
         <div class="entry-meta">
           <span>{{ .Params.dateline }}</span>
-          {{ with .Params.domain_label }} &middot; <a href="{{ printf "domains/%s/" (index $.Params.domains 0) | relURL }}">{{ . }}</a>{{ end }}
+          {{ if and .Params.domain_label .Params.domains }}
+            &middot; <a href="{{ printf "domains/%s/" (index .Params.domains 0) | relURL }}">{{ .Params.domain_label }}</a>
+          {{ end }}
+          &middot; <a class="meta-ai" href="{{ "about/" | relURL }}">AI-generated</a>
         </div>
       </header>
       <div class="entry-body">

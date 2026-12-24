@@ -1,0 +1,19 @@
+{{ define "main" }}
+  <header class="page-header">
+    <p class="breadcrumb"><a href="{{ "domains/" | relURL }}">&larr; All domains</a></p>
+    <h1>{{ .Title | replaceRE "-" " " | title }}</h1>
+    <p class="page-desc">{{ len .Pages }} {{ if eq (len .Pages) 1 }}entry{{ else }}entries{{ end }} in this domain.</p>
+  </header>
+
+  <ul class="entry-index">
+    {{ range .Pages }}
+      <li>
+        <span class="index-date">{{ .Params.short_date }}</span>
+        <div class="index-main">
+          <a class="index-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{ with .Params.summary }}<p class="index-summary">{{ . }}</p>{{ end }}
+        </div>
+      </li>
+    {{ end }}
+  </ul>
+{{ end }}

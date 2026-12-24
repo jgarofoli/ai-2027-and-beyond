@@ -16,6 +16,7 @@
       <div class="masthead">
         <a class="site-title" href="{{ "" | relURL }}">{{ .Site.Title }}</a>
         <span class="site-subtitle">{{ .Site.Params.subtitle }}</span>
+        <a class="ai-badge" href="{{ "about/" | relURL }}" title="AI-generated text — see how each entry is drafted and fact-checked">AI-generated</a>
       </div>
       <nav class="site-nav" aria-label="Primary">
         <a href="{{ "entries/" | relURL }}"{{ if eq .Section "entries" }} class="active"{{ end }}>Archive</a>
@@ -35,7 +36,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>{{ .Site.Title }} &middot; {{ .Site.Params.author }} &middot; <a href="{{ "index.xml" | relURL }}">Full-text RSS</a></p>
+      <p>{{ .Site.Title }} &middot; AI-generated chronicle curated by {{ .Site.Params.author }} &middot; <a href="{{ "about/" | relURL }}">How it’s made</a> &middot; <a href="{{ "index.xml" | relURL }}">Full-text RSS</a></p>
     </div>
   </footer>
 </body>

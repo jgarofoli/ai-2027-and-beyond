@@ -4,24 +4,26 @@
     <p class="page-desc">Calibrated downstream predictions logged across the chronicle.</p>
   </header>
 
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>Entry</th>
-        <th>Forecast</th>
-        <th>Horizon</th>
-        <th class="num">Odds</th>
-      </tr>
-    </thead>
-    <tbody>
-      {{ range .Site.Data.forecasts }}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
         <tr>
-          <td class="nowrap"><a href="{{ .url | relURL }}">{{ .date }}</a></td>
-          <td>{{ .claim }}</td>
-          <td class="nowrap">{{ .horizon }}</td>
-          <td class="num nowrap">{{ .odds_pct }}%</td>
+          <th>Entry</th>
+          <th>Forecast</th>
+          <th>Horizon</th>
+          <th class="num">Odds</th>
         </tr>
-      {{ end }}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {{ range .Site.Data.forecasts }}
+          <tr>
+            <td class="nowrap"><a href="{{ .url | relURL }}">{{ .date }}</a></td>
+            <td>{{ .claim }}</td>
+            <td class="nowrap">{{ .horizon }}</td>
+            <td class="num nowrap">{{ .odds_pct }}%</td>
+          </tr>
+        {{ end }}
+      </tbody>
+    </table>
+  </div>
 {{ end }}
