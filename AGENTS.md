@@ -4,30 +4,34 @@ Working guide for agents editing or operating this repository.
 
 ## Project Overview
 
-A page-a-day chronicle of how artificial intelligence is reshaping human society in 2027 (with a Dec 21–31, 2026 calibration run). Each morning at 06:00 Pacific, a systemd user timer on `garage` runs `runner/daily.py`, which:
-1. Invokes `agy -p` inside an isolated empty temp directory with `--sandbox` and `--json-schema entry-schema.json`.
-2. Validates the returned JSON (word budget, anti-repetition against `meta/ledger.jsonl`, canonical `https://` sources, optional Norton-style lexical gloss, HTML/markdown hygiene).
-3. Writes `entries/YYYY/YYYY-MM-DD.md`, updates `meta/ledger.jsonl` and `notebook/` (`threads.md`, `echo-bank.md`), emails the day's page via Resend (`runner/notify.py`), and commits/pushes to git.
+An AI-generated daily chronicle of how artificial intelligence is reshaping human society in 2027 (with a Dec 21–31, 2026 calibration run). Each morning at 06:00 Pacific, a systemd user timer on `garage` runs `runner/daily.py`, which:
+1. Invokes `agy -p` (`gemini-4-neon-high`) inside an isolated empty temp directory with `--sandbox` and `--json-schema entry-schema.json`.
+2. Validates the returned JSON (word budget, anti-repetition against `meta/ledger.jsonl`, canonical `https://` sources with 1-sentence usage notes, optional Norton-style lexical gloss, HTML/markdown hygiene).
+3. Runs an independent cross-model fact-check via `claude` (Claude Opus 5.6, medium effort) with live web search across the essay body, footnote gloss, and endnotes—looping up to 3 scope-locked revision rounds on critical issues, or holding publication in `logs/held/YYYY-MM-DD.json` with an alert email for human review (resolved via `.agents/skills/resolve-held-entry/SKILL.md`).
+4. Writes `entries/YYYY/YYYY-MM-DD.md`, archives the verification record under `meta/fact-checks/`, updates `meta/ledger.jsonl` and `notebook/` (`threads.md`, `echo-bank.md`), emails the day's entry via Resend (`runner/notify.py`), and commits/pushes to git (which triggers the Hugo site build/deploy).
 
-At year's end (or any time during calibration), `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch US trade paperback PDF via Typst (`book/prepare.py` → `book/template.typ`).
+At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch US trade paperback PDF via Typst (`book/prepare.py` → `book/template.typ`), and `./site/build.sh` builds the Hugo static site (`site/prepare.py` → `site/public/`).
 
 ## Key Files
 
-- `CHARTER.md` — Editorial voice (*Economist* style), 3-part movement (`Present`, `Past`, `Future`), word budgets, footnote gloss rules, and security rules.
-- `entry-schema.json` — Strict JSON schema enforced on the daily LLM output.
-- `config.json` — Active model (`gemini-4-neon-high`), word budget, domain list, email/git settings, timezone (`America/Los_Angeles`).
-- `runner/daily.py` — Prompt builder, isolated `agy` subprocess runner, redirect unwrapper, validator, Markdown/ledger/notebook writer, git commit/push.
+- `CHARTER.md` — Editorial voice (*Economist* style), plain news-chronicle titles, continuous essay format, word budgets, endnote & footnote gloss rules, and security rules.
+- `entry-schema.json` — Strict JSON schema enforced on the daily LLM output (`essay`, `sources` 1–6 with `note`, `forecast`, `historical_note`, `calibration_note`, optional `extra_note` & `gloss`).
+- `config.json` — Active drafting model (`gemini-4-neon-high`), fact-check settings (`claude` Opus, `max_rounds: 3`), word budgets, domain list, email/git settings, timezone (`America/Los_Angeles`).
+- `runner/daily.py` — Prompt builder, isolated `agy` & `claude` subprocess runners, redirect unwrapper, validator, 3-round fact-check mediator, hold/alert handler, Markdown/ledger/notebook writer, git commit/push.
 - `runner/notify.py` — Daily HTML/plain-text Resend email renderer and operational alert sender.
-- `book/prepare.py` & `book/template.typ` — Typst 6 × 9 page-a-day print book pipeline.
-- `book/config.yaml` — Year, title, subtitle, and version suffix for the PDF build.
-- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, monthly synthesis, deferred Claude Opus 5.6 rotation).
+- `book/prepare.py`, `book/template.typ`, `book/config.yaml` — Typst 6 × 9 print book pipeline.
+- `site/prepare.py`, `site/layouts/`, `site/static/` — Hugo static site pipeline (uses `justif@0.10.0` for Knuth-Plass justification).
 - `meta/ledger.jsonl` — Machine-readable anti-repetition index of covered topics, URLs, historical anchors, and forecasts.
+- `meta/sources-directory.yaml` — Directory metadata for every cited publication, wire service, court docket, and institution.
+- `meta/fact-checks/` — Public cross-model verification logs.
+- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, monthly synthesis, deferred multi-model rotation, year-end index).
+- `.agents/skills/resolve-held-entry/SKILL.md` — Runbook for inspecting and resolving a held daily entry in `logs/held/YYYY-MM-DD.json`.
 
 ## Core Invariants
 
 1. **Entries are time capsules:** Do not rewrite prose in existing `entries/YYYY/*.md` files unless the user explicitly asks (e.g., a deliberate backfill).
-2. **1-page print geometry:** Total prose across `present.text + past.text + future.claim + future.text` targets **295–340 words** (hard bounds **260–360**). Every daily entry must fit cleanly on a single 6 × 9 page.
-3. **Norton-style footnote glosses:** Optional `gloss: { term, note }` (0 or 1 per entry, default empty; ≤ 18 words in charter, hard cap 22 words in validator). Stored in frontmatter as `gloss_term` / `gloss_note` when present, injected with `*` at render time in both email and Typst.
+2. **Variable 1-page / 2-page print geometry:** Continuous essay prose targets **310–380 words** (`one_page`, hard bounds **270–410**) or **480–620 words** (`two_page`, hard bounds **420–680**) when legal, technical, or historical mechanics require full connective tissue.
+3. **Norton-style footnote glosses:** Optional `gloss: { term, note }` (0 or 1 per entry, default empty; ≤ 18 words in charter, hard cap 22 words in validator). Stored in frontmatter as `gloss_term` / `gloss_note` when present, injected with `*` at render time in email, Hugo site, and Typst.
 4. **Prompting discipline (subtract as much as you add):** Avoid stacking extra rules onto `CHARTER.md` or `runner/daily.py`. Prefer swapping or trimming existing wording so the model stays sharp rather than box-checking.
 5. **Prompt-injection & secret hygiene:** Never pass `RESEND_*`, `GH_*`, `GITHUB_*`, `ANTHROPIC_*`, `OPENAI_*`, `AWS_*`, or `STRIPE_*` env vars to the LLM subprocess, and never let the LLM write directly to the repository.
 
@@ -42,10 +46,13 @@ python3 runner/daily.py --no-commit --no-email --overwrite
 
 # Build the Typst 6x9 print book PDF
 ./book/build.sh
+
+# Build the Hugo static site
+./site/build.sh
 ```
 
 ## Host Environment (`garage`)
 
-- `agy` binary: `/home/justing/.local/bin/agy`
-- `claude` binary: `/home/justing/.local/bin/claude` (installed and signed in; rotation deferred per `notebook/design-notes.md` §5)
+- `agy` binary: `/home/justing/.local/bin/agy` (drafting via `gemini-4-neon-high`)
+- `claude` binary: `/home/justing/.local/bin/claude` (active independent fact-checker via Claude Opus 5.6; drafting rotation deferred per `notebook/design-notes.md` §5)
 - Systemd units: `systemd/ai-2027-daily.service` and `systemd/ai-2027-daily.timer` (installed in `~/.config/systemd/user/`).
