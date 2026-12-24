@@ -24,7 +24,10 @@
         {{ with .Params.sources }}
           <ol class="sources-list">
             {{ range . }}
-              <li>{{ .outlet }}, &ldquo;<a href="{{ .url }}" rel="noopener">{{ .title }}</a>,&rdquo; {{ .date }}.</li>
+              <li>
+                {{ .outlet }}, &ldquo;<a href="{{ .url }}" rel="noopener">{{ .title }}</a>,&rdquo; {{ .date }}.
+                {{- with .note }}<div class="source-usage">{{ . }}</div>{{ end }}
+              </li>
             {{ end }}
           </ol>
         {{ end }}

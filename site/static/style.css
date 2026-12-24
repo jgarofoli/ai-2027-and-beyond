@@ -192,7 +192,12 @@ a:hover { text-decoration: underline; }
 }
 
 .sources-list li {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.source-usage {
+  font-style: italic;
+  margin-top: 0.12rem;
 }
 
 .pager {

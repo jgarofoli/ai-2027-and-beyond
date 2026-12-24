@@ -439,6 +439,10 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
               text(size: 8.2pt, fill: ink-muted, str(i + 1) + "."),
               [
                 #text(size: 8.4pt, s.outlet + ", “" + s.title + ",” " + s.date + ".")
+                #if s.at("note", default: "") != "" [
+                  #linebreak()
+                  #text(size: 8.0pt, style: "italic", fill: ink-muted, s.note)
+                ]
                 #linebreak()
                 #text(font: mono-font, size: 7.0pt, fill: ink-muted, s.url)
               ],

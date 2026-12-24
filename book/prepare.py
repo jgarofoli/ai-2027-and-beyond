@@ -92,6 +92,8 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
             s_copy["title"] = _smart_quotes(s_copy["title"])
         if "outlet" in s_copy and isinstance(s_copy["outlet"], str):
             s_copy["outlet"] = _smart_quotes(s_copy["outlet"])
+        if "note" in s_copy and isinstance(s_copy["note"], str):
+            s_copy["note"] = _smart_quotes(s_copy["note"])
         sources_clean.append(s_copy)
 
     iso_date = str(fm["date"])
