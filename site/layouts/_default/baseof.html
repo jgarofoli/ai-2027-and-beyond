@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
   <meta name="description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
   <link rel="stylesheet" href="{{ "style.css" | relURL }}">
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }} (RSS)" href="{{ "index.xml" | absURL }}">
+  <script type="module" blocking="render" src="https://cdn.jsdelivr.net/npm/justif@0.10.0/dist/auto.js" crossorigin="anonymous"></script>
 </head>
 <body>
   <header class="site-header">

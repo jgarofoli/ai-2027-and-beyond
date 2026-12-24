@@ -102,6 +102,18 @@ a:hover { text-decoration: underline; }
   margin: 0 0 1.5rem;
 }
 
+.entry-body p,
+.forecast-claim,
+.gloss-note,
+.endnotes p,
+.about-section p,
+.about-section li,
+.sources-directory dd,
+.index-summary {
+  text-align: justify;
+  hyphens: auto;
+}
+
 .entry-body p {
   margin: 0 0 1.05rem;
 }
