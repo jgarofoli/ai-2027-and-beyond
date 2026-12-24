@@ -298,9 +298,18 @@ def _git_commit_and_push(out_path: Path, ym: str, title: str, cfg: Dict[str, Any
         subprocess.run(["git", "push", remote, branch], cwd=str(REPO_ROOT), check=True)
 
 
+def _default_target_month(tz_name: str) -> str:
+    """Default to current local month, or previous month on days 1-3 (Persistent timer catch-up)."""
+    today = dt.date.fromisoformat(daily._local_today(tz_name))
+    if today.day <= 3:
+        prev = today.replace(day=1) - dt.timedelta(days=1)
+        return prev.strftime("%Y-%m")
+    return today.strftime("%Y-%m")
+
+
 def main() -> int:
     cfg = load_config()
-    default_ym = daily._local_today(cfg.get("timezone", "America/Los_Angeles"))[:7]
+    default_ym = _default_target_month(cfg.get("timezone", "America/Los_Angeles"))
 
     ap = argparse.ArgumentParser(description="Generate a closed-book monthly horizontal synthesis.")
     ap.add_argument("--month", default=default_ym, help="Target month in YYYY-MM format (default: current local month).")

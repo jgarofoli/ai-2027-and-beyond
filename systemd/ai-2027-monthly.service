@@ -1,0 +1,11 @@
+[Unit]
+Description=ai-2027-and-beyond monthly horizontal synthesis generator
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/justing/Documents/ai-2027-and-beyond
+EnvironmentFile=-%h/.config/ai-2027-and-beyond/env
+EnvironmentFile=-%h/.config/adgency/env
+Environment=PATH=/home/justing/.local/bin:/snap/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/justing/Documents/ai-2027-and-beyond/runner/monthly.py

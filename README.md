@@ -9,6 +9,7 @@ See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules,
 ## Structure
 
 - `entries/YYYY/YYYY-MM-DD.md` — One time-capsule file per day (continuous essay + forecast + endnotes).
+- `entries/syntheses/YYYY-MM.md` — Closed-book monthly horizontal syntheses published on the last day of each month with inline `entry:<id>` cross-references.
 - `entries/2026-bakeoff/` — Ten calibration dispatches + closed-book horizontal synthesis.
 - `notebook/threads.md` — Ongoing storylines watched across the year.
 - `notebook/echo-bank.md` — Banked historical analogies/contrasts for future days.
@@ -16,10 +17,11 @@ See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules,
 - `meta/sources-directory.yaml` — Directory profiles for cited publications, wire services, courts, and institutions.
 - `meta/fact-checks/` — Public cross-model verification logs.
 - `runner/daily.py` — Isolated `agy` + `claude` daily runner, host-side validator, 3-round fact-check loop, and hold/alert handler.
+- `runner/monthly.py` — Closed-book monthly horizontal synthesis generator (end-of-month post with cross-linked references).
 - `runner/notify.py` — Daily Resend email sender and operational alert sender.
 - `site/` — Hugo static site pipeline (with `justif` Knuth-Plass justification) deployed to GitHub Pages.
 - `book/` — 6 × 9 US trade paperback Typst pipeline (matching `verbose-garbanzo` & `areyouelectronic`).
-- `systemd/` — Daily 06:00 user timer units for `garage`.
+- `systemd/` — Daily 06:00 and end-of-month 18:00 user timer units for `garage`.
 
 ## Quick Commands
 
@@ -30,6 +32,10 @@ python3 runner/daily.py --dry-run
 # Generate today's entry without committing or emailing (calibration)
 python3 runner/daily.py --no-commit --no-email --overwrite
 
+# Preview or generate a monthly horizontal synthesis
+python3 runner/monthly.py --month 2026-12 --dry-run
+python3 runner/monthly.py --month 2026-12 --no-commit
+
 # Build the Typst print PDF
 ./book/build.sh
 
@@ -37,10 +43,12 @@ python3 runner/daily.py --no-commit --no-email --overwrite
 ./site/build.sh
 ```
 
-## Enable Daily Timer on `garage`
+## Enable Timers on `garage`
 
 ```bash
-cp systemd/ai-2027-daily.service systemd/ai-2027-daily.timer ~/.config/systemd/user/
+cp systemd/ai-2027-daily.service systemd/ai-2027-daily.timer \
+   systemd/ai-2027-monthly.service systemd/ai-2027-monthly.timer \
+   ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now ai-2027-daily.timer
+systemctl --user enable --now ai-2027-daily.timer ai-2027-monthly.timer
 ```
