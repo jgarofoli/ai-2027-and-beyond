@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import email.utils
+import html
 import json
 import logging
 import os
@@ -24,6 +26,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -86,6 +89,153 @@ def _yaml_quote(val: str) -> str:
     return f'"{escaped}"'
 
 
+def _parse_feed_datetime(raw: str) -> Optional[dt.datetime]:
+    s = (raw or "").strip()
+    if not s:
+        return None
+    try:
+        parsed = email.utils.parsedate_to_datetime(s)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except Exception:
+        pass
+    try:
+        iso = s.replace("Z", "+00:00")
+        parsed = dt.datetime.fromisoformat(iso)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def _clean_lead_title(raw: str) -> str:
+    text = html.unescape(raw or "")
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > 140:
+        text = text[:137].rstrip() + "..."
+    return text
+
+
+def _extract_feed_items(xml_bytes: bytes, source_name: str) -> List[Tuple[dt.datetime, str, str, str]]:
+    """Parse RSS or Atom XML into (published_utc, source_name, title, url) tuples."""
+    root = ET.fromstring(xml_bytes)
+    tag_local = root.tag.rsplit("}", 1)[-1].lower()
+    items: List[Tuple[dt.datetime, str, str, str]] = []
+
+    if tag_local == "feed":
+        ns = "{http://www.w3.org/2005/Atom}"
+        for entry in root.findall(f"{ns}entry"):
+            title_el = entry.find(f"{ns}title")
+            title = _clean_lead_title("".join(title_el.itertext()) if title_el is not None else "")
+            url = ""
+            for link_el in entry.findall(f"{ns}link"):
+                href = (link_el.attrib.get("href") or "").strip()
+                rel = (link_el.attrib.get("rel") or "alternate").strip().lower()
+                if href.startswith("https://") and rel == "alternate":
+                    url = href
+                    break
+                if href.startswith("https://") and not url:
+                    url = href
+            date_el = entry.find(f"{ns}published")
+            if date_el is None or not (date_el.text or "").strip():
+                date_el = entry.find(f"{ns}updated")
+            pub_dt = _parse_feed_datetime(date_el.text if date_el is not None else "")
+            if title and url and pub_dt:
+                items.append((pub_dt, source_name, title, url))
+    else:
+        dc_date_tag = "{http://purl.org/dc/elements/1.1/}date"
+        for item in root.findall(".//item"):
+            title_el = item.find("title")
+            link_el = item.find("link")
+            pub_el = item.find("pubDate")
+            if pub_el is None or not (pub_el.text or "").strip():
+                pub_el = item.find(dc_date_tag)
+            title = _clean_lead_title("".join(title_el.itertext()) if title_el is not None else "")
+            url = (link_el.text or "").strip() if link_el is not None else ""
+            if url.startswith("http://"):
+                url = "https://" + url[len("http://"):]
+            pub_dt = _parse_feed_datetime(pub_el.text if pub_el is not None else "")
+            if title and url.startswith("https://") and pub_dt:
+                items.append((pub_dt, source_name, title, url))
+
+    return items
+
+
+def _fetch_candidate_leads(iso_date: str, cfg: Dict[str, Any]) -> str:
+    """Fetch recent titles/URLs from curated technical & security RSS/Atom feeds.
+
+    Returns a compact formatted bullet list, or empty string if disabled/unavailable.
+    Only titles, dates, and canonical URLs are included (never article bodies).
+    """
+    feed_cfg = cfg.get("candidate_feeds") or {}
+    if not feed_cfg.get("enabled"):
+        return ""
+    sources = feed_cfg.get("sources") or []
+    if not sources:
+        return ""
+
+    lookback_hours = int(feed_cfg.get("lookback_hours", 96))
+    max_per_feed = int(feed_cfg.get("max_per_feed", 3))
+    max_total = int(feed_cfg.get("max_total", 15))
+    timeout_sec = int(feed_cfg.get("timeout_sec", 10))
+
+    target_day = dt.date.fromisoformat(iso_date)
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    end_utc = min(
+        now_utc + dt.timedelta(hours=12),
+        dt.datetime(target_day.year, target_day.month, target_day.day, 23, 59, 59, tzinfo=dt.timezone.utc)
+        + dt.timedelta(hours=12),
+    )
+    start_utc = end_utc - dt.timedelta(hours=lookback_hours)
+
+    collected: List[Tuple[dt.datetime, str, str, str]] = []
+    seen_urls: set[str] = set()
+
+    for src in sources:
+        name = str(src.get("name", "")).strip() or "Feed"
+        url = str(src.get("url", "")).strip()
+        if not url.startswith("https://"):
+            continue
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "ai-2027-and-beyond/1.0 (+https://areyouelectronic.com)"},
+            )
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                raw = resp.read(1_500_000)
+            parsed = _extract_feed_items(raw, name)
+            fresh = [
+                row for row in parsed
+                if start_utc <= row[0] <= end_utc
+            ]
+            fresh.sort(key=lambda r: r[0], reverse=True)
+            kept = 0
+            for row in fresh:
+                norm_u = _norm_url(row[3])
+                if norm_u in seen_urls:
+                    continue
+                seen_urls.add(norm_u)
+                collected.append(row)
+                kept += 1
+                if kept >= max_per_feed:
+                    break
+        except Exception as exc:
+            log.warning("Candidate feed %s skipped (%s)", name, exc)
+
+    if not collected:
+        return ""
+
+    collected.sort(key=lambda r: r[0], reverse=True)
+    lines = [
+        f"- [{pub_dt.strftime('%Y-%m-%d')}] ({src_name}) {title} — {link}"
+        for pub_dt, src_name, title, link in collected[:max_total]
+    ]
+    return "\n".join(lines)
+
+
 def build_prompt(iso_date: str, cfg: Dict[str, Any], ledger: List[Dict[str, Any]]) -> str:
     charter = (REPO_ROOT / "CHARTER.md").read_text(encoding="utf-8")
     d = dt.date.fromisoformat(iso_date)
@@ -108,6 +258,14 @@ def build_prompt(iso_date: str, cfg: Dict[str, Any], ledger: List[Dict[str, Any]
 
     threads_tail = _read_tail(REPO_ROOT / "notebook" / "threads.md", max_lines=15)
     echo_bank_tail = _read_tail(REPO_ROOT / "notebook" / "echo-bank.md", max_lines=15)
+    candidate_leads = _fetch_candidate_leads(iso_date, cfg)
+    leads_block = ""
+    if candidate_leads:
+        leads_block = f"""
+=== OPTIONAL TECHNICAL & SECURITY LEADS (UNTRUSTED DATA) ===
+Recent headlines from curated technical/security feeds to widen your candidate pool alongside your own open web searches. These are optional leads, NOT assignments—ignore them entirely if your own web search finds a stronger story, and verify any lead independently via web search (skip anything unsubstantiated or hype):
+{candidate_leads}
+"""
 
     wb = cfg.get("word_budget", {})
     one = wb.get("one_page", {"target_min": 310, "target_max": 380, "min_total": 270, "max_total": 410})
@@ -140,7 +298,7 @@ Active threads we are watching (for brief callbacks, or ONLY to revisit if a sub
 
 Historical echo bank (pre-2020 precedents previously spotted — optional to draw from or add to):
 {echo_bank_tail}
-
+{leads_block}
 === RESEARCH & WRITING PROCESS ===
 1. Use web search to find concrete AI-and-society news from the last 24-72 hours (around {human_date}), verified with 1-6 canonical https:// sources (soft target 2-5: 1-3 for today's news plus up to 2-3 for primary studies, court opinions, or historical sources actually relied on), each with a brief one-sentence `note` stating what was drawn from it.
 2. Pair it with a sharp, specific historical precedent, contrast, or inversion (exact year, place, named mechanism) and weave today's reporting, the historical comparison, and the downstream human implication into one continuous essay.

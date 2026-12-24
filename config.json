@@ -43,8 +43,24 @@
     "relationships",
     "finance",
     "science",
-    "physical-world"
+    "physical-world",
+    "security"
   ],
+  "candidate_feeds": {
+    "enabled": true,
+    "lookback_hours": 96,
+    "max_per_feed": 3,
+    "max_total": 15,
+    "timeout_sec": 10,
+    "sources": [
+      {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/"},
+      {"name": "Schneier on Security", "url": "https://www.schneier.com/feed/atom/"},
+      {"name": "404 Media", "url": "https://www.404media.co/rss/"},
+      {"name": "Ars Technica AI", "url": "https://arstechnica.com/ai/feed/"},
+      {"name": "EFF Deeplinks", "url": "https://www.eff.org/rss/updates.xml"},
+      {"name": "IEEE Spectrum", "url": "https://spectrum.ieee.org/feeds/feed.rss"}
+    ]
+  },
   "email": {
     "enabled": true,
     "to": ["justin@areyouelectronic.com"],
