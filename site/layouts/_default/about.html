@@ -24,9 +24,9 @@
       <figure class="pipeline-figure">
         <picture>
           <source srcset="{{ "pipeline-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
-          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 auditing the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Publishing to daily email, website and RSS, and the annual print book." width="760" height="520">
+          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by Gemini 4 Neon; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by Claude Opus 5.6 auditing the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Blind cross-model forecast pricing by Claude Opus 5.6 using outside-view base rates and a premortem, combined with the author's estimate in log-odds; 6. Publishing to the website and RSS feed and the annual print book." width="760" height="596">
         </picture>
-        <figcaption>Figure 1: Daily automated reporting, cross-model verification, and publishing flow.</figcaption>
+        <figcaption>Figure 1: Daily automated reporting, cross-model verification, blind forecast pricing, and publishing flow.</figcaption>
       </figure>
     </section>
 
@@ -37,6 +37,9 @@
       </p>
       <p>
         When a critical factual error is flagged, the findings return for up to <strong>three scope-locked revision rounds</strong> so the draft converges without drifting onto new claims. If a critical issue still remains unresolved after three rounds, <strong>publication is held</strong> and an alert is sent for human review rather than publishing an unverified page. The full verification record for every run is archived publicly.
+      </p>
+      <p>
+        To counter narrative lock-in on the <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once the entry passes fact-checking, <strong>Claude Opus 5.6</strong> runs a separate <strong>blind forecast-pricing pass</strong>—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
       </p>
     </section>
 

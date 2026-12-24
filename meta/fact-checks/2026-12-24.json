@@ -159,5 +159,20 @@
       "extra_note": "",
       "historical_note": "The Paris Academy's 1775 resolution appeared in print in the Histoire de l'Académie royale des sciences for 1775 (issued in 1778, pages 61 to 66), with the justification drafted by Nicolas de Condorcet shortly before he became permanent secretary. Condorcet noted that the academy offered no prize for squaring the circle—contrary to a stubborn popular myth that drew endless amateur tracts—and argued that refuting enthusiasts never cured their obsession, a fixation contemporaries called morbus cyclometricus. Mathematicians did not formally prove circle-squaring impossible until Ferdinand von Lindemann established the transcendence of pi in 1882."
     }
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "author_odds_pct": 42,
+    "pricer_odds_pct": 18,
+    "combined_odds_pct": 29,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 24,
+    "elapsed_sec": 21.7,
+    "reference_class": "Preprint servers adding third-party endorsement or formal attestation gates within 1-2 years of a spam surge. arXiv tightened endorsement in 2025-26, but most servers (bioRxiv, SSRN, OSF-type) relied on moderation and disclosure. Roughly 10-15% per server over such a window.",
+    "base_rate_pct": 12,
+    "inside_view_factors": "Up: Oct 2025 IACR board minutes floated an arXiv-style endorsement system and noted about half of a recent batch was rejected as AI-made; arXiv offers a template; AI proof volume is rising. Down: no adoption found 14 months later; volunteer-run, open-access ethos; editors can already reject; the claim needs a specific mechanism at submission.",
+    "premortem": "ePrint's volunteer editors kept handling AI submissions through discretionary rejection, identifiable human authors and a generic author-responsibility checkbox, judging endorsement too burdensome for newcomers and independent researchers, so no third-party endorsement or signed proof-review attestation was adopted.",
+    "ambiguity_flag": "\"By 2028\" could mean the start or end of 2028; unclear whether a checkbox that authors verified their work, or endorsement only for new authors, counts."
   }
 }
