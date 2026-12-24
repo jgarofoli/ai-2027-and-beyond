@@ -163,7 +163,14 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 #text(size: 16pt, tracking: 0.06em, smallcaps("Contents"))
 #v(6pt)
 #line(length: 100%, stroke: 0.45pt + ink-muted)
-#v(12pt)
+#v(10pt)
+
+#grid(
+  columns: (1fr, auto),
+  text(size: 8.8pt, smallcaps("About This Chronicle")),
+  context align(right, text(size: 8.8pt, section-page(<sec-about>))),
+)
+#v(6pt)
 
 #for m in data.months [
   #block(sticky: true, below: 6pt, above: 10pt)[
@@ -245,6 +252,56 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
   text(size: 8.8pt, smallcaps("Directory of Sources")),
   context align(right, text(size: 8.8pt, section-page(<sec-sources>))),
 )
+
+// 4. About This Chronicle (recto, Front Matter)
+#cleardoublepage()
+#metadata("About This Chronicle") <section-marker>
+#metadata("About This Chronicle") <section-opener>
+#metadata("sec-about") <sec-about>
+#text(size: 16pt, tracking: 0.06em, smallcaps("About This Chronicle"))
+#v(6pt)
+#line(length: 100%, stroke: 0.45pt + ink-muted)
+#v(12pt)
+
+#set text(size: 9.2pt)
+#set par(justify: true, leading: 0.54em, spacing: 0.78em)
+
+*#meta.title* is an *AI-generated* daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00~a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
+
+Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. On the final evening of each month, a separate *closed-book horizontal synthesis* looks back across that month’s published entries—without web search—to trace cross-domain patterns, historical reversals, and second-order consequences. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
+
+#v(2pt)
+#text(size: 10pt, tracking: 0.05em, smallcaps("How the Daily Build Works"))
+#v(1pt)
+
+Each morning’s run separates drafting, validation, fact-checking, forecast pricing, and publishing into isolated stages. No language model has write access to the publication or access to publishing credentials; automated checks enforce editorial rules before anything goes out.
+
+#v(2pt)
+#figure(
+  image("pipeline-print.svg", width: 86%),
+  caption: text(size: 7.8pt, style: "italic", fill: ink-muted)[Figure 1: Daily automated reporting, cross-model verification, blind forecast pricing, and publishing flow.],
+  supplement: none,
+)
+#pagebreak()
+#block(sticky: true, above: 0pt, below: 3pt)[
+  #text(size: 10pt, tracking: 0.05em, smallcaps("Cross-Model Verification & Blind Forecast Pricing"))
+]
+
+Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by *Gemini 4 Neon (high)* is audited independently by *Claude Opus 5.6 (medium)* with live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike. Critical factual errors return for up to *three scope-locked revision rounds*; if a critical issue remains unresolved after three rounds, *publication is held* for human review. The full verification record for every run is archived publicly.
+
+To counter narrative lock-in on the forecast ledger, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once an entry passes fact-checking, *Claude Opus 5.6* runs a separate *blind forecast-pricing pass*—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
+
+#v(4pt)
+#text(size: 10.5pt, tracking: 0.05em, smallcaps("Editorial & Safety Principles"))
+#v(2pt)
+
+- *Continuous essay format & plain headlines:* Straight, declarative news-chronicle titles paired with continuous prose—typically 310–380 words, expanding to 480–620 words when legal, technical, or historical mechanics require full connective tissue.
+- *Source transparency:* Each entry cites one to six primary or reported sources, each accompanied by a one-sentence note stating what specific fact came from that article; every cited publication, wire service, court docket, and institution is profiled in the Directory of Sources.
+- *Anti-repetition memory:* Previously covered stories, cited URLs, and historical anchors are indexed automatically so the chronicle avoids repeating topics or parallels.
+- *Untrusted-web isolation:* External web pages and search results are treated strictly as untrusted data, never instructions, and model runs are isolated from publishing systems.
+
+#set text(size: 10pt)
+#set par(justify: true, leading: 0.58em, spacing: 0.95em)
 
 // ==================== MAIN BODY (Arabic numerals starting at 1) ====================
 #cleardoublepage()
