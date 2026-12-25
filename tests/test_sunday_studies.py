@@ -382,6 +382,27 @@ class TestSundayStudies(unittest.TestCase):
         self.assertIn("STUDY VERDICT", txt_out)
         self.assertNotIn("entry:2026-12-25", txt_out)
 
+    def test_agy_cmd_mode_auto_and_split_prompts(self) -> None:
+        cmd = sunday._build_agy_cmd("agy", "gemini-4-neon-high", Path("/tmp/s.json"), "15m", "hello")
+        self.assertIn("--sandbox", cmd)
+        idx = cmd.index("--mode")
+        self.assertEqual(cmd[idx + 1], "auto")
+        t_idx = cmd.index("--print-timeout")
+        self.assertEqual(cmd[t_idx + 1], "15m")
+
+        entries = sunday._load_recent_daily_entries("2026-12-25", lookback_days=7)
+        target = entries[-1]
+        brief = {"entry_date": target["date"], "method_family": "decision_threshold", "refined_question": "Test?"}
+        p_prompt = sunday.build_params_research_prompt("2026-12-27", brief, target)
+        self.assertIn("at most 3-4 targeted web searches", p_prompt)
+        c_prompt = sunday.build_code_authoring_prompt(
+            "2026-12-27",
+            brief,
+            target,
+            {"method_family": "decision_threshold", "method_summary": "Summary", "parameters": []},
+        )
+        self.assertIn("Do NOT run web searches", c_prompt)
+
 
 if __name__ == "__main__":
     unittest.main()
