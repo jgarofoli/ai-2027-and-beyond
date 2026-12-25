@@ -2360,6 +2360,7 @@ def main() -> int:
     ap.add_argument("--date", help="ISO date YYYY-MM-DD (defaults to today in configured timezone).")
     ap.add_argument("--model", help="Override agy model from config.json.")
     ap.add_argument("--dry-run", action="store_true", help="Print prompt summary without invoking agy.")
+    ap.add_argument("--test-only", action="store_true", help="Run full pipeline into logs/test-runs/<date>-<HHMMSS>/ without modifying entries/, meta/, notebook/, email, or git.")
     ap.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing entry for this date.")
     ap.add_argument("--no-morning-desk", action="store_true", help="Skip the Morning Scout & Opus Commissioning desk and draft in a single pass.")
     ap.add_argument("--no-fact-check", action="store_true", help="Skip the cross-model Claude fact-check pass.")
@@ -2378,14 +2379,32 @@ def main() -> int:
     cfg = load_config()
     iso_date = args.resume_held or args.approve_held or args.abandon_held or args.date or _local_today(cfg.get("timezone", "America/Los_Angeles"))
     year = iso_date.split("-")[0]
-    entry_path = REPO_ROOT / "entries" / year / f"{iso_date}.md"
-    held_file = _held_path(iso_date)
 
-    if entry_path.exists() and not args.overwrite and not args.dry_run:
-        log.info("Entry already exists at %s (use --overwrite to regenerate).", entry_path)
+    test_run_dir: Optional[Path] = None
+    if args.test_only:
+        args.no_email = True
+        args.no_commit = True
+        ts_slug = dt.datetime.now().strftime("%H%M%S")
+        test_run_dir = REPO_ROOT / "logs" / "test-runs" / f"{iso_date}-{ts_slug}"
+        entry_path = test_run_dir / f"{iso_date}.md"
+        held_file = test_run_dir / f"{iso_date}-held.json"
+        fc_out_dir = test_run_dir
+    else:
+        entry_path = REPO_ROOT / "entries" / year / f"{iso_date}.md"
+        held_file = _held_path(iso_date)
+        fc_out_dir = REPO_ROOT / "meta" / "fact-checks"
+
+    if entry_path.exists() and not args.overwrite and not args.dry_run and not args.test_only:
+        log.info("Entry already exists at %s (use --overwrite to regenerate, or --test-only for an isolated test run).", entry_path)
         return 0
 
     ledger = _load_ledger()
+    if args.test_only:
+        # Keep any already-published entry on iso_date active in anti-repetition checks so test runs pick a fresh story
+        ledger = [
+            dict(r, date=f"{r.get('date')} (published)") if r.get("date") == iso_date else r
+            for r in ledger
+        ]
     agy_bin = cfg.get("agy_bin", "/home/justing/.local/bin/agy")
     model = args.model or cfg.get("model", "gemini-4-neon-high")
     timeout_str = cfg.get("print_timeout", "10m")
@@ -2656,9 +2675,8 @@ def main() -> int:
             audit_record["morning_desk"] = morning_desk_record
         if pre_revision_snapshot:
             audit_record["pre_revision_draft"] = pre_revision_snapshot
-        fc_dir = REPO_ROOT / "meta" / "fact-checks"
-        fc_dir.mkdir(parents=True, exist_ok=True)
-        (fc_dir / f"{iso_date}.json").write_text(json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        fc_out_dir.mkdir(parents=True, exist_ok=True)
+        (fc_out_dir / f"{iso_date}.json").write_text(json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     elif fc_enabled:
         max_rounds = args.max_fc_rounds or (2 if args.resume_held else int(fc_cfg.get("max_rounds", 3)))
 
@@ -2791,9 +2809,8 @@ def main() -> int:
             audit_record["morning_desk"] = morning_desk_record
         if pre_revision_snapshot:
             audit_record["pre_revision_draft"] = pre_revision_snapshot
-        fc_dir = REPO_ROOT / "meta" / "fact-checks"
-        fc_dir.mkdir(parents=True, exist_ok=True)
-        (fc_dir / f"{iso_date}.json").write_text(
+        fc_out_dir.mkdir(parents=True, exist_ok=True)
+        (fc_out_dir / f"{iso_date}.json").write_text(
             json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
@@ -2850,11 +2867,10 @@ def main() -> int:
         except Exception as exc:
             log.warning("Blind forecast pricing failed for %s (%s); keeping author odds (%d%%).", iso_date, exc, author_odds)
 
-    # Persist morning_desk and/or forecast_pricing inside meta/fact-checks/YYYY-MM-DD.json
+    # Persist morning_desk and/or forecast_pricing inside fc_out_dir/YYYY-MM-DD.json
     if forecast_pricing or (morning_desk_record and audit_record is None):
-        fc_dir = REPO_ROOT / "meta" / "fact-checks"
-        fc_dir.mkdir(parents=True, exist_ok=True)
-        fc_file = fc_dir / f"{iso_date}.json"
+        fc_out_dir.mkdir(parents=True, exist_ok=True)
+        fc_file = fc_out_dir / f"{iso_date}.json"
         if audit_record is not None:
             if morning_desk_record:
                 audit_record["morning_desk"] = morning_desk_record
@@ -2919,45 +2935,54 @@ def main() -> int:
         ),
         encoding="utf-8",
     )
-    _update_ledger(
-        iso_date,
-        entry,
-        wc,
-        author_model_recorded,
-        model_label,
-        forecast_pricing=forecast_pricing,
-        fact_check_model=fc_resolved_model,
-        fact_check_model_label=fc_model_label,
-        pricer_model=fp_model_id_final,
-        pricer_model_label=fp_model_label,
-    )
 
-    if morning_desk_record is not None or STORY_QUEUE_PATH.exists():
-        _save_updated_story_queue(
-            iso_date=iso_date,
-            active_items=active_queue,
-            published_entry=entry,
-            newly_queued_pitch=queued_pitch,
-            queue_note=queue_note,
-            cfg=cfg,
-        )
-
-    nb = entry.get("notebook_updates", {})
-    if nb.get("thread_note", "").strip():
-        _append_notebook_line(
-            REPO_ROOT / "notebook" / "threads.md",
-            f"[{iso_date}] ({entry['domain']})",
-            nb["thread_note"],
-        )
-    if nb.get("echo_bank_idea", "").strip():
-        if _is_duplicate_echo_idea(nb["echo_bank_idea"], entry.get("past") or {}):
-            log.info("Skipped echo_bank_idea matching today's own historical anchor on %s.", iso_date)
-        else:
-            _append_notebook_line(
-                REPO_ROOT / "notebook" / "echo-bank.md",
-                f"[{iso_date}]",
-                nb["echo_bank_idea"],
+    if args.test_only and test_run_dir is not None:
+        if queued_pitch is not None:
+            (test_run_dir / "story-queue-preview.json").write_text(
+                json.dumps({"queued_pitch": queued_pitch, "queue_note": queue_note}, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
             )
+        log.info("Test-only artifacts written to %s (no tracked repo files modified).", test_run_dir)
+    else:
+        _update_ledger(
+            iso_date,
+            entry,
+            wc,
+            author_model_recorded,
+            model_label,
+            forecast_pricing=forecast_pricing,
+            fact_check_model=fc_resolved_model,
+            fact_check_model_label=fc_model_label,
+            pricer_model=fp_model_id_final,
+            pricer_model_label=fp_model_label,
+        )
+
+        if morning_desk_record is not None or STORY_QUEUE_PATH.exists():
+            _save_updated_story_queue(
+                iso_date=iso_date,
+                active_items=active_queue,
+                published_entry=entry,
+                newly_queued_pitch=queued_pitch,
+                queue_note=queue_note,
+                cfg=cfg,
+            )
+
+        nb = entry.get("notebook_updates", {})
+        if nb.get("thread_note", "").strip():
+            _append_notebook_line(
+                REPO_ROOT / "notebook" / "threads.md",
+                f"[{iso_date}] ({entry['domain']})",
+                nb["thread_note"],
+            )
+        if nb.get("echo_bank_idea", "").strip():
+            if _is_duplicate_echo_idea(nb["echo_bank_idea"], entry.get("past") or {}):
+                log.info("Skipped echo_bank_idea matching today's own historical anchor on %s.", iso_date)
+            else:
+                _append_notebook_line(
+                    REPO_ROOT / "notebook" / "echo-bank.md",
+                    f"[{iso_date}]",
+                    nb["echo_bank_idea"],
+                )
 
     # Log run metadata
     log_path = REPO_ROOT / "logs" / "runs.jsonl"

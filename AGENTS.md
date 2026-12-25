@@ -48,6 +48,9 @@ At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch U
 # Preview today's prompt without invoking the model
 python3 runner/daily.py --dry-run
 
+# Run a full sandboxed test into logs/test-runs/ without touching entries/, meta/, or notebook/
+python3 runner/daily.py --test-only
+
 # Generate today's entry locally without emailing or committing
 python3 runner/daily.py --no-commit --no-email --overwrite
 

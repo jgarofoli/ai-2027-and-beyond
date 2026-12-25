@@ -31,6 +31,9 @@ See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules,
 # Preview today's prompt without invoking agy
 python3 runner/daily.py --dry-run
 
+# Run a full sandboxed test into logs/test-runs/ without touching entries/, meta/, or notebook/
+python3 runner/daily.py --test-only
+
 # Generate today's entry without committing or emailing (calibration)
 python3 runner/daily.py --no-commit --no-email --overwrite
 
