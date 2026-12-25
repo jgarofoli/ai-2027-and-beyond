@@ -2,7 +2,7 @@
 
 An AI-generated daily chronicle of how artificial intelligence is reshaping human society in 2027 — published as a [static website & RSS feed](https://jgarofoli.github.io/ai-2027-and-beyond/), a daily email, and a 6 × 9 inch Typst print book.
 
-Each morning at 6:00 a.m. Pacific, an automated runner drafts a continuous essay with **Gemini 4 Neon (high)** pairing a concrete recent AI-and-society development with a specific historical precedent or contrast and a calibrated, testable forecast. Every draft is then audited independently by **Claude Opus 5.6 (medium)** across the essay body, footnote gloss, and endnotes (up to three scope-locked revision rounds, holding publication for human review if a critical issue remains unresolved) before being emailed via Resend and committed to the chronicle.
+Each morning at 6:00 a.m. Pacific, an automated Morning Story Desk has **Gemini 4 Neon (high)** scout three verified AI-and-society leads across distinct domains alongside a rolling 96-hour runner-up queue, **Claude Opus 5.6 (medium)** commission the single sharpest story (and optionally bank one runner-up for a slower news day), and **Gemini 4 Neon (high)** draft a continuous essay pairing the development with a specific historical precedent or contrast and a calibrated forecast. Every draft is then audited independently by **Claude Opus 5.6 (medium)** across the essay body, footnote gloss, and endnotes (up to three scope-locked revision rounds, holding publication for human review if a critical issue remains unresolved) and blind-priced before being emailed via Resend and committed to the chronicle.
 
 See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules, and security rules.
 
@@ -14,10 +14,11 @@ See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules,
 - `notebook/threads.md` — Ongoing storylines watched across the year.
 - `notebook/echo-bank.md` — Banked historical analogies/contrasts for future days.
 - `meta/ledger.jsonl` — Anti-repetition index + forecasts ledger.
+- `meta/story-queue.json` — Rolling 96-hour runner-up queue of strong unpicked morning leads.
 - `meta/sources-directory.yaml` — Directory profiles for cited publications, wire services, courts, and institutions.
-- `meta/fact-checks/` — Public cross-model verification and blind forecast-pricing logs.
+- `meta/fact-checks/` — Public Morning Desk slates, cross-model verification logs, and blind forecast-pricing logs.
 - `meta/monthly-essays/` — Monthly Essay pitch slates, Opus commissioning decisions, and model provenance logs.
-- `runner/daily.py` — Isolated `agy` + `claude` daily runner, host-side validator, 3-round fact-check loop, blind forecast pricer, and hold/alert handler.
+- `runner/daily.py` — Morning Story Desk (Scout + URL gate + Opus Commissioning + 96h queue), isolated `agy` + `claude` daily runner, host-side validator, 3-round fact-check loop, blind forecast pricer, and hold/alert handler.
 - `runner/monthly.py` — 3-step closed-book Monthly Essay generator (pitch slate → Opus commissioning → context-isolated drafting).
 - `runner/notify.py` — Daily Resend email sender and operational alert sender.
 - `site/` — Hugo static site pipeline (with `justif` Knuth-Plass justification) deployed to GitHub Pages.

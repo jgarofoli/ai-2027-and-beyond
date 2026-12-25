@@ -291,12 +291,12 @@ Every published entry is kept as a *time capsule*: prose and odds are left untou
 #text(size: 10pt, tracking: 0.05em, smallcaps("How the Daily Build Works"))
 #v(1pt)
 
-Each morning’s run separates drafting, validation, fact-checking, forecast pricing, and publishing into isolated stages. No language model has write access to the publication or access to publishing credentials; automated checks enforce editorial rules before anything goes out.
+Each morning’s run separates story scouting, commissioning, drafting, validation, fact-checking, forecast pricing, and publishing into isolated stages. Rather than writing on the first headline found, the scout pitches three verified leads across distinct domains alongside a 96-hour runner-up queue; a cross-model commissioning editor selects one story for the day (and optionally banks one runner-up) before deep research and drafting begin. No language model has write access to the publication or publishing credentials.
 
 #v(2pt)
 #figure(
   image("pipeline-print.svg", width: 86%),
-  caption: text(size: 7.8pt, style: "italic", fill: ink-muted)[Figure 1: Daily automated reporting, cross-model verification, blind forecast pricing, and publishing flow.],
+  caption: text(size: 7.8pt, style: "italic", fill: ink-muted)[Figure 1: Daily automated scouting, commissioning, cross-model verification, blind forecast pricing, and publishing flow.],
   supplement: none,
 )
 #pagebreak()

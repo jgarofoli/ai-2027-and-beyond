@@ -18,15 +18,15 @@
     <section class="about-section">
       <h2>How the Daily Build Works</h2>
       <p>
-        Each morning’s run separates drafting, validation, fact-checking, and publishing into isolated stages. No language model has write access to the publication or access to publishing credentials; automated checks enforce editorial rules before anything goes out.
+        Each morning’s run separates story scouting, commissioning, drafting, validation, fact-checking, and publishing into isolated stages. Rather than latching onto the first headline in a single pass, the scout model pitches three verified leads across distinct domains alongside a rolling 96-hour runner-up queue; an independent cross-model commissioning editor selects one story for the day (and optionally banks one strong runner-up for a slower news morning) before focused research and drafting begin. No language model has write access to the publication or access to publishing credentials.
       </p>
 
       <figure class="pipeline-figure">
         <picture>
           <source srcset="{{ "pipeline-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
-          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT; 2. Research and draft by the drafting model; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by a cross-model auditor covering the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Blind cross-model forecast pricing by an independent pricer using outside-view base rates and a premortem, combined with the author's estimate in log-odds; 6. Publishing to the website and RSS feed and the annual print book." width="760" height="596">
+          <img src="{{ "pipeline-light.svg" | relURL }}" alt="Daily build and verification flow: 1. Morning schedule at 6:00 a.m. PT loading charter, prior-story index, 96-hour runner-up queue, and forecast ledger; 2. Morning Story Desk where the scout pitches three verified leads across distinct domains, the cross-model commissioning editor selects one story (and optionally queues one runner-up), and the drafter writes the essay and forecast; 3. Automated validation of URLs, length, glosses, and anti-repetition; 4. Independent fact-check by a cross-model auditor covering the essay, gloss, and endnotes, with up to three revision rounds or a hold for human review if a critical issue remains unresolved; 5. Blind cross-model forecast pricing by an independent pricer using outside-view base rates and a premortem, combined with the author's estimate in log-odds; 6. Publishing to the website and RSS feed and the annual print book." width="760" height="596">
         </picture>
-        <figcaption>Figure 1: Daily automated reporting, cross-model verification, blind forecast pricing, and publishing flow.</figcaption>
+        <figcaption>Figure 1: Daily automated scouting, commissioning, cross-model verification, blind forecast pricing, and publishing flow.</figcaption>
       </figure>
     </section>
 

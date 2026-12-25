@@ -33,6 +33,7 @@ UPDATE_KIND_LABELS = {
 
 ROLE_LABELS = {
     "drafter": "Drafting",
+    "morning_editor": "Story Commissioning",
     "fact_checker": "Fact-Checking",
     "pricer": "Forecast Pricing",
     "essayist": "Monthly Essay",
@@ -266,11 +267,27 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             fp_label = e["pricer_model_label"]
             break
 
+    md_cfg = cfg.get("morning_desk", {}) or {}
+    md_label = daily_runner._format_model_label(
+        str(md_cfg.get("editor_model", "")), effort=str(md_cfg.get("editor_effort", ""))
+    )
+    if (
+        fc_label
+        and str(md_cfg.get("editor_model", "")).strip() == str(fc_cfg.get("model", "")).strip()
+        and str(md_cfg.get("editor_effort", "")).strip() == str(fc_cfg.get("effort", "")).strip()
+    ):
+        md_label = fc_label
+
     return [
         {
-            "role": "Research & Drafting",
+            "role": "Story Scouting & Drafting",
             "model": drafter_label or drafter_cfg,
-            "notes": "Morning reporting, historical parallel, continuous essay, and initial forecast.",
+            "notes": "Scouts three verified leads across distinct domains, then researches and drafts the commissioned entry.",
+        },
+        {
+            "role": "Story Commissioning",
+            "model": md_label if md_cfg.get("enabled", True) else "Disabled",
+            "notes": "Selects one daily story from the vetted three-pitch slate and manages the 96-hour runner-up queue.",
         },
         {
             "role": "Independent Fact-Check",

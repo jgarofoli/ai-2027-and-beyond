@@ -7,6 +7,14 @@
   "model": "gemini-4-neon-high",
   "agy_bin": "/home/justing/.local/bin/agy",
   "claude_bin": "/home/justing/.local/bin/claude",
+  "morning_desk": {
+    "enabled": true,
+    "editor_provider": "claude",
+    "editor_model": "opus",
+    "editor_effort": "medium",
+    "queue_ttl_hours": 96,
+    "max_queue_items": 4
+  },
   "fact_check": {
     "enabled": true,
     "provider": "claude",
