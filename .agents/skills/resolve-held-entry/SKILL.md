@@ -74,7 +74,16 @@ After the chosen command succeeds, confirm:
 
 ## Held Sunday Studies (`logs/held/sunday-YYYY-MM-DD.json`)
 
-When `runner/sunday.py` exhausts its cross-model peer-review rounds (default: 3) with unresolved `critical`/`major` math, code, empirical, or prose issues, it saves the full bundle to `logs/held/sunday-YYYY-MM-DD.json` and sends an alert email. Follow the same triage workflow, then run the user's chosen exit command:
+When `runner/sunday.py` exhausts its cross-model peer-review rounds (default: 3) with unresolved `critical`/`major` math, code, empirical, or prose issues, it saves the full bundle to `logs/held/sunday-YYYY-MM-DD.json` and sends an alert email.
+
+### Pre-Publication Visual Inspection (Required)
+Before running `--approve-held` (or deciding what `--note` guidance to pass to `--resume-held`), **visually inspect the rendered `figure-web.svg` and `figure-print.svg`** (do not rely on `verify_study.py` alone):
+- Check for **overlapping text** (reference-line labels, callout annotations, legend items, or curves colliding).
+- Check for **truncated labels (`…`)** in the subtitle, legend, annotations, or footnote.
+- Check that the **graphic story is clear at a glance** (curves are not squashed against one axis, and the visual takeaway matches the headline and verdict).
+- If the graphic is cluttered or unclear, do **not** approve as-is — use `--resume-held` with `--note` specifying concrete chart fixes (shorter labels, fewer reference lines/annotations, tighter y-axis bounds, or a clearer template).
+
+Follow the same triage workflow, then run the user's chosen exit command:
 
 ```bash
 # Continue peer review & revision with optional guidance

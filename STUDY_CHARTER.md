@@ -36,6 +36,10 @@ Each study produces **one** figure rendered deterministically by `runner/study_c
 - `survival_curve` — step or smooth survival / cumulative-failure trajectories across turns, rounds, or time steps (with 50% / threshold callout).
 - `fan_chart` — median trajectory with shaded `p10–p90` and `p25–p75` Monte Carlo bands across an ordered axis.
 
+**Pre-publication visual inspection (required):**
+- **Keep every text element short and legible:** legend labels ≤ 24 characters (no truncation `…`), annotation/reference labels ≤ 28 characters, subtitle ≤ 72 characters (plain English, never a parameter dump), at most 2 reference lines and 2 callout annotations, and choose axis bounds so the key divergence fills the plot rather than hugging the floor.
+- **Visually inspect both `figure-web.svg` and `figure-print.svg` before publishing:** `verify_study.py` validates structure and hashes, not typography. Confirm in a browser/viewer that no labels collide with each other or the curves, nothing is truncated with `…`, and the graphic tells a clear, single-glance story on its own.
+
 ---
 
 ## Cross-Model Peer Review & Public Auditability
