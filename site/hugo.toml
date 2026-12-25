@@ -1,25 +1,25 @@
 baseURL = "https://jgarofoli.github.io/ai-2027-and-beyond/"
 languageCode = "en-us"
-title = "AI 2027 & Beyond"
+title = "Beyond AI 2027"
 enableRobotsTXT = true
 buildFuture = true
 disableKinds = ["sitemap"]
 
 [params]
-  subtitle = "A Year in the Machine Age"
-  author = "Justin Garofoli"
-  description = "A daily chronicle of how artificial intelligence is reshaping human society."
+subtitle = "Glimpses into the Machine Era"
+author = "Justin Garofoli and the LLMs"
+description = "Chronicling the impacts of artificial intelligence on society."
 
 [taxonomies]
-  domain = "domains"
+domain = "domains"
 
 [outputs]
-  home = ["HTML", "RSS"]
-  section = ["HTML", "RSS"]
-  taxonomy = ["HTML"]
-  term = ["HTML", "RSS"]
+home = ["HTML", "RSS"]
+section = ["HTML", "RSS"]
+taxonomy = ["HTML"]
+term = ["HTML", "RSS"]
 
 [markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
+[markup.goldmark]
+[markup.goldmark.renderer]
+unsafe = true
