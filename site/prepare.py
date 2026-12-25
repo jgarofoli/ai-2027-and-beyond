@@ -175,10 +175,10 @@ def _render_update_body_html(
             continue
         lines = [ln.rstrip() for ln in block.splitlines() if ln.strip()]
         if all(re.match(r"^[-*]\s+", ln) for ln in lines):
-            lis = [
-                f"<li>{_render_update_inline(re.sub(r'^[-*]\s+', '', ln).strip(), entry_links, base_path=base_path)}</li>"
-                for ln in lines
-            ]
+            lis = []
+            for ln in lines:
+                stripped = re.sub(r"^[-*]\s+", "", ln).strip()
+                lis.append(f"<li>{_render_update_inline(stripped, entry_links, base_path=base_path)}</li>")
             parts.append("<ul>\n" + "\n".join(lis) + "\n</ul>")
         else:
             joined = " ".join(ln.strip() for ln in lines)
@@ -268,46 +268,72 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             break
 
     md_cfg = cfg.get("morning_desk", {}) or {}
-    md_label = daily_runner._format_model_label(
-        str(md_cfg.get("editor_model", "")), effort=str(md_cfg.get("editor_effort", ""))
+    ss_cfg = cfg.get("sunday_study", {}) or {}
+    me_cfg = cfg.get("monthly_essay", {}) or {}
+
+    def _resolve_critic_label(model_id: str, effort: str) -> str:
+        lbl = daily_runner._format_model_label(model_id, effort=effort)
+        if (
+            fc_label
+            and model_id.strip() == str(fc_cfg.get("model", "")).strip()
+            and effort.strip() == str(fc_cfg.get("effort", "")).strip()
+        ):
+            return fc_label
+        return lbl
+
+    md_label = _resolve_critic_label(
+        str(md_cfg.get("editor_model", "")), str(md_cfg.get("editor_effort", ""))
     )
-    if (
-        fc_label
-        and str(md_cfg.get("editor_model", "")).strip() == str(fc_cfg.get("model", "")).strip()
-        and str(md_cfg.get("editor_effort", "")).strip() == str(fc_cfg.get("effort", "")).strip()
-    ):
-        md_label = fc_label
+    ss_editor_label = _resolve_critic_label(
+        str(ss_cfg.get("editor_model", "")), str(ss_cfg.get("editor_effort", ""))
+    )
+    ss_reviewer_label = _resolve_critic_label(
+        str(ss_cfg.get("reviewer_model", "")), str(ss_cfg.get("reviewer_effort", ""))
+    )
+    if ss_editor_label and ss_reviewer_label and ss_editor_label != ss_reviewer_label:
+        ss_critic_label = f"{ss_editor_label} / {ss_reviewer_label}"
+    else:
+        ss_critic_label = ss_reviewer_label or ss_editor_label or fc_label or "Opus"
+
+    me_editor_label = _resolve_critic_label(
+        str(me_cfg.get("editor_model", "")), str(me_cfg.get("editor_effort", ""))
+    )
+    me_model = (
+        f"{drafter_label or drafter_cfg} / {me_editor_label}"
+        if (me_cfg.get("editor_enabled", True) and me_editor_label)
+        else (drafter_label or drafter_cfg)
+    )
 
     return [
         {
             "role": "Story Scouting & Drafting",
             "model": drafter_label or drafter_cfg,
-            "notes": "Scouts three verified leads across distinct domains, then researches and drafts the commissioned entry.",
+            "notes": "Scouts three verified leads across distinct domains (via live web search, curated RSS feeds, and the 96-hour runner-up queue), then researches primary documents and drafts the commissioned entry.",
         },
         {
             "role": "Story Commissioning",
             "model": md_label if md_cfg.get("enabled", True) else "Disabled",
-            "notes": "Selects one daily story from the vetted three-pitch slate and manages the 96-hour runner-up queue.",
+            "notes": "Evaluates the vetted three-pitch slate closed-slate, commissions one primary story plus a backup pitch, and banks at most one runner-up into the 96-hour queue.",
         },
         {
             "role": "Independent Fact-Check",
             "model": fc_label or "Disabled",
-            "notes": "Cross-model audit with live web search and up to three scope-locked revision rounds.",
+            "notes": "Cross-model audit with live web search across the essay body, footnote gloss, and endnotes, looping up to three scope-locked revision rounds or holding publication for human review.",
         },
         {
             "role": "Blind Forecast Pricing",
             "model": fp_label or "Disabled",
-            "notes": "Independent outside-view pricing combined with the author estimate in log-odds.",
-        },
-        {
-            "role": "Monthly Essay",
-            "model": drafter_label or drafter_cfg,
-            "notes": "Closed-book month-end column developing one non-obvious argument across 2–4 entries, selected from a three-pitch slate by the independent critic model.",
+            "notes": "Independent outside-view pricing pass with live web search—essay and author odds hidden—combined with the author’s estimate in log-odds.",
         },
         {
             "role": "Sunday Studies",
-            "model": f"{drafter_label or drafter_cfg} / {fc_label or 'Opus'}",
-            "notes": "Weekly quantitative stress test (seeded Python model + deterministic SVG figure) commissioned and two-track peer-reviewed across up to three rounds.",
+            "model": f"{drafter_label or drafter_cfg} / {ss_critic_label}" if ss_cfg.get("enabled", True) else "Disabled",
+            "notes": "Weekly quantitative stress test: splits bounded empirical parameter research from closed-book model.py authoring in an AST-audited deterministic sandbox with SVG charts; commissioned and two-track peer-reviewed (code/math + citations/prose) across up to three rounds.",
+        },
+        {
+            "role": "Monthly Essays",
+            "model": me_model,
+            "notes": "Closed-book month-end column (no web search) anchored in 2–4 focal entries: three-pitch slate, cross-model commissioning (1 essay by default; hard cap 2 under a four-part orthogonality gate), and context-isolated 700–900 word drafting.",
         },
     ]
 

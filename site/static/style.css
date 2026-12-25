@@ -484,6 +484,63 @@ a:hover { text-decoration: underline; }
   border-radius: 3px;
 }
 
+.about-section ul.stack-list,
+.stack-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.about-section .stack-item,
+.stack-item {
+  padding: 0.85rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  hyphens: none;
+}
+
+.stack-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.3rem;
+}
+
+.stack-role {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+
+.stack-model {
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.14rem 0.48rem;
+  line-height: 1.35;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.about-section p.stack-notes,
+.stack-notes {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: left;
+  hyphens: auto;
+}
+
 .entry.featured + .entry.featured {
   margin-top: 2.5rem;
   padding-top: 2.25rem;

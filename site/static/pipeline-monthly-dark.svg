@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 496" width="760" height="496">
+  <rect x="0" y="0" width="760" height="496" rx="6" fill="#21201d" />
+
+  <!-- Box 1 -->
+  <rect x="32" y="24" width="696" height="62" rx="5" fill="#171715" stroke="#46433c" stroke-width="1.3" />
+  <text x="52" y="49" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">1. Month-End Schedule (6:00 p.m. PT)</text>
+  <text x="52" y="69" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Loads all daily entries from the month (closed-book, no web search)</text>
+
+  <line x1="380" y1="86" x2="380" y2="105" stroke="#a39f95" stroke-width="1.6" />
+  <polygon points="380,112 375,103 385,103" fill="#a39f95" />
+
+  <!-- Box 2 -->
+  <rect x="32" y="112" width="696" height="74" rx="5" fill="#171715" stroke="#d49b6a" stroke-width="1.8" />
+  <text x="52" y="137" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">2. Editorial Desk (Pitch &amp; Commission)</text>
+  <text x="52" y="157" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Pitches 3 synthesis briefs anchored in 2&#8211;4 focal entries</text>
+  <text x="52" y="175" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Cross-model editor picks 1 (or rarely 2 via 4-part orthogonality gate)</text>
+
+  <line x1="380" y1="186" x2="380" y2="205" stroke="#a39f95" stroke-width="1.6" />
+  <polygon points="380,212 375,203 385,203" fill="#a39f95" />
+
+  <!-- Box 3 -->
+  <rect x="32" y="212" width="696" height="62" rx="5" fill="#171715" stroke="#46433c" stroke-width="1.3" />
+  <text x="52" y="237" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">3. Context-Isolated Drafting</text>
+  <text x="52" y="257" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Writes 700&#8211;900 word essay anchored in 2&#8211;4 focal entries with entry:&lt;id&gt; links</text>
+
+  <line x1="380" y1="274" x2="380" y2="293" stroke="#a39f95" stroke-width="1.6" />
+  <polygon points="380,300 375,291 385,291" fill="#a39f95" />
+
+  <!-- Box 4 -->
+  <rect x="32" y="300" width="696" height="62" rx="5" fill="#171715" stroke="#46433c" stroke-width="1.3" />
+  <text x="52" y="325" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">4. Automated Validation</text>
+  <text x="52" y="345" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Checks word budget, voice hygiene, and cross-reference link integrity</text>
+
+  <!-- Fan-out to publish (2 outputs) -->
+  <line x1="380" y1="362" x2="380" y2="386" stroke="#a39f95" stroke-width="1.6" />
+  <line x1="198" y1="386" x2="562" y2="386" stroke="#a39f95" stroke-width="1.6" />
+  <line x1="198" y1="386" x2="198" y2="401" stroke="#a39f95" stroke-width="1.6" />
+  <polygon points="198,408 193,399 203,399" fill="#a39f95" />
+  <line x1="562" y1="386" x2="562" y2="401" stroke="#a39f95" stroke-width="1.6" />
+  <polygon points="562,408 557,399 567,399" fill="#a39f95" />
+
+  <!-- Publish 1 -->
+  <rect x="32" y="408" width="332" height="64" rx="5" fill="#171715" stroke="#46433c" stroke-width="1.3" />
+  <text x="198" y="434" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">Website &amp; RSS</text>
+  <text x="198" y="455" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Live hyperlinks to cited entries</text>
+
+  <!-- Publish 2 -->
+  <rect x="396" y="408" width="332" height="64" rx="5" fill="#171715" stroke="#46433c" stroke-width="1.3" />
+  <text x="562" y="434" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#e8e6df">Annual Print Book</text>
+  <text x="562" y="455" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#b0aca2">Clickable (p. N) page references</text>
+</svg>

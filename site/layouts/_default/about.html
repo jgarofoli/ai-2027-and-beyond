@@ -2,23 +2,23 @@
   <article class="about-page">
     <header class="page-header">
       <h1>About</h1>
-      <p class="page-desc">What <em>{{ .Site.Title }}</em> is, how each daily entry is reported and verified, and how the chronicle is published.</p>
+      <p class="page-desc">What <em>{{ .Site.Title }}</em> is, how its daily entries, weekly Sunday Studies, and closed-book monthly essays are produced and audited, and how the chronicle is published.</p>
     </header>
 
     <section class="about-section">
       <h2>The Project</h2>
       <p>
-        <strong>{{ .Site.Title }}</strong> is an <strong>AI-generated</strong> daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00 a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
+        <strong>{{ .Site.Title }}</strong> is an <strong>AI-generated</strong> chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00&nbsp;a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
       </p>
       <p>
-        Every published entry is kept as a <strong>time capsule</strong>: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. On the final evening of each month, a separate <strong>closed-book monthly essay</strong> steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this website and its <a href="{{ "index.xml" | relURL }}">full-text RSS feed</a>, the year’s entries compile into a 6&nbsp;&times;&nbsp;9&nbsp;inch trade paperback complete with endnotes, a <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, a <a href="{{ "domains/" | relURL }}">domain index</a>, and a <a href="{{ "sources/" | relURL }}">directory of sources</a>.
+        Every published entry is kept as a <strong>time capsule</strong>: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Two slower cadences sit alongside the daily dispatch: every Sunday at 2:00&nbsp;p.m. Pacific, a reproducible <a href="{{ "studies/" | relURL }}"><strong>Sunday Study</strong></a> puts one entry from the past week under formal quantitative stress-testing; and on the final evening of each month at 6:00&nbsp;p.m. Pacific, a <strong>closed-book monthly essay</strong> steps back from the news cycle—without web search—to develop one non-obvious institutional argument across two to four of that month’s entries. Alongside this website and its <a href="{{ "index.xml" | relURL }}">full-text RSS feed</a>, the year’s entries compile into a 6&nbsp;&times;&nbsp;9&nbsp;inch trade paperback complete with endnotes, a <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, a <a href="{{ "domains/" | relURL }}">domain index</a>, and a <a href="{{ "sources/" | relURL }}">directory of sources</a>.
       </p>
     </section>
 
     <section class="about-section">
       <h2>How the Daily Build Works</h2>
       <p>
-        Each morning’s run separates story scouting, commissioning, drafting, validation, fact-checking, and publishing into isolated stages. Rather than latching onto the first headline in a single pass, the scout model pitches three verified leads across distinct domains alongside a rolling 96-hour runner-up queue; an independent cross-model commissioning editor selects one story for the day (and optionally banks one strong runner-up for a slower news morning) before focused research and drafting begin. No language model has write access to the publication or access to publishing credentials.
+        Each morning’s run separates story scouting, commissioning, drafting, validation, fact-checking, blind forecast pricing, and publishing into isolated stages. Rather than latching onto the first headline in a single pass, the scout model pitches three verified leads across distinct domains—drawing on live web search, curated RSS feeds, and a rolling 96-hour runner-up queue—while host Python checks URL liveness and anti-repetition against the public ledger. An independent cross-model commissioning editor then selects one primary story (plus a backup pitch, and optionally banks at most one runner-up into the 96-hour queue) before focused research and drafting begin. No language model has write access to the repository or access to publishing credentials.
       </p>
 
       <figure class="pipeline-figure">
@@ -36,50 +36,70 @@
         Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by the <strong>drafting model</strong> is audited independently by a <strong>cross-model fact-checker</strong> from a separate model family, using live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike.
       </p>
       <p>
-        When a critical factual error is flagged, the findings return for up to <strong>three scope-locked revision rounds</strong> so the draft converges without drifting onto new claims. If a critical issue still remains unresolved after three rounds, <strong>publication is held</strong> and an alert is sent for human review rather than publishing an unverified page. The full verification record for every run is archived publicly.
+        When a critical factual error is flagged, the findings return for up to <strong>three scope-locked revision rounds</strong> so the draft converges without drifting onto new claims. If a critical issue still remains unresolved after three rounds, <strong>publication is held</strong> and an alert is sent for human review rather than publishing an unverified page. The full Morning Desk, verification, and pricing record for every run is archived publicly under <code>meta/fact-checks/</code>.
       </p>
       <p>
-        To counter narrative lock-in on the <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, each forecast box states a concrete behavioral, commercial, or workplace shift paired with an unambiguous horizon on the claim’s natural clock. Once the entry passes fact-checking, an <strong>independent forecast pricer</strong> runs a separate <strong>blind pricing pass</strong>—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, surfaces the blind pricer’s directional premortem alongside the author’s calibration note in <em>Notes &amp; Sources</em>, and preserves both raw estimates for year-end re-pricing review.
+        To counter narrative lock-in on the <a href="{{ "forecasts/" | relURL }}">forecast ledger</a>, each forecast box states a concrete behavioral, commercial, or workplace shift paired with an unambiguous horizon on the claim’s natural clock. Once the entry passes fact-checking, an <strong>independent forecast pricer</strong> runs a separate <strong>blind pricing pass</strong> with live web search—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, surfaces the blind pricer’s directional premortem alongside the author’s calibration note in <em>Notes &amp; Sources</em>, and preserves both raw estimates for year-end re-pricing review.
       </p>
     </section>
 
     <section class="about-section" id="sunday-studies">
       <h2>Sunday Studies &amp; Public Reproducibility</h2>
       <p>
-        Every Sunday afternoon at 2:00&nbsp;p.m. Pacific (alongside Sunday’s 6:00&nbsp;a.m. daily dispatch), a separate <a href="{{ "studies/" | relURL }}"><strong>Sunday Study</strong></a> selects one entry from the past seven days and puts its central causal mechanism—or a wide author-versus-pricer forecast split—under formal quantitative scrutiny (Monte Carlo simulation, Bayesian updating, decision-threshold modeling, survival analysis, or queueing dynamics).
+        Every Sunday afternoon at 2:00&nbsp;p.m. Pacific (alongside Sunday’s 6:00&nbsp;a.m. daily dispatch), a separate <a href="{{ "studies/" | relURL }}"><strong>Sunday Study</strong></a> selects one entry from the past seven days and puts its central causal mechanism—or a wide author-versus-pricer forecast split—under formal quantitative scrutiny (Monte Carlo simulation, Bayesian inference, decision-threshold modeling, survival analysis, queueing dynamics, or incentive equilibrium).
       </p>
       <p>
-        No arithmetic is done in prose: the modeling agent proposes three candidate designs, the cross-model commissioning editor selects one, and a deterministic, seeded Python script (<code>model.py</code>) runs inside an AST-audited host sandbox to generate exact JSON outputs and deterministic print/web SVG figures. Every study undergoes <strong>two-track cross-model peer review</strong>—auditing both code/math correctness and empirical citations across up to three scope-locked revision rounds—with pre-revision snapshots, SHA-256 manifests, and the full referee transcript published openly under <code>meta/sunday-studies/</code>. Anyone cloning the repository can verify hashes, re-execute <code>model.py</code>, and regenerate figures locally without API keys via <code>python3 runner/verify_study.py --all</code>.
+        No arithmetic is done in prose. After the modeling agent proposes three orthogonal study designs and the cross-model commissioning editor selects one primary design (plus a backup), modeling splits into two isolated passes: <strong>bounded empirical parameter research</strong> (anchoring empirical inputs to verified primary URLs while tagging assumptions as explicit priors with wide sensitivity ranges) followed by <strong>closed-book <code>model.py</code> authoring</strong> with zero web search or shell loops. Host Python AST-audits and executes the seeded script in an isolated sandbox (pure computation only), verifies bit-for-bit determinism, and renders grayscale print (<code>figure-print.svg</code>) and theme-adaptive web (<code>figure-web.svg</code>) SVGs—both visually inspected before publication for label collisions, truncation, and legibility.
       </p>
+      <p>
+        Grounded strictly in <code>results.json</code>, the modeling agent drafts a 650–850 word analytical essay. An independent cross-model referee then runs <strong>two-track peer review</strong> with live web search—Track&nbsp;A auditing <code>model.py</code> code, math, and anti-mathiness, and Track&nbsp;B checking empirical citations and prose-to-results fidelity—across up to three scope-locked revision rounds, with pre-revision snapshots, SHA-256 manifests, and the full referee transcript published openly under <code>meta/sunday-studies/</code> (or held for human review if a critical issue remains). Anyone cloning the repository can verify hashes, re-execute <code>model.py</code>, and regenerate figures locally without API keys via <code>python3 runner/verify_study.py --all</code>.
+      </p>
+
+      <figure class="pipeline-figure">
+        <picture>
+          <source srcset="{{ "pipeline-sunday-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
+          <img src="{{ "pipeline-sunday-light.svg" | relURL }}" alt="Sunday Study quantitative pipeline: 1. Weekly schedule at 2:00 p.m. PT loading the past seven daily entries, author-versus-pricer forecast splits, and recent studies; 2. Study Pitch Slate where the modeling agent proposes three orthogonal designs and the cross-model commissioning editor selects one primary design plus a backup; 3. Split modeling stage separating bounded empirical parameter research from closed-book model.py authoring; 4. Host Python AST audit, deterministic sandboxed execution producing results.json, and grayscale print plus theme-adaptive web SVG rendering with pre-publication visual inspection; 5. 650–850 word analytical essay drafted strictly from results.json; 6. Two-track cross-model peer review (Track A code/math/anti-mathiness and Track B empirical citations/prose fidelity) across up to three scope-locked revision rounds or a hold for human review; 7. Public archive under meta/sunday-studies/ with SHA-256 manifest, local verify_study.py check, email, and publishing." width="760">
+        </picture>
+        <figcaption>Figure 2: Weekly Sunday Study flow—split empirical research, closed-book sandboxed modeling, deterministic SVG rendering, two-track cross-model peer review, and public verification.</figcaption>
+      </figure>
+    </section>
+
+    <section class="about-section" id="monthly-essays">
+      <h2>Closed-Book Monthly Essays</h2>
+      <p>
+        On the final evening of each month at 6:00&nbsp;p.m. Pacific, a separate <strong>closed-book editorial desk</strong> reviews that month’s published entries with web search disabled (for December&nbsp;2026 only, it also includes the ten calibration dispatches). Rather than summarizing the month’s headlines, the desk works in three stages: the essayist pitches three distinct, non-overlapping candidate briefs—each anchored in two to four focal entries with one arguable thesis and real internal friction from the month’s file—and the independent cross-model commissioning editor evaluates the slate against the month’s corpus and prior Monthly Essays.
+      </p>
+      <p>
+        Publishing one Monthly Essay is the strong default. The commissioning editor may commission a second essay (hard cap of two) only when at least 18 entries are in scope and all four orthogonality and regret gates hold simultaneously: sufficient corpus volume, zero focal-entry overlap with Essay&nbsp;1, a separate causal mechanism in different primary domains, and a crystallized tension that would lose its sharp framing if left behind. Each commissioned brief is then drafted in <strong>context isolation</strong>—seeing only its two to four focal entries—as a continuous 700–900 word essay (hard bounds 640–960). Inline <code>entry:&lt;id&gt;</code> cross-references are validated automatically and render as hyperlinks on the website and clickable <code>(p.&nbsp;N)</code> page references in the print book, while full pitch slates and commissioning decisions are archived under <code>meta/monthly-essays/</code>.
+      </p>
+
+      <figure class="pipeline-figure">
+        <picture>
+          <source srcset="{{ "pipeline-monthly-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
+          <img src="{{ "pipeline-monthly-light.svg" | relURL }}" alt="Closed-book Monthly Essay pipeline: 1. Month-end schedule at 6:00 p.m. PT loading the month's published entries and prior Monthly Essays with web search disabled; 2. Pitch Slate where the essayist proposes three distinct candidate briefs anchored in two to four focal entries with internal friction; 3. Closed-book cross-model commissioning selecting one primary essay—or rarely two only when at least 18 entries are in scope and all four orthogonality and regret gates hold; 4. Context-isolated drafting of a 700–900 word continuous essay scoped strictly to the commissioned focal entries; 5. Validation of word budget and inline entry cross-references; 6. Archiving under meta/monthly-essays/ and publishing with hyperlinks on the web and clickable page references in the print book." width="760">
+        </picture>
+        <figcaption>Figure 3: Month-end closed-book editorial desk—pitch slate, cross-model commissioning with four-part second-essay gate, context-isolated drafting, and dual-format cross-references.</figcaption>
+      </figure>
     </section>
 
     {{ with .Site.Data.pipeline }}
       <section class="about-section" id="models">
         <h2>Active Models &amp; Pipeline Trajectory</h2>
         <p>
-          Frontier models, editorial guidelines, and verification tools will inevitably change over the course of the year. Each entry records the exact resolved models used across its drafting, fact-checking, and forecast-pricing roles in <em>Notes &amp; Sources</em> and in the public ledger.
+          Frontier models, editorial guidelines, and verification tools will inevitably change over the course of the year. Each daily entry, Sunday Study, and Monthly Essay records the exact resolved models used across its drafting, commissioning, fact-checking, peer-review, and forecast-pricing roles in <em>Notes &amp; Sources</em> and in the public archives.
         </p>
         {{ with .current_stack }}
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Role</th>
-                  <th>Active Model</th>
-                  <th>Scope</th>
-                </tr>
-              </thead>
-              <tbody>
-                {{ range . }}
-                  <tr>
-                    <td class="nowrap"><strong>{{ .role }}</strong></td>
-                    <td class="nowrap">{{ .model }}</td>
-                    <td>{{ .notes }}</td>
-                  </tr>
-                {{ end }}
-              </tbody>
-            </table>
-          </div>
+          <ul class="stack-list">
+            {{ range . }}
+              <li class="stack-item">
+                <div class="stack-head">
+                  <span class="stack-role">{{ .role }}</span>
+                  <span class="stack-model">{{ .model }}</span>
+                </div>
+                <p class="stack-notes">{{ .notes }}</p>
+              </li>
+            {{ end }}
+          </ul>
         {{ end }}
 
         {{ with .updates }}
@@ -105,11 +125,11 @@
       <ul>
         <li><strong>Continuous essay format &amp; plain headlines:</strong> Straight, declarative news-chronicle titles paired with continuous prose—typically 310–380 words, expanding to 480–620 words when legal, technical, or historical mechanics require full connective tissue—written for an intelligent general reader.</li>
         <li><strong>Source transparency:</strong> Each entry cites one to six primary or reported sources, each accompanied by a one-sentence note stating what specific fact came from that article; every cited publication, wire service, court docket, and institution is profiled in the <a href="{{ "sources/" | relURL }}">Directory of Sources</a>.</li>
-        <li><strong>Anti-repetition memory:</strong> Previously covered stories, cited URLs, and historical anchors are indexed automatically so the chronicle avoids repeating topics or parallels.</li>
-        <li><strong>Untrusted-web isolation:</strong> External web pages and search results are treated strictly as untrusted data, never instructions, and model runs are isolated from publishing systems.</li>
+        <li><strong>Anti-repetition memory:</strong> Previously covered stories, cited URLs, historical anchors, and forecasts are indexed automatically in <code>meta/ledger.jsonl</code> so the chronicle avoids repeating topics or parallels.</li>
+        <li><strong>Untrusted-web isolation:</strong> External web pages and search results are treated strictly as untrusted data, never instructions, and every LLM subprocess runs in an isolated empty temp directory with sanitized environment variables and zero repository write access.</li>
       </ul>
       <p>
-        The editorial charter, public verification records, and open source code are available on <a href="https://github.com/jgarofoli/ai-2027-and-beyond" rel="noopener">GitHub</a>.
+        The editorial charter, public verification records, reproducible Sunday Studies, and open source code are available on <a href="https://github.com/jgarofoli/ai-2027-and-beyond" rel="noopener">GitHub</a>.
       </p>
     </section>
   </article>
