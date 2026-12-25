@@ -9,15 +9,16 @@ See [`CHARTER.md`](CHARTER.md) for editorial voice, word budgets, endnote rules,
 ## Structure
 
 - `entries/YYYY/YYYY-MM-DD.md` — One time-capsule file per day (continuous essay + forecast + endnotes).
-- `entries/syntheses/YYYY-MM.md` — Closed-book monthly horizontal syntheses published on the last day of each month with inline `entry:<id>` cross-references.
-- `entries/2026-bakeoff/` — Ten calibration dispatches + closed-book horizontal synthesis.
+- `entries/essays/YYYY-MM[-2].md` — Closed-book Monthly Essays published on the last evening of each month with inline `entry:<id>` cross-references.
+- `entries/2026-bakeoff/` — Ten calibration dispatches + closed-book Closing Essay.
 - `notebook/threads.md` — Ongoing storylines watched across the year.
 - `notebook/echo-bank.md` — Banked historical analogies/contrasts for future days.
 - `meta/ledger.jsonl` — Anti-repetition index + forecasts ledger.
 - `meta/sources-directory.yaml` — Directory profiles for cited publications, wire services, courts, and institutions.
-- `meta/fact-checks/` — Public cross-model verification logs.
-- `runner/daily.py` — Isolated `agy` + `claude` daily runner, host-side validator, 3-round fact-check loop, and hold/alert handler.
-- `runner/monthly.py` — Closed-book monthly horizontal synthesis generator (end-of-month post with cross-linked references).
+- `meta/fact-checks/` — Public cross-model verification and blind forecast-pricing logs.
+- `meta/monthly-essays/` — Monthly Essay pitch slates, Opus commissioning decisions, and model provenance logs.
+- `runner/daily.py` — Isolated `agy` + `claude` daily runner, host-side validator, 3-round fact-check loop, blind forecast pricer, and hold/alert handler.
+- `runner/monthly.py` — 3-step closed-book Monthly Essay generator (pitch slate → Opus commissioning → context-isolated drafting).
 - `runner/notify.py` — Daily Resend email sender and operational alert sender.
 - `site/` — Hugo static site pipeline (with `justif` Knuth-Plass justification) deployed to GitHub Pages.
 - `book/` — 6 × 9 US trade paperback Typst pipeline (matching `verbose-garbanzo` & `areyouelectronic`).
@@ -32,9 +33,10 @@ python3 runner/daily.py --dry-run
 # Generate today's entry without committing or emailing (calibration)
 python3 runner/daily.py --no-commit --no-email --overwrite
 
-# Preview or generate a monthly horizontal synthesis
+# Preview or generate a closed-book Monthly Essay
 python3 runner/monthly.py --month 2026-12 --dry-run
 python3 runner/monthly.py --month 2026-12 --no-commit
+python3 runner/monthly.py --month 2026-12 --bakeoff-only --overwrite --no-commit
 
 # Build the Typst print PDF
 ./book/build.sh

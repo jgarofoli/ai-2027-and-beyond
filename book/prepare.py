@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 import yaml
@@ -336,39 +336,65 @@ def _build_sources_directory(entries: List[Dict[str, Any]]) -> List[Dict[str, An
     return rows
 
 
+def _parse_monthly_essay_md(md_path: Path, default_subtitle: str, toc_label: str, label_id: str) -> Optional[Dict[str, Any]]:
+    raw = md_path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.DOTALL)
+    if not m:
+        return None
+    sfm = yaml.safe_load(m.group(1)) or {}
+    sbody = m.group(2).strip()
+    raw_paras = [p.strip() for p in re.split(r"\n\s*\n", sbody) if p.strip()]
+    subtitle_src = str(sfm.get("subtitle") or sfm.get("dateline") or default_subtitle)
+    model_lbl = str(sfm.get("model_label", "")).strip()
+    editor_lbl = str(sfm.get("editor_model_label", "")).strip()
+    attr_parts = []
+    if model_lbl:
+        attr_parts.append(f"Drafted by {model_lbl}")
+    if editor_lbl:
+        attr_parts.append(f"Commissioned by {editor_lbl}")
+    return {
+        "id": label_id,
+        "toc_label": toc_label,
+        "title": _smart_quotes(str(sfm.get("title", "Monthly Essay"))),
+        "subtitle": _smart_quotes(subtitle_src),
+        "summary": _smart_quotes(str(sfm.get("summary", ""))),
+        "model_label": model_lbl,
+        "editor_model_label": editor_lbl,
+        "models_attribution": " · ".join(attr_parts),
+        "paras": [_strip_entry_links(p) for p in raw_paras],
+        "para_runs": [_parse_linked_para(p) for p in raw_paras],
+    }
+
+
 def main() -> None:
     book_cfg = yaml.safe_load((BOOK_DIR / "config.yaml").read_text(encoding="utf-8"))
     app_cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
 
     year = int(book_cfg["year"])
+    include_monthly_essays = bool(book_cfg.get("include_monthly_essays", True))
     entries_dir = REPO_ROOT / "entries" / str(year)
     md_files = sorted(entries_dir.glob("*.md")) if entries_dir.exists() else []
     entries = [_parse_entry_md(p, is_bakeoff=False) for p in md_files]
 
     bakeoff_dir = REPO_ROOT / "entries" / f"{year}-bakeoff"
     bakeoff_files = sorted(
-        p for p in bakeoff_dir.glob("*.md") if p.name != "synthesis.md"
+        p for p in bakeoff_dir.glob("*.md") if p.name not in {"essay.md", "synthesis.md"}
     ) if bakeoff_dir.exists() else []
     bakeoff_entries = [_parse_entry_md(p, is_bakeoff=True) for p in bakeoff_files]
 
-    bakeoff_synthesis = None
-    synth_path = bakeoff_dir / "synthesis.md"
-    if synth_path.exists():
-        sraw = synth_path.read_text(encoding="utf-8")
-        sm = re.match(r"^---\n(.*?)\n---\n(.*)$", sraw, re.DOTALL)
-        if sm:
-            sfm = yaml.safe_load(sm.group(1)) or {}
-            sbody = sm.group(2).strip()
-            raw_paras = [p.strip() for p in re.split(r"\n\s*\n", sbody) if p.strip()]
-            bakeoff_synthesis = {
-                "title": _smart_quotes(str(sfm.get("title", "Synthesis"))),
-                "subtitle": _smart_quotes(str(sfm.get("subtitle", "Horizontal Synthesis"))),
-                "summary": _smart_quotes(str(sfm.get("summary", ""))),
-                "model_label": str(sfm.get("model_label", "")),
-                "paras": [_strip_entry_links(p) for p in raw_paras],
-                "para_runs": [_parse_linked_para(p) for p in raw_paras],
-            }
+    bakeoff_essay = None
+    cal_essay_path = bakeoff_dir / "essay.md"
+    if not cal_essay_path.exists():
+        cal_essay_path = bakeoff_dir / "synthesis.md"
+    if cal_essay_path.exists():
+        bakeoff_essay = _parse_monthly_essay_md(
+            cal_essay_path,
+            default_subtitle="Closing Essay · Ten Dispatches",
+            toc_label="Closing essay",
+            label_id="bakeoff-essay",
+        )
 
+    essays_dir = REPO_ROOT / "entries" / "essays"
     months_map: Dict[int, List[Dict[str, Any]]] = {}
     for e in entries:
         months_map.setdefault(e["month"], []).append(e)
@@ -376,11 +402,31 @@ def main() -> None:
     months = []
     for m_num in sorted(months_map.keys()):
         m_entries = months_map[m_num]
+        ym = f"{year}-{m_num:02d}"
+        m_essays: List[Dict[str, Any]] = []
+        if include_monthly_essays and essays_dir.exists():
+            candidates = sorted(
+                p for p in essays_dir.glob(f"{ym}*.md")
+                if re.fullmatch(rf"{re.escape(ym)}(?:-\d+)?", p.stem)
+            )
+            total_m = len(candidates)
+            for idx, ep in enumerate(candidates, start=1):
+                toc_lbl = "Monthly essay" if total_m == 1 else f"Essay {'I' if idx == 1 else ('II' if idx == 2 else str(idx))}"
+                parsed_me = _parse_monthly_essay_md(
+                    ep,
+                    default_subtitle=f"{MONTH_NAMES[m_num]} {year} · Monthly Essay",
+                    toc_label=toc_lbl,
+                    label_id=f"essay-{ep.stem}",
+                )
+                if parsed_me:
+                    m_essays.append(parsed_me)
+
         months.append({
             "month": m_num,
             "name": MONTH_NAMES[m_num],
             "count": len(m_entries),
             "entries": m_entries,
+            "essays": m_essays,
         })
 
     all_entries = entries + bakeoff_entries
@@ -408,7 +454,8 @@ def main() -> None:
         "months": months,
         "entries": entries,
         "bakeoff_entries": bakeoff_entries,
-        "bakeoff_synthesis": bakeoff_synthesis,
+        "bakeoff_essay": bakeoff_essay,
+        "bakeoff_synthesis": bakeoff_essay,
         "all_entries": all_entries,
         "domains_index": domains_index,
         "sources_directory": sources_directory,

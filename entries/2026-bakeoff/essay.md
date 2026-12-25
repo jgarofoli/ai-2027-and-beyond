@@ -1,6 +1,6 @@
 ---
 title: "Liability waivers and ten-year budgets outlast brittle tests of human authorship"
-subtitle: "Afterword · Ten Dispatches"
+subtitle: "Closing Essay · Ten Dispatches"
 summary: "December’s dispatches separate transient defenses against machine-written prose from durable shifts locked in by bank disclaimers, ten-year municipal contracts, power-grid shortfalls, and local land-use vetoes."
 word_count: 550
 model: "gemini-4-neon-high"

@@ -10,7 +10,7 @@ An AI-generated daily chronicle of how artificial intelligence is reshaping huma
 3. Runs an independent cross-model fact-check via `claude` (Claude Opus 5.6, medium effort) with live web search across the essay body, footnote gloss, and endnotes—looping up to 3 scope-locked revision rounds on critical issues, or holding publication in `logs/held/YYYY-MM-DD.json` with an alert email for human review (resolved via `.agents/skills/resolve-held-entry/SKILL.md`).
 4. Writes `entries/YYYY/YYYY-MM-DD.md`, archives the verification record under `meta/fact-checks/`, updates `meta/ledger.jsonl` and `notebook/` (`threads.md`, `echo-bank.md`), emails the day's entry via Resend (`runner/notify.py`), and commits/pushes to git (which triggers the Hugo site build/deploy).
 
-On the last day of each month at 18:00 Pacific, a second systemd timer runs `runner/monthly.py`, which produces a closed-book horizontal synthesis in `entries/syntheses/YYYY-MM.md` (no web search; inline `[label](entry:<id>)` cross-references that render as hyperlinks on the site and clickable `(p. N)` page references in the print book) and commits/pushes it as a site/RSS post. For `2026-12` only, it includes both December daily entries and the ten calibration dispatches; from `2027-01` onward it covers that month's entries only.
+On the last day of each month at 18:00 Pacific, a second systemd timer runs `runner/monthly.py`, which runs a 3-step closed-book editorial desk (`agy` pitches 3 candidate briefs → `claude` Opus commissions 1, or rarely 2 under a strict 4-part orthogonality gate → `agy` drafts a context-isolated 700–900 word essay anchored in 2–4 focal entries) into `entries/essays/YYYY-MM[-2].md` and `meta/monthly-essays/YYYY-MM.json` (no web search; inline `[label](entry:<id>)` cross-references that render as hyperlinks on the site and clickable `(p. N)` page references in the print book) and commits/pushes it as a site/RSS post. For `2026-12` only, it includes both December daily entries and the ten calibration dispatches; from `2027-01` onward it covers that month's entries only.
 
 At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch US trade paperback PDF via Typst (`book/prepare.py` → `book/template.typ`), and `./site/build.sh` builds the Hugo static site (`site/prepare.py` → `site/public/`).
 
@@ -18,16 +18,17 @@ At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch U
 
 - `CHARTER.md` — Editorial voice (*Economist* style), plain news-chronicle titles, continuous essay format, word budgets, endnote & footnote gloss rules, and security rules.
 - `entry-schema.json` — Strict JSON schema enforced on the daily LLM output (`essay`, `sources` 1–6 with `note`, `forecast`, `historical_note`, `calibration_note`, optional `extra_note` & `gloss`).
-- `config.json` — Active drafting model (`gemini-4-neon-high`), fact-check settings (`claude` Opus, `max_rounds: 3`), word budgets, domain list, email/git settings, timezone (`America/Los_Angeles`).
-- `runner/daily.py` — Prompt builder, isolated `agy` & `claude` subprocess runners, redirect unwrapper, validator, 3-round fact-check mediator, hold/alert handler, Markdown/ledger/notebook writer, git commit/push.
-- `runner/monthly.py` — Closed-book monthly horizontal synthesis generator writing `entries/syntheses/YYYY-MM.md` with validated `entry:<id>` cross-references.
+- `config.json` — Active drafting model (`gemini-4-neon-high`), fact-check, blind forecast-pricing, and Monthly Essay commissioning settings (`claude` Opus), word budgets, domain list, email/git settings, timezone (`America/Los_Angeles`).
+- `runner/daily.py` — Prompt builder, isolated `agy` & `claude` subprocess runners, redirect unwrapper, validator, 3-round fact-check mediator, blind forecast pricer, hold/alert handler, Markdown/ledger/notebook writer, git commit/push.
+- `runner/monthly.py` — 3-step closed-book Monthly Essay generator (pitch slate → Opus commissioning → context-isolated drafting) writing `entries/essays/YYYY-MM[-2].md` and `meta/monthly-essays/YYYY-MM.json` with validated `entry:<id>` cross-references.
 - `runner/notify.py` — Daily HTML/plain-text Resend email renderer and operational alert sender.
 - `book/prepare.py`, `book/template.typ`, `book/config.yaml` — Typst 6 × 9 print book pipeline.
 - `site/prepare.py`, `site/layouts/`, `site/static/` — Hugo static site pipeline (uses `justif@0.10.0` for Knuth-Plass justification).
 - `meta/ledger.jsonl` — Machine-readable anti-repetition index of covered topics, URLs, historical anchors, and forecasts.
 - `meta/sources-directory.yaml` — Directory metadata for every cited publication, wire service, court docket, and institution.
-- `meta/fact-checks/` — Public cross-model verification logs.
-- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, monthly synthesis, deferred multi-model rotation, year-end index, model/pipeline trajectory).
+- `meta/fact-checks/` — Public cross-model verification and blind forecast-pricing logs.
+- `meta/monthly-essays/` — Monthly Essay pitch slates, Opus commissioning decisions, and model provenance logs.
+- `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, Monthly Essay design, deferred multi-model rotation, year-end index, model/pipeline trajectory).
 - `entries/updates/` — Manually triggered structured update posts logging model switches, editorial/charter revisions, skill additions, and pipeline upgrades (ingested into the Hugo stream and `/about/`).
 - `.agents/skills/resolve-held-entry/SKILL.md` — Runbook for inspecting and resolving a held daily entry in `logs/held/YYYY-MM-DD.json`.
 - `.agents/skills/publish-update/SKILL.md` — Runbook for drafting and publishing structured model, editorial, skill, and pipeline update posts in `entries/updates/`.
@@ -49,9 +50,10 @@ python3 runner/daily.py --dry-run
 # Generate today's entry locally without emailing or committing
 python3 runner/daily.py --no-commit --no-email --overwrite
 
-# Preview or generate a monthly horizontal synthesis
+# Preview or generate a closed-book Monthly Essay
 python3 runner/monthly.py --month 2026-12 --dry-run
 python3 runner/monthly.py --month 2026-12 --no-commit
+python3 runner/monthly.py --month 2026-12 --bakeoff-only --overwrite --no-commit
 
 # Build the Typst 6x9 print book PDF
 ./book/build.sh

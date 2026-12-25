@@ -50,7 +50,7 @@ significance: major               # major | minor (metadata for year-end book tr
 authored_by: ai-assisted          # ai-assisted | human
 author_model_label: "<Model>"     # Omit when authored_by is human
 changes:
-  - role: drafter                 # drafter | fact_checker | pricer | synthesizer | charter | editorial | skill | pipeline | site | book
+  - role: drafter                 # drafter | fact_checker | pricer | essayist | monthly_editor | charter | editorial | skill | pipeline | site | book
     from: "Previous state or model"   # Optional when adding a brand-new capability
     to: "New state or model"          # Or use `note: "..."` for non-A->B changes
 summary: "One crisp sentence for the archive index and /about/ trajectory log."

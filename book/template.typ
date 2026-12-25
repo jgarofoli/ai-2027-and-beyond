@@ -197,6 +197,23 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
       )
     ]
   ]
+  #for me in m.essays [
+    #block(below: 8.5pt, above: 3pt, breakable: false)[
+      #grid(
+        columns: (5.6em, 1fr, auto),
+        column-gutter: 8pt,
+        text(size: 8.0pt, style: "italic", fill: ink-muted, me.toc_label),
+        [
+          #text(size: 8.8pt, style: "italic", me.title)
+          #if me.summary != "" [
+            #v(2pt)
+            #text(size: 7.6pt, style: "italic", fill: ink-muted, me.summary)
+          ]
+        ],
+        context align(right, text(size: 8.8pt, section-page(label("sec-" + me.id)))),
+      )
+    ]
+  ]
 ]
 
 #if data.bakeoff_entries.len() > 0 [
@@ -224,14 +241,14 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
       )
     ]
   ]
-  #if data.bakeoff_synthesis != none [
+  #if data.bakeoff_essay != none [
     #block(below: 7pt, above: 4pt, breakable: false)[
       #grid(
         columns: (5.6em, 1fr, auto),
         column-gutter: 8pt,
-        text(size: 8.0pt, style: "italic", fill: ink-muted, "Afterword"),
-        text(size: 8.8pt, style: "italic", data.bakeoff_synthesis.title),
-        context align(right, text(size: 8.8pt, section-page(<sec-bakeoff-synthesis>))),
+        text(size: 8.0pt, style: "italic", fill: ink-muted, data.bakeoff_essay.toc_label),
+        text(size: 8.8pt, style: "italic", data.bakeoff_essay.title),
+        context align(right, text(size: 8.8pt, section-page(label("sec-" + data.bakeoff_essay.id)))),
       )
     ]
   ]
@@ -268,7 +285,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 
 *#meta.title* is an *AI-generated* daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00~a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
 
-Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. On the final evening of each month, a separate *closed-book horizontal synthesis* looks back across that month’s published entries—without web search—to trace cross-domain patterns, historical reversals, and second-order consequences. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
+Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. On the final evening of each month, a separate *closed-book monthly essay* steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
 
 #v(2pt)
 #text(size: 10pt, tracking: 0.05em, smallcaps("How the Daily Build Works"))
@@ -378,6 +395,31 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   ]
 }
 
+#let render-monthly-essay(me) = [
+  #pagebreak()
+  #metadata("sec-" + me.id) #label("sec-" + me.id)
+  #block(breakable: false, sticky: true, above: 2pt, below: 11pt)[
+    #text(size: 11pt, weight: "bold", fill: ink, me.title)
+    #v(2.5pt)
+    #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(me.subtitle))
+  ]
+  #for (i, runs) in me.para_runs.enumerate() {
+    if i > 0 { parbreak() }
+    for r in runs {
+      if r.type == "ref" {
+        r.text
+        context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
+      } else {
+        r.text
+      }
+    }
+  }
+  #if me.models_attribution != "" [
+    #v(8pt)
+    #text(size: 7.8pt, style: "italic", fill: ink-muted, me.models_attribution)
+  ]
+]
+
 #for m in data.months [
   // Month Opener (recto) + blank verso
   #cleardoublepage(weak: true)
@@ -401,10 +443,14 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   #for (idx, e) in m.entries.enumerate() [
     #render-entry(e, is-first: idx == 0)
   ]
+
+  #for me in m.essays [
+    #render-monthly-essay(me)
+  ]
 ]
 
 #if data.bakeoff_entries.len() > 0 [
-  // Complete Calibration Chapter: Ten Dispatches + Horizontal Synthesis
+  // Complete Calibration Chapter: Ten Dispatches + Closing Essay
   #cleardoublepage(weak: true)
   #metadata("bakeoff-opener") <display-page>
   #v(2.0in)
@@ -419,7 +465,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
       #set text(size: 9pt, style: "italic", fill: ink-muted)
       #set par(justify: false, leading: 0.58em)
       #align(center)[
-        Ten continuous-essay dispatches drafted in the revised format by Gemini~4~Neon and independently fact-checked by Claude~Opus~5.6, followed by a closed-book horizontal synthesis.
+        Ten continuous-essay dispatches drafted in the revised format by Gemini~4~Neon and independently fact-checked by Claude~Opus~5.6, followed by a closed-book essay.
       ]
     ]
   ]
@@ -433,25 +479,8 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
     #render-entry(e, is-first: idx == 0)
   ]
 
-  #if data.bakeoff_synthesis != none [
-    #pagebreak()
-    #metadata("sec-bakeoff-synthesis") <sec-bakeoff-synthesis>
-    #block(breakable: false, sticky: true, above: 2pt, below: 11pt)[
-      #text(size: 11pt, weight: "bold", fill: ink, data.bakeoff_synthesis.title)
-      #v(2.5pt)
-      #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(data.bakeoff_synthesis.subtitle))
-    ]
-    #for (i, runs) in data.bakeoff_synthesis.para_runs.enumerate() {
-      if i > 0 { parbreak() }
-      for r in runs {
-        if r.type == "ref" {
-          r.text
-          context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
-        } else {
-          r.text
-        }
-      }
-    }
+  #if data.bakeoff_essay != none [
+    #render-monthly-essay(data.bakeoff_essay)
   ]
 ]
 

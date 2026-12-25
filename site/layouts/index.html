@@ -27,6 +27,8 @@
           <p class="read-notes"><a href="{{ .RelPermalink }}#notes">Notes &amp; Sources &rarr;</a></p>
         {{ else if and .Params.is_update .Params.author_model_label }}
           <p class="update-meta-foot">Drafted with {{ .Params.author_model_label }}</p>
+        {{ else if and .Params.is_monthly_essay .Params.models_attribution }}
+          <p class="update-meta-foot">{{ .Params.models_attribution }}</p>
         {{ end }}
       </article>
     {{ end }}

@@ -24,6 +24,8 @@
 
     {{ if and .Params.is_update .Params.author_model_label }}
       <p class="update-meta-foot">Drafted with {{ .Params.author_model_label }}</p>
+    {{ else if and .Params.is_monthly_essay .Params.models_attribution }}
+      <p class="update-meta-foot">{{ .Params.models_attribution }}</p>
     {{ end }}
 
     {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.premortem_note .Params.extra_note }}

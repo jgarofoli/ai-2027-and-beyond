@@ -35,7 +35,9 @@ ROLE_LABELS = {
     "drafter": "Drafting",
     "fact_checker": "Fact-Checking",
     "pricer": "Forecast Pricing",
-    "synthesizer": "Monthly Synthesis",
+    "essayist": "Monthly Essay",
+    "monthly_editor": "Monthly Essay Editor",
+    "synthesizer": "Monthly Essay",
     "charter": "Editorial Charter",
     "editorial": "Editorial",
     "skill": "Skill",
@@ -281,11 +283,22 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             "notes": "Independent outside-view pricing combined with the author estimate in log-odds.",
         },
         {
-            "role": "Monthly Synthesis",
+            "role": "Monthly Essay",
             "model": drafter_label or drafter_cfg,
-            "notes": "Closed-book horizontal essay tracing cross-domain seams on the final evening of each month.",
+            "notes": "Closed-book month-end column developing one non-obvious argument across 2–4 entries, selected from a three-pitch slate by the independent critic model.",
         },
     ]
+
+
+def _format_monthly_attribution(sfm: Dict[str, Any]) -> str:
+    author_lbl = str(sfm.get("model_label", "")).strip()
+    editor_lbl = str(sfm.get("editor_model_label", "")).strip()
+    parts: List[str] = []
+    if author_lbl:
+        parts.append(f"Drafted by {author_lbl}")
+    if editor_lbl:
+        parts.append(f"Commissioned by {editor_lbl}")
+    return " · ".join(parts)
 
 
 def main() -> None:
@@ -351,15 +364,17 @@ def main() -> None:
     # Section index for /entries/
     _write_hugo_page(
         CONTENT_DIR / "entries" / "_index.md",
-        {"title": "Daily Chronicle", "description": "Chronological archive of daily entries, monthly syntheses, and pipeline updates."},
+        {"title": "Daily Chronicle", "description": "Chronological archive of daily entries, monthly essays, and pipeline updates."},
         "",
     )
 
-    # 2. Load Calibration Chapter ("Ten Dispatches" + Synthesis) into /calibration/ (kept out of main RSS)
+    # 2. Load Calibration Chapter ("Ten Dispatches" + Closing Essay) into /calibration/ (kept out of main RSS)
     cal_dir = entries_root / "2026-bakeoff"
     cal_entries: List[Dict[str, Any]] = []
     if cal_dir.exists():
-        for md_path in sorted(p for p in cal_dir.glob("*.md") if p.name != "synthesis.md"):
+        for md_path in sorted(
+            p for p in cal_dir.glob("*.md") if p.name not in {"essay.md", "synthesis.md"}
+        ):
             cal_entries.append(book_prepare._parse_entry_md(md_path, is_bakeoff=True))
 
         for idx, e in enumerate(cal_entries, start=1):
@@ -397,10 +412,12 @@ def main() -> None:
             }
             _write_hugo_page(CONTENT_DIR / "calibration" / f"dispatch-{idx:02d}.md", fm, body_html)
 
-        synth_path = cal_dir / "synthesis.md"
-        if synth_path.exists():
+        cal_essay_path = cal_dir / "essay.md"
+        if not cal_essay_path.exists():
+            cal_essay_path = cal_dir / "synthesis.md"
+        if cal_essay_path.exists():
             import yaml
-            sraw = synth_path.read_text(encoding="utf-8")
+            sraw = cal_essay_path.read_text(encoding="utf-8")
             sm = re.match(r"^---\n(.*?)\n---\n(.*)$", sraw, re.DOTALL)
             if sm:
                 sfm = yaml.safe_load(sm.group(1)) or {}
@@ -411,26 +428,28 @@ def main() -> None:
                     if p.strip()
                 ]
                 _write_hugo_page(
-                    CONTENT_DIR / "calibration" / "synthesis.md",
+                    CONTENT_DIR / "calibration" / "essay.md",
                     {
-                        "title": book_prepare._smart_quotes(str(sfm.get("title", "Horizontal Synthesis"))),
+                        "title": book_prepare._smart_quotes(str(sfm.get("title", "Closing Essay"))),
                         "date": "2026-12-23T00:30:00-08:00",
                         "pub_day": "2026-12-23",
                         "weight": 99,
-                        "slug": "synthesis",
-                        "dateline": book_prepare._smart_quotes(str(sfm.get("subtitle", "Horizontal Synthesis · Ten Dispatches"))),
-                        "short_date": "Afterword",
+                        "slug": "essay",
+                        "aliases": ["/calibration/synthesis/"],
+                        "dateline": book_prepare._smart_quotes(str(sfm.get("subtitle", "Closing Essay · Ten Dispatches"))),
+                        "short_date": "Closing essay",
                         "summary": book_prepare._smart_quotes(
                             str(
                                 sfm.get(
                                     "summary",
-                                    "Closed-book horizontal synthesis across the Ten Dispatches.",
+                                    "Closed-book essay across the Ten Dispatches.",
                                 )
                             )
                         ),
                         "is_calibration": True,
-                        "is_synthesis": True,
+                        "is_monthly_essay": True,
                         "model_label": str(sfm.get("model_label", "")),
+                        "models_attribution": _format_monthly_attribution(sfm),
                         "authorship_label": "AI-generated",
                         "in_main_feed": False,
                     },
@@ -441,46 +460,59 @@ def main() -> None:
             CONTENT_DIR / "calibration" / "_index.md",
             {
                 "title": "Calibration: Ten Dispatches",
-                "description": "Ten continuous-essay dispatches drafted during the December 2026 calibration experiment, independently cross-model fact-checked, and closed with a horizontal synthesis.",
+                "description": "Ten continuous-essay dispatches drafted during the December 2026 calibration experiment, independently cross-model fact-checked, and closed with a closed-book essay.",
             },
             "",
         )
 
-    # 2b. Load monthly synthesis posts from entries/syntheses/YYYY-MM.md into /entries/
-    synth_dir = entries_root / "syntheses"
+    # 2b. Load Monthly Essay posts from entries/essays/YYYY-MM[-2].md (and legacy entries/syntheses/) into /entries/
+    monthly_files: List[Path] = []
+    for folder in ("essays", "syntheses"):
+        d = entries_root / folder
+        if d.exists():
+            monthly_files.extend(sorted(d.glob("*.md")))
+
     monthly_count = 0
-    if synth_dir.exists():
+    if monthly_files:
         import yaml
-        for md_path in sorted(synth_dir.glob("*.md")):
+        for md_path in monthly_files:
             sraw = md_path.read_text(encoding="utf-8")
             sm = re.match(r"^---\n(.*?)\n---\n(.*)$", sraw, re.DOTALL)
             if not sm:
                 continue
             sfm = yaml.safe_load(sm.group(1)) or {}
             sbody = sm.group(2).strip()
-            ym = str(sfm.get("month", md_path.stem)).strip()
+            stem_m = re.match(r"^(\d{4}-\d{2})(?:-(\d+))?$", md_path.stem)
+            ym = str(sfm.get("month", stem_m.group(1) if stem_m else md_path.stem)).strip()
+            essay_idx = int(sfm.get("essay_index", int(stem_m.group(2)) if (stem_m and stem_m.group(2)) else 1))
             pub_date = str(sfm.get("date", f"{ym}-28")).strip()
+            slug = f"{ym}-essay" if essay_idx == 1 else f"{ym}-essay-{essay_idx}"
+            minute_offset = max(0, min(55, (essay_idx - 1) * 5))
             paras = [
                 f"<p>{_render_linked_html(p.strip(), entry_links)}</p>"
                 for p in re.split(r"\n\s*\n", sbody)
                 if p.strip()
             ]
+            page_fm: Dict[str, Any] = {
+                "title": book_prepare._smart_quotes(str(sfm.get("title", f"{ym} Monthly Essay"))),
+                "date": f"{pub_date}T18:{minute_offset:02d}:00-08:00",
+                "pub_day": pub_date,
+                "slug": slug,
+                "dateline": book_prepare._smart_quotes(str(sfm.get("dateline", f"{ym} · Monthly Essay"))),
+                "short_date": book_prepare._smart_quotes(str(sfm.get("short_date", f"{ym} essay"))),
+                "domain_label": "Monthly Essay",
+                "summary": book_prepare._smart_quotes(str(sfm.get("summary", ""))),
+                "is_monthly_essay": True,
+                "model_label": str(sfm.get("model_label", "")),
+                "models_attribution": _format_monthly_attribution(sfm),
+                "authorship_label": "AI-generated",
+                "in_main_feed": True,
+            }
+            if essay_idx == 1:
+                page_fm["aliases"] = [f"/entries/{ym}-synthesis/"]
             _write_hugo_page(
-                CONTENT_DIR / "entries" / f"{ym}-synthesis.md",
-                {
-                    "title": book_prepare._smart_quotes(str(sfm.get("title", f"{ym} Synthesis"))),
-                    "date": f"{pub_date}T18:00:00-08:00",
-                    "pub_day": pub_date,
-                    "slug": f"{ym}-synthesis",
-                    "dateline": book_prepare._smart_quotes(str(sfm.get("dateline", f"{ym} · Monthly Synthesis"))),
-                    "short_date": book_prepare._smart_quotes(str(sfm.get("short_date", ym))),
-                    "domain_label": "Synthesis",
-                    "summary": book_prepare._smart_quotes(str(sfm.get("summary", ""))),
-                    "is_synthesis": True,
-                    "model_label": str(sfm.get("model_label", "")),
-                    "authorship_label": "AI-generated",
-                    "in_main_feed": True,
-                },
+                CONTENT_DIR / "entries" / f"{slug}.md",
+                page_fm,
                 "\n".join(paras),
             )
             monthly_count += 1
@@ -604,7 +636,7 @@ def main() -> None:
 
     print(
         f"Prepared Hugo site: {len(calendar_entries)} daily entries, "
-        f"{monthly_count} monthly syntheses, {len(update_records)} updates, "
+        f"{monthly_count} monthly essays, {len(update_records)} updates, "
         f"{len(cal_entries)} calibration dispatches, {len(sources_dir)} sources."
     )
 

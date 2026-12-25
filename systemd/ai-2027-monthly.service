@@ -1,5 +1,5 @@
 [Unit]
-Description=ai-2027-and-beyond monthly horizontal synthesis generator
+Description=ai-2027-and-beyond closed-book Monthly Essay generator
 After=network-online.target
 
 [Service]

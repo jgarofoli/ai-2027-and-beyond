@@ -21,6 +21,18 @@
     "effort": "medium",
     "web_search": true
   },
+  "monthly_essay": {
+    "editor_enabled": true,
+    "editor_provider": "claude",
+    "editor_model": "opus",
+    "editor_effort": "medium",
+    "min_entries_for_second": 18,
+    "max_essays": 2,
+    "target_min_words": 700,
+    "target_max_words": 900,
+    "min_words": 640,
+    "max_words": 960
+  },
   "print_timeout": "10m",
   "word_budget": {
     "one_page": {

@@ -1,5 +1,5 @@
 [Unit]
-Description=Run ai-2027-and-beyond monthly synthesis on the last day of each month at 18:00 local time
+Description=Run ai-2027-and-beyond Monthly Essay generator on the last day of each month at 18:00 local time
 
 [Timer]
 OnCalendar=*-*~01 18:00:00
