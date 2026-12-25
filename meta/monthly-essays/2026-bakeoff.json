@@ -1,0 +1,98 @@
+{
+  "month": "2026-12",
+  "scope": "bakeoff",
+  "entry_count": 10,
+  "generated_at": "2026-12-25T16:08:40Z",
+  "author_model": "gemini-4-neon-high",
+  "author_model_label": "Gemini 4 Neon (high)",
+  "editor_model": "claude-opus-5-6",
+  "editor_model_label": "Claude Opus 5.6 (medium)",
+  "pitch_elapsed_sec": 177.24,
+  "commission_elapsed_sec": 20.31,
+  "pitch_slate": [
+    {
+      "focal_entries": [
+        "bakeoff-03-rw",
+        "bakeoff-04-rw",
+        "bakeoff-07-rw"
+      ],
+      "id": "A",
+      "internal_friction": "Entry bakeoff-04-rw pushes back against a one-way story of incumbent immunity: the same generative tools that slip inverted rulings into government briefs also collapse the 1947 Merrill verification asymmetry, letting ordinary citizens cheaply audit official notices and forcing agencies to attach primary rule text. Meanwhile, improving retrieval-grounded models and automated citation checkers (bakeoff-07-rw) will eliminate crude database misses without clarifying the fragile line in bakeoff-03-rw between permitted spelling edits and prohibited substantive coaching.",
+      "thesis": "Overwhelmed courts and academic journals are responding to AI fabrication with gatekeeping rules—mandatory \"no AI\" declarations, length caps, and oral spot-checks—that load the cost of proving human authorship onto unrepresented claimants and junior researchers while leaving prestige-backed authorities largely uninspected. Because automated link-checkers will soon catch fake citations without resolving unread references or chatbot-coached prose, these institutions risk entrenching brittle human proxies that penalize methodical writers and non-native speakers even as unsanctioned incumbents skate past deference blind spots.",
+      "why_non_obvious": "Holding the three dispatches together exposes an institutional double standard invisible in any single case: courts and peer reviewers erect costly authorship and oral-recall barriers against low-status entrants precisely because prestige-based deference shields official and senior-author errors from inspection—and better citation-checking software will tighten, rather than resolve, that squeeze.",
+      "working_title": "Anti-AI verification regimes penalize unrepresented entrants while leaving institutional authority uninspected"
+    },
+    {
+      "focal_entries": [
+        "bakeoff-02-rw",
+        "bakeoff-08-rw",
+        "bakeoff-10-rw"
+      ],
+      "id": "B",
+      "internal_friction": "Entry bakeoff-10-rw resists fatalism about corporate lock-in by showing that where land closings depend on zoning surviving a countywide vote, citizen petitions can turn NDA secrecy into a financial liability and extract binding acoustic, cooling, and tax concessions. Even so, bakeoff-02-rw reveals the fiscal ceiling of local pushback—affluent Ankeny rejected Axon's ten-year bundle while keeping its existing drones and 16 plate readers, whereas lower-income Dubuque signed amid officer vacancies—and surging compute loads (bakeoff-08-rw) threaten to outpace local zoning battles by keeping regional capacity tight regardless of where campuses land.",
+      "thesis": "Organized residents can invoke hyper-local democratic vetoes—such as Georgia's home-rule zoning petitions and city-council procurement revolts—to block stealth AI infrastructure deals and force explicit mitigations, yet the underlying financial and grid burdens operate at scales local ballots cannot reach. Regional capacity auctions drained by direct generator-to-data-center sales and multi-year bundled police subscriptions shift costs across multi-state ratepayers and fiscally strained cities, causing local resistance to displace rather than halt AI lock-in.",
+      "why_non_obvious": "Read side by side, the three dispatches reveal a structural mismatch of political scale: residents have rediscovered real leverage over discrete siting and new contracts, yet vendor bundling and multi-state power markets allow AI costs to bypass the jurisdictions that vote no and concentrate on tighter-budget cities and captive ratepayers.",
+      "working_title": "Local vetoes can block discrete AI siting but cannot contain regional cost-shifting or vendor lock-in"
+    },
+    {
+      "focal_entries": [
+        "bakeoff-05-rw",
+        "bakeoff-06-rw",
+        "bakeoff-09-rw"
+      ],
+      "id": "C",
+      "internal_friction": "Two counterweights inside the file complicate claims that these account-bound models will quickly collapse: bakeoff-05-rw's 1905–1906 patent-medicine letter-broker precedent shows consumers routinely tolerate exposed archives for convenience even after state attorneys general force an opt-in wall, while Charles Schwab's outright agent block in bakeoff-09-rw proves incumbents can choose hard technical walls over leaky clickwrap waivers. At the same time, advancing agent capabilities pull in opposite directions—fewer obvious banking mistakes could entrench Wells Fargo's waiver equilibrium under Regulation E, while automated multi-account shopping could scale proxy arbitrage far beyond dinner-table phone swaps (bakeoff-06-rw).",
+      "thesis": "Banks, algorithmic retailers, and companion-AI platforms have built their liability shields, pricing models, and asset valuations around the fiction that a persistent, single-user account cleanly binds one customer's intent, willingness to pay, and legal custody. Once loose AI prompts on joint accounts, disclosure-prompted proxy buying, and bankruptcy asset transfers break that one-to-one mapping, contractual half-measures—clickwrap waivers, warning labels, and opt-in archive quarantines—undermine the very data integrity and customer retention the business models depend on.",
+      "why_non_obvious": "Pairing banking waivers, algorithmic pricing, and a chatbot bankruptcy shows that persistent single-user accounts are not merely a consumer privacy hazard—they are an unstable institutional unit whose legal custody and behavioral accuracy corrode whenever AI delegation, proxy sharing, or insolvency splits the account from a single human principal.",
+      "working_title": "Account-bound liability waivers, pricing profiles, and chat archives unravel once custody and intent split"
+    }
+  ],
+  "commissioning": {
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "Best leverage: institutions that cannot afford to check substance police provenance instead. Entry 04 supplies real resistance, since cheap checking also arms citizens. The pitch overreaches: journals have adopted no such rules in the file, oral checks are a forecast, and a judge did catch the government. Novelty is provisional: prior essays were not supplied."
+      },
+      {
+        "id": "B",
+        "verdict": "pass",
+        "critique": "Concrete and well resisted by Coweta's petition, but the causal claim fails: nothing shows Ankeny's refusal pushed costs onto Dubuque, or that a blocked campus moves elsewhere. Police subscriptions and capacity auctions share a theme, not a mechanism. Entries 02 and 08 already make the class-divergence point."
+      },
+      {
+        "id": "C",
+        "verdict": "pass",
+        "critique": "Clever unit of analysis, but the account does three different jobs: assigning liability, profiling willingness to pay and holding an archive. The abstraction does the joining. Entries 05, 06 and 09 each already argue their own leak. 'Unravel' is undercut by the pitch's own evidence that customers tolerate exposure and banks can block agents."
+      }
+    ],
+    "second_essay_decision": "Declined: this run mandates exactly one essay, and neither runner-up would clear the bar anyway. B asserts a displacement effect its entries do not show, and C joins three different account functions by abstraction rather than by a shared mechanism.",
+    "commissioned": [
+      {
+        "pitch_id": "A",
+        "focal_entries": [
+          "bakeoff-03-rw",
+          "bakeoff-04-rw",
+          "bakeoff-07-rw"
+        ],
+        "commissioned_thesis": "When checking substance costs too much, institutions police how a text was made or trust whose name is on it. Better software will expose invented citations but not unread ones, so proof will shift to personal performance, hurting careful outsiders most, unless those who cite authority must show the passage they rely on.",
+        "editorial_guidance": "Unpack the gap between checking that a source exists and checking what it says; the inverted Raspoutny ruling is the hinge. Test seriously whether AI that reads sources closes that gap and arms citizens. Tribunal rules bind all parties, a judge caught the government, and oral spot-checks are only a forecast: say so. Avoid a David-v-Goliath sermon or 'AI erodes trust'."
+      }
+    ]
+  },
+  "published": [
+    {
+      "essay_index": 1,
+      "path": "entries/2026-bakeoff/essay.md",
+      "pitch_id": "A",
+      "title": "When checking sources costs too much, proof shifts to performance unless citations carry their text",
+      "summary": "When verifying cited substance costs too much, courts, agencies, and publishers fall back on authorship pledges, prestige, and prospective oral exams, penalizing methodical outsiders unless filers and issuers must attach the exact passages they rely on.",
+      "focal_entries": [
+        "bakeoff-03-rw",
+        "bakeoff-04-rw",
+        "bakeoff-07-rw"
+      ],
+      "word_count": 838,
+      "elapsed_sec": 151.19
+    }
+  ]
+}
