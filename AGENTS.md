@@ -10,28 +10,33 @@ An AI-generated daily chronicle of how artificial intelligence is reshaping huma
 3. Runs an independent cross-model fact-check via `claude` (Claude Opus 5.6, medium effort) with live web search across the essay body, footnote gloss, and endnotes—looping up to 3 scope-locked revision rounds on critical issues, or holding publication in `logs/held/YYYY-MM-DD.json` with an alert email for human review (resolved via `.agents/skills/resolve-held-entry/SKILL.md`)—followed by a blind superforecaster pricing pass combined in log-odds.
 4. Writes `entries/YYYY/YYYY-MM-DD.md`, archives the full Morning Desk + verification + pricing record under `meta/fact-checks/YYYY-MM-DD.json`, updates `meta/ledger.jsonl`, `meta/story-queue.json`, and `notebook/` (`threads.md`, `echo-bank.md`), emails the day's entry via Resend (`runner/notify.py`), and commits/pushes to git (which triggers the Hugo site build/deploy).
 
-On the last day of each month at 18:00 Pacific, a second systemd timer runs `runner/monthly.py`, which runs a 3-step closed-book editorial desk (`agy` pitches 3 candidate briefs → `claude` Opus commissions 1, or rarely 2 under a strict 4-part orthogonality gate → `agy` drafts a context-isolated 700–900 word essay anchored in 2–4 focal entries) into `entries/essays/YYYY-MM[-2].md` and `meta/monthly-essays/YYYY-MM.json` (no web search; inline `[label](entry:<id>)` cross-references that render as hyperlinks on the site and clickable `(p. N)` page references in the print book) and commits/pushes it as a site/RSS post. For `2026-12` only, it includes both December daily entries and the ten calibration dispatches; from `2027-01` onward it covers that month's entries only.
+On every Sunday at 14:00 Pacific (alongside Sunday's 06:00 daily entry), a systemd timer runs `runner/sunday.py`, which takes one entry from the past seven days and runs a reproducible quantitative stress test: `agy` proposes 3 orthogonal study designs → `claude` Opus commissions 1 primary + 1 backup → `agy` researches empirical parameters and writes a seeded `model.py` → host Python AST-audits and executes `model.py` in an isolated sandbox and renders deterministic grayscale print & light/dark web SVGs (`runner/study_charts.py`) → `agy` drafts a 650–850 word essay grounded strictly in `results.json` → `claude` Opus runs a two-track cross-model peer review (code/math/anti-mathiness + empirical citations/prose fidelity, up to 3 rounds with preserved pre-revision snapshots or hold in `logs/held/sunday-YYYY-MM-DD.json`) → writes `entries/studies/YYYY-MM-DD.md` and `meta/sunday-studies/YYYY-MM-DD/` (`manifest.json` with SHA-256 hashes, `slate-and-commission.json`, `model.py`, `results.json`, `figure-print.svg`, `figure-web.svg`, `peer-review.json`, `peer-review.md`, `revisions/`), self-verifies via `runner/verify_study.py`, emails via Resend, and commits/pushes to git.
+
+On the last day of each month at 18:00 Pacific, a third systemd timer runs `runner/monthly.py`, which runs a 3-step closed-book editorial desk (`agy` pitches 3 candidate briefs → `claude` Opus commissions 1, or rarely 2 under a strict 4-part orthogonality gate → `agy` drafts a context-isolated 700–900 word essay anchored in 2–4 focal entries) into `entries/essays/YYYY-MM[-2].md` and `meta/monthly-essays/YYYY-MM.json` (no web search; inline `[label](entry:<id>)` cross-references that render as hyperlinks on the site and clickable `(p. N)` page references in the print book) and commits/pushes it as a site/RSS post. For `2026-12` only, it includes both December daily entries and the ten calibration dispatches; from `2027-01` onward it covers that month's entries only.
 
 At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch US trade paperback PDF via Typst (`book/prepare.py` → `book/template.typ`), and `./site/build.sh` builds the Hugo static site (`site/prepare.py` → `site/public/`).
 
 ## Key Files
 
 - `CHARTER.md` — Editorial voice (*Economist* style), plain news-chronicle titles, continuous essay format, word budgets, endnote & footnote gloss rules, and security rules.
+- `STUDY_CHARTER.md` — Editorial, anti-mathiness, deterministic modeling, SVG chart template, and cross-model peer-review charter for weekly Sunday Studies.
 - `entry-schema.json` — Strict JSON schema enforced on the daily LLM output (`essay`, `sources` 1–6 with `note`, `forecast`, `historical_note`, `calibration_note`, optional `extra_note` & `gloss`).
-- `config.json` — Active drafting model (`gemini-4-neon-high`), Morning Story Desk, fact-check, blind forecast-pricing, and Monthly Essay commissioning settings (`claude` Opus), word budgets, domain list, email/git settings, timezone (`America/Los_Angeles`).
+- `config.json` — Active drafting model (`gemini-4-neon-high`), Morning Story Desk, fact-check, blind forecast-pricing, Sunday Study, and Monthly Essay commissioning settings (`claude` Opus), word budgets, domain list, email/git settings, timezone (`America/Los_Angeles`).
 - `runner/daily.py` — Morning Scout & Opus Commissioning desk, 96-hour runner-up queue manager, isolated `agy` & `claude` subprocess runners, redirect unwrapper, validator, 3-round fact-check mediator, blind forecast pricer, hold/alert handler, Markdown/ledger/notebook writer, git commit/push.
+- `runner/sunday.py`, `runner/study_sandbox.py`, `runner/study_charts.py`, `runner/verify_study.py` — Weekly Sunday Study pipeline, AST-guarded deterministic Python sandbox, zero-dependency deterministic SVG chart renderer (print grayscale + web light/dark), and zero-API public reproducibility verifier.
 - `runner/monthly.py` — 3-step closed-book Monthly Essay generator (pitch slate → Opus commissioning → context-isolated drafting) writing `entries/essays/YYYY-MM[-2].md` and `meta/monthly-essays/YYYY-MM.json` with validated `entry:<id>` cross-references.
-- `runner/notify.py` — Daily HTML/plain-text Resend email renderer and operational alert sender.
+- `runner/notify.py` — Daily and Sunday Study HTML/plain-text Resend email renderer and operational alert sender.
 - `book/prepare.py`, `book/template.typ`, `book/config.yaml` — Typst 6 × 9 print book pipeline.
 - `site/prepare.py`, `site/layouts/`, `site/static/` — Hugo static site pipeline (uses `justif@0.10.0` for Knuth-Plass justification).
 - `meta/ledger.jsonl` — Machine-readable anti-repetition index of covered topics, URLs, historical anchors, and forecasts.
 - `meta/story-queue.json` — Rolling 96-hour queue of strong unpicked runner-up leads from the Morning Story Desk.
 - `meta/sources-directory.yaml` — Directory metadata for every cited publication, wire service, court docket, and institution.
 - `meta/fact-checks/` — Public Morning Desk pitch slates, cross-model verification logs, and blind forecast-pricing logs.
+- `meta/sunday-studies/` — Public Sunday Study reproducibility bundles (`manifest.json`, `slate-and-commission.json`, `model.py`, `results.json`, `figure-print.svg`, `figure-web.svg`, `peer-review.json`, `peer-review.md`, `revisions/`).
 - `meta/monthly-essays/` — Monthly Essay pitch slates, Opus commissioning decisions, and model provenance logs.
 - `notebook/design-notes.md` — Running roadmap and calibration notes (year-end forecast review, Monthly Essay design, deferred multi-model rotation, year-end index, model/pipeline trajectory).
 - `entries/updates/` — Manually triggered structured update posts logging model switches, editorial/charter revisions, skill additions, and pipeline upgrades (ingested into the Hugo stream and `/about/`).
-- `.agents/skills/resolve-held-entry/SKILL.md` — Runbook for inspecting and resolving a held daily entry in `logs/held/YYYY-MM-DD.json`.
+- `.agents/skills/resolve-held-entry/SKILL.md` — Runbook for inspecting and resolving a held daily entry in `logs/held/YYYY-MM-DD.json` or held Sunday Study in `logs/held/sunday-YYYY-MM-DD.json`.
 - `.agents/skills/publish-update/SKILL.md` — Runbook for drafting and publishing structured model, editorial, skill, and pipeline update posts in `entries/updates/`.
 
 ## Core Invariants
@@ -54,6 +59,11 @@ python3 runner/daily.py --test-only
 # Generate today's entry locally without emailing or committing
 python3 runner/daily.py --no-commit --no-email --overwrite
 
+# Preview, test-run, or verify a weekly Sunday Study
+python3 runner/sunday.py --date 2026-12-27 --dry-run
+python3 runner/sunday.py --date 2026-12-27 --test-only
+python3 runner/verify_study.py --all
+
 # Preview or generate a closed-book Monthly Essay
 python3 runner/monthly.py --month 2026-12 --dry-run
 python3 runner/monthly.py --month 2026-12 --no-commit
@@ -70,4 +80,4 @@ python3 runner/monthly.py --month 2026-12 --bakeoff-only --overwrite --no-commit
 
 - `agy` binary: `/home/justing/.local/bin/agy` (drafting via `gemini-4-neon-high`)
 - `claude` binary: `/home/justing/.local/bin/claude` (active independent fact-checker via Claude Opus 5.6; drafting rotation deferred per `notebook/design-notes.md` §5)
-- Systemd units: `systemd/ai-2027-daily.{service,timer}` and `systemd/ai-2027-monthly.{service,timer}` (installed in `~/.config/systemd/user/`).
+- Systemd units: `systemd/ai-2027-daily.{service,timer}`, `systemd/ai-2027-sunday.{service,timer}`, and `systemd/ai-2027-monthly.{service,timer}` (installed in `~/.config/systemd/user/`).

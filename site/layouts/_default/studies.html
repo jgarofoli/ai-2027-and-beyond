@@ -1,0 +1,42 @@
+{{ define "main" }}
+  <header class="page-header">
+    <h1>Sunday Studies</h1>
+    <p class="page-desc">Weekly quantitative stress tests of the chronicle’s reporting and forecasts—each backed by reproducible Python code, deterministic SVG figures, and a public cross-model peer-review trace.</p>
+  </header>
+
+  {{ if gt (len .Site.Data.studies) 0 }}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Study</th>
+            <th>Method</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ range .Site.Data.studies }}
+            {{ $study := . }}
+            <tr>
+              <td class="nowrap"><a href="{{ $study.url | relURL }}">{{ $study.short_date }}</a></td>
+              <td>
+                <a class="index-title" href="{{ $study.url | relURL }}">{{ $study.title }}</a>
+                {{ with $study.target_url }}
+                  <div class="study-table-sub">Revisiting <a href="{{ . | relURL }}">{{ $study.target_entry }}</a>{{ with $study.target_title }}: {{ . }}{{ end }}</div>
+                {{ end }}
+                {{ with $study.summary }}
+                  <div class="study-table-sub">{{ . }}</div>
+                {{ end }}
+              </td>
+              <td class="nowrap">{{ $study.method_label }}</td>
+              <td class="nowrap"><span class="study-verdict-pill">{{ $study.verdict_direction }}</span></td>
+            </tr>
+          {{ end }}
+        </tbody>
+      </table>
+    </div>
+  {{ else }}
+    <p class="page-desc"><em>No Sunday Studies have been published yet. The first study will appear following the current week’s dispatches.</em></p>
+  {{ end }}
+{{ end }}

@@ -23,6 +23,7 @@
         <a href="{{ "calibration/" | relURL }}"{{ if eq .Section "calibration" }} class="active"{{ end }}>Calibration</a>
         <a href="{{ "domains/" | relURL }}"{{ if eq .Data.Plural "domains" }} class="active"{{ end }}>Domains</a>
         <a href="{{ "forecasts/" | relURL }}"{{ if eq .Layout "forecasts" }} class="active"{{ end }}>Forecasts</a>
+        <a href="{{ "studies/" | relURL }}"{{ if eq .Layout "studies" }} class="active"{{ end }}>Studies</a>
         <a href="{{ "sources/" | relURL }}"{{ if eq .Layout "sources" }} class="active"{{ end }}>Sources</a>
         <a href="{{ "about/" | relURL }}"{{ if eq .Layout "about" }} class="active"{{ end }}>About</a>
         <a href="{{ "index.xml" | relURL }}">RSS</a>

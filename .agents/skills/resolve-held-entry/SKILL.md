@@ -69,3 +69,23 @@ After the chosen command succeeds, confirm:
 - `entries/YYYY/YYYY-MM-DD.md` and `meta/fact-checks/YYYY-MM-DD.json` exist.
 - `logs/held/YYYY-MM-DD.json` has been removed.
 - The commit was pushed to `origin/main` (triggering GitHub Pages & RSS).
+
+---
+
+## Held Sunday Studies (`logs/held/sunday-YYYY-MM-DD.json`)
+
+When `runner/sunday.py` exhausts its cross-model peer-review rounds (default: 3) with unresolved `critical`/`major` math, code, empirical, or prose issues, it saves the full bundle to `logs/held/sunday-YYYY-MM-DD.json` and sends an alert email. Follow the same triage workflow, then run the user's chosen exit command:
+
+```bash
+# Continue peer review & revision with optional guidance
+python3 runner/sunday.py --resume-held YYYY-MM-DD --max-rounds 2 --note "<brief guidance>"
+
+# Approve and publish as-is (marks peer_review: approved_override)
+python3 runner/sunday.py --approve-held YYYY-MM-DD
+
+# Discard held study and run fresh on the week's entries
+python3 runner/sunday.py --abandon-held YYYY-MM-DD
+```
+
+After resolution, verify `entries/studies/YYYY-MM-DD.md`, `meta/sunday-studies/YYYY-MM-DD/`, and run `python3 runner/verify_study.py YYYY-MM-DD`.
+

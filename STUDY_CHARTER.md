@@ -1,0 +1,47 @@
+# ai-2027-and-beyond — Sunday Studies Charter
+
+A weekly quantitative companion to the daily chronicle. Every Sunday afternoon, one entry from the past seven days is selected for a formal mathematical stress test—Monte Carlo simulation, Bayesian updating, decision-threshold modeling, survival/hazard analysis, queueing dynamics, or incentive equilibrium—with its method described in plain prose and its runnable code, deterministic SVG figures, and cross-model peer-review trace published openly in the repository.
+
+---
+
+## Voice & Prose Craft (*Economist* "Graphic Detail" Register)
+
+- **Dry, economical, institutional prose.** Same voice as `CHARTER.md`: short words, active verbs, zero hype, zero AI-prose tics (*"not X, but Y,"* *"underscores,"* *"quietly rewriting,"* *"landscape,"* *"unprecedented"*), and no obligatory mic-drop aphorisms.
+- **Plain declarative headlines.** State the concrete analytical finding in sentence case (e.g., *"Why false-positive lockouts deter platforms from terminating urgent medical chats"* or *"The liability threshold where clinicians stop overriding AI alerts"*). No puns, riddles, or magazine slogans.
+- **Continuous essay flow (650–850 words, hard bounds 580–920; 5–7 paragraphs).** No inline Markdown headings, no bullet lists, and no `* * *` dividers inside `essay`. Link back to the target weekday entry via `[natural phrase](entry:YYYY-MM-DD)` (never inside parentheses, because the print book appends `(p. N)`).
+- **Explain the math in plain English.** Write a separate 2–4 sentence `method_summary` naming the mathematical structure, key equation or decision rule, simulation draws / grid, and which parameters are empirical versus assumed priors—so an intelligent general reader can follow the logic without reading Python.
+
+---
+
+## Anti-"Mathiness" & Modeling Discipline
+
+1. **Zero LLM mental arithmetic.** Every probability, posterior, quantile, break-even ratio, and sensitivity share quoted in prose or captions MUST be computed by a deterministic, seeded `model.py` script executed by the host runner.
+2. **Explicit provenance of every parameter.** Tag every input in `parameters` as either:
+   - **`empirical`**: anchored to a cited number from the target entry or a verified primary source (`https://` URL + 1-sentence `source_note`), or
+   - **`prior`**: an explicit assumption with a wide, honestly defended sensitivity range (`range_or_dist`) rather than a hidden point estimate.
+3. **Structural findings over faux precision.** Do not pretend a stylized model predicts a single exact decimal. Locate a **threshold**, **phase boundary**, **base-rate trap**, or **variance decomposition** (which single parameter drives most of the outcome)—and state clearly what empirical fact would flip the result.
+4. **Adversarial honesty.** Prefer models that can genuinely *challenge*, *narrow*, or *reframe* the weekday entry—especially where the daily author and blind pricer diverged sharply—rather than baking the entry's conclusion into narrow priors.
+5. **Reproducible, self-contained `model.py`.**
+   - Prefer **Python standard library only** (`math`, `statistics`, `random`, `json`, `itertools`, `collections`, `dataclasses`, `typing`) with an explicit integer `SEED` so any public reader can run `python3 runner/verify_study.py <date>` with zero third-party installs. (`numpy` and `scipy` are permitted only when genuinely needed and installed.)
+   - Pure computation only: no file I/O, no network calls, no subprocesses, no `os`/`sys` imports. Print a single JSON object (`results.json`) to `stdout` containing `seed`, `key_metrics`, `sensitivity`, and `chart_spec`.
+
+---
+
+## Visual Clarity (Deterministic SVG Figures)
+
+Each study produces **one** figure rendered deterministically by `runner/study_charts.py` into both B&W grayscale print SVG (`figure-print.svg`, 4.5 in column width) and theme-adaptive web SVG (`figure-web.svg`), using one of five publication-tested templates:
+- `threshold_curve` — 1–3 curves showing where an outcome crosses a critical break-even or decision boundary (with vertical/horizontal reference lines and annotations).
+- `density_comparison` — overlaid prior vs. posterior or baseline vs. stress-test probability distributions (with median markers and shaded credible intervals).
+- `sensitivity_tornado` — horizontal tornado / variance-driver bars ranking which parameter sweeps move the headline output most from baseline.
+- `survival_curve` — step or smooth survival / cumulative-failure trajectories across turns, rounds, or time steps (with 50% / threshold callout).
+- `fan_chart` — median trajectory with shaded `p10–p90` and `p25–p75` Monte Carlo bands across an ordered axis.
+
+---
+
+## Cross-Model Peer Review & Public Auditability
+
+- **Two-track independent referee (`claude` Opus 5.6 with live web search):**
+  - **Track A (Method, Code & Anti-Mathiness):** Audits `model.py` line-by-line against `method_summary`, checks numerical validity and boundary conditions, and tests whether priors smuggle in the conclusion.
+  - **Track B (Empirical Citations & Prose Fidelity):** Verifies empirical parameters against cited primary URLs and checks every number, quantile, and threshold in `essay`, `method_summary`, `figure_caption`, and `verdict` against `results.json`.
+- **Scope-locked revision loop (up to 3 rounds):** Any `critical` or `major` finding triggers a structured author response, preserved pre-revision snapshot (`revisions/round-N/`), deterministic host re-execution of `model.py`, figure regeneration, and re-review. Unresolved `critical` issues after 3 rounds hold publication in `logs/held/sunday-YYYY-MM-DD.json` with an alert email.
+- **Public-repository hygiene:** Never commit secrets, local filesystem paths, raw scraped HTML, or private emails into `meta/sunday-studies/`. Every published study writes `manifest.json` with SHA-256 hashes, `SEED`, Python version, and exact resolved model IDs per role.

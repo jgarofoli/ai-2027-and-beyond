@@ -359,6 +359,153 @@ def send_alert_email(
         return False
 
 
+def _strip_entry_links(text: str) -> str:
+    return re.sub(r"\[([^\]]+)\]\(entry:[A-Za-z0-9_-]+\)", r"\1", text)
+
+
+def render_study_html(
+    iso_date: str,
+    study: Dict[str, Any],
+    cfg: Dict[str, Any],
+    models_attribution: str = "",
+) -> str:
+    human_date = _format_human_date(iso_date)
+    ss_cfg = cfg.get("sunday_study", {})
+    site_url = str(ss_cfg.get("site_url", "https://jgarofoli.github.io/ai-2027-and-beyond")).rstrip("/")
+    repo_url = str(ss_cfg.get("repo_url", "https://github.com/jgarofoli/ai-2027-and-beyond")).rstrip("/")
+    study_url = f"{site_url}/entries/{iso_date}-study/"
+    target_url = f"{site_url}/entries/{study['target_entry']}/"
+    code_url = f"{repo_url}/tree/main/meta/sunday-studies/{iso_date}"
+
+    verdict = study.get("verdict") or {}
+    v_dir = str(verdict.get("direction", "")).strip().upper()
+    v_note = str(verdict.get("note", "")).strip()
+
+    essay_clean = _strip_entry_links(str(study.get("essay", "")))
+    essay_html, _ = _escape_paragraphs(essay_clean)
+
+    parts = [
+        '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
+        f'<div style="color:#6b6860;margin-bottom:4px;">Sunday Study &middot; {html.escape(human_date)} &middot; {html.escape(str(study.get("method_label", "")))}</div>',
+        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 8px 0;color:#111;">{html.escape(str(study.get("title", "")))}</h1>',
+        f'<div style="font-size:14px;color:#6b6860;margin-bottom:14px;">Revisiting <a href="{html.escape(target_url)}" style="color:#7a4b2a;">{html.escape(str(study.get("target_entry", "")))}: {html.escape(str(study.get("target_title", "")))}</a></div>',
+        '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
+        f'<div style="margin:0 0 18px 0;padding:10px 14px;border-left:2px solid #7a4b2a;background:#f8f7f4;font-size:14px;">'
+        f'<div style="color:#6b6860;margin-bottom:4px;"><strong>Method</strong> &middot; Seed {html.escape(str(study.get("seed", "")))}</div>'
+        f'<div>{html.escape(str(study.get("method_summary", "")))}</div>'
+        f'</div>',
+        essay_html,
+        f'<div style="margin:18px 0 14px 0;padding:10px 14px;border-left:2px solid #8a867c;background:#f8f7f4;">'
+        f'<div style="color:#6b6860;margin-bottom:4px;"><strong>Study Verdict</strong> &middot; {html.escape(v_dir)}</div>'
+        f'<div style="font-style:italic;color:#2b2a26;">{html.escape(v_note)}</div>'
+        f'</div>',
+        f'<p style="font-size:14px;color:#6b6860;">View the SVG figure, interactive parameter table, and peer-review trace on the <a href="{html.escape(study_url)}" style="color:#7a4b2a;">site</a>, or inspect <code>model.py</code> and <code>peer-review.md</code> on <a href="{html.escape(code_url)}" style="color:#7a4b2a;">GitHub</a>.</p>',
+        '<hr style="border:none;border-top:1px solid #e2dfd8;margin:22px 0 14px 0;">',
+        '<div style="color:#55524b;font-size:14px;">',
+        '<div style="color:#6b6860;margin:0 0 8px 0;"><strong>Notes, Peer Review &amp; Reproducibility</strong>'
+        + (f' <span style="font-style:italic;color:#8a867c;">&middot; {html.escape(models_attribution)}</span>' if models_attribution else "")
+        + "</div>",
+    ]
+    if study.get("model_caveats"):
+        parts.append(f'<p style="margin:0 0 8px 0;"><strong>Model caveats:</strong> {html.escape(str(study["model_caveats"]))}</p>')
+    if study.get("peer_review_note"):
+        rounds = study.get("peer_review_rounds", 1)
+        status = study.get("peer_review_status", "pass")
+        parts.append(
+            f'<p style="margin:0 0 8px 0;"><strong>Peer review ({rounds} {"round" if rounds == 1 else "rounds"} &middot; {html.escape(str(status))}):</strong> '
+            f'{html.escape(str(study["peer_review_note"]))}</p>'
+        )
+    parts.append("</div></div>")
+    return "\n".join(parts)
+
+
+def render_study_text(
+    iso_date: str,
+    study: Dict[str, Any],
+    cfg: Dict[str, Any],
+    models_attribution: str = "",
+) -> str:
+    human_date = _format_human_date(iso_date)
+    ss_cfg = cfg.get("sunday_study", {})
+    site_url = str(ss_cfg.get("site_url", "https://jgarofoli.github.io/ai-2027-and-beyond")).rstrip("/")
+    repo_url = str(ss_cfg.get("repo_url", "https://github.com/jgarofoli/ai-2027-and-beyond")).rstrip("/")
+    verdict = study.get("verdict") or {}
+
+    lines = [
+        f"SUNDAY STUDY · {human_date} · {study.get('method_label', '')}",
+        str(study.get("title", "")),
+        "=" * min(len(str(study.get("title", ""))), 64),
+        f"Revisiting {study.get('target_entry', '')}: {study.get('target_title', '')}",
+        "",
+        f"METHOD (Seed {study.get('seed', '')}): {study.get('method_summary', '')}",
+        "",
+        _strip_entry_links(str(study.get("essay", "")).strip()),
+        "",
+        f"STUDY VERDICT ({str(verdict.get('direction', '')).upper()}): {verdict.get('note', '')}",
+        "",
+        f"Figure & trace: {site_url}/entries/{iso_date}-study/",
+        f"Code & audit:   {repo_url}/tree/main/meta/sunday-studies/{iso_date}",
+        "",
+        "---",
+        "NOTES & PEER REVIEW" + (f" · {models_attribution}" if models_attribution else ""),
+        f"Model caveats: {study.get('model_caveats', '')}",
+        f"Peer review ({study.get('peer_review_rounds', 1)} rounds · {study.get('peer_review_status', 'pass')}): {study.get('peer_review_note', '')}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def send_sunday_study_email(
+    iso_date: str,
+    study: Dict[str, Any],
+    cfg: Optional[Dict[str, Any]] = None,
+    models_attribution: str = "",
+) -> bool:
+    cfg = cfg or load_config()
+    ecfg = cfg.get("email", {})
+    if not ecfg.get("enabled", True):
+        log.info("Email disabled in config.json; skipping Sunday Study send.")
+        return False
+
+    key = os.environ.get("RESEND_API_KEY")
+    to = ecfg.get("to") or []
+    if not key or not to:
+        log.warning("RESEND_API_KEY or recipients missing; skipping Sunday Study email.")
+        return False
+
+    sender = os.environ.get("RESEND_FROM") or ecfg.get("from") or "ai-2027 <onboarding@resend.dev>"
+    prefix = ecfg.get("subject_prefix", "[ai-2027]").strip()
+    d = dt.date.fromisoformat(iso_date)
+    short_date = d.strftime("%b %-d")
+    subject = f"{prefix} Sunday Study ({short_date}) — {study['title']}"
+
+    msg = {
+        "from": sender,
+        "to": to,
+        "subject": subject,
+        "text": render_study_text(iso_date, study, cfg, models_attribution=models_attribution),
+        "html": render_study_html(iso_date, study, cfg, models_attribution=models_attribution),
+    }
+    payload = json.dumps(msg).encode("utf-8")
+    req = urllib.request.Request(
+        RESEND_URL,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "User-Agent": "ai-2027-and-beyond/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            ok = 200 <= resp.status < 300
+            log.info("Resend Sunday Study HTTP %s for %r to %s", resp.status, subject, to)
+            return ok
+    except Exception as exc:
+        log.error("Resend Sunday Study send failed: %s", exc)
+        return False
+
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     ap = argparse.ArgumentParser()

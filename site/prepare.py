@@ -304,6 +304,11 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             "model": drafter_label or drafter_cfg,
             "notes": "Closed-book month-end column developing one non-obvious argument across 2–4 entries, selected from a three-pitch slate by the independent critic model.",
         },
+        {
+            "role": "Sunday Studies",
+            "model": f"{drafter_label or drafter_cfg} / {fc_label or 'Opus'}",
+            "notes": "Weekly quantitative stress test (seeded Python model + deterministic SVG figure) commissioned and two-track peer-reviewed across up to three rounds.",
+        },
     ]
 
 
@@ -318,6 +323,168 @@ def _format_monthly_attribution(sfm: Dict[str, Any]) -> str:
     return " · ".join(parts)
 
 
+def _render_study_body_html(
+    s: Dict[str, Any],
+    entry_links: Dict[str, Tuple[str, str]],
+    repo_url: str,
+) -> str:
+    parts: List[str] = []
+    target_id = s["target_entry"]
+    target_title = s["target_title"] or target_id
+    if target_id in entry_links:
+        thref, _ = entry_links[target_id]
+        target_anchor = f'<a href="{html.escape(thref)}">{html.escape(target_id)}: {html.escape(target_title)}</a>'
+    else:
+        target_anchor = f'{html.escape(target_id)}: {html.escape(target_title)}'
+
+    parts.append(
+        '<aside class="study-revisit">'
+        f'<div><strong>Revisiting:</strong> {target_anchor}</div>'
+        f'<div class="study-revisit-meta">Method: {html.escape(s["method_label"])} &middot; '
+        f'Peer review: {html.escape(s["peer_review"])} ({s["peer_review_rounds"]} '
+        f'{"round" if s["peer_review_rounds"] == 1 else "rounds"}) &middot; '
+        f'Seed <code>{s["seed"]}</code></div>'
+        '</aside>'
+    )
+
+    # Essay paragraphs with linked cross-references
+    for raw_p in s["para_runs"]:
+        runs_html: List[str] = []
+        for run in raw_p:
+            if run["type"] == "ref":
+                lbl = html.escape(run["text"])
+                tgt = run["target"]
+                if tgt in entry_links:
+                    href, title = entry_links[tgt]
+                    runs_html.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{lbl}</a>')
+                else:
+                    runs_html.append(lbl)
+            else:
+                runs_html.append(html.escape(run["text"]))
+        parts.append(f"<p>{''.join(runs_html)}</p>")
+
+    # Inline deterministic SVG figure
+    if s.get("figure_web_svg"):
+        cap = html.escape(s.get("figure_caption", ""))
+        parts.append(
+            '<figure class="study-figure">'
+            f'<div class="study-figure-svg">{s["figure_web_svg"]}</div>'
+            + (f"<figcaption>{cap}</figcaption>" if cap else "")
+            + "</figure>"
+        )
+
+    # Study Verdict callout
+    if s.get("verdict_note"):
+        vdir = html.escape(s.get("verdict_direction", "").upper() or "FINDING")
+        parts.append(
+            '<aside class="forecast-box study-verdict">'
+            f'<div class="forecast-meta">Study Verdict &middot; {vdir}</div>'
+            f'<p class="forecast-claim">{html.escape(s["verdict_note"])}</p>'
+            "</aside>"
+        )
+
+    # Visible Method & Model Inputs section
+    if s.get("method_summary") or s.get("parameters"):
+        m_parts = ['<section class="study-method">', "<h2>Method &amp; Model Inputs</h2>"]
+        if s.get("method_summary"):
+            m_parts.append(f'<p>{html.escape(s["method_summary"])}</p>')
+        params = s.get("parameters") or []
+        if params:
+            m_parts.append(
+                '<div class="table-wrap"><table class="data-table study-params-table">'
+                "<thead><tr><th>Parameter</th><th>Type</th><th>Value / Range</th><th>Provenance</th></tr></thead><tbody>"
+            )
+            for p in params:
+                kind = str(p.get("kind", "prior")).lower()
+                badge_cls = "kind-empirical" if kind == "empirical" else "kind-prior"
+                sym = f' <code>{html.escape(p["symbol"])}</code>' if p.get("symbol") else ""
+                val_str = html.escape(p.get("value_or_dist", ""))
+                if p.get("units"):
+                    val_str += f' <span class="study-units">{html.escape(p["units"])}</span>'
+                src_lbl = html.escape(p.get("source_label") or ("Primary source" if kind == "empirical" else "Model prior"))
+                if p.get("source_url"):
+                    src_html = f'<a href="{html.escape(p["source_url"])}" rel="noopener">{src_lbl}</a>'
+                else:
+                    src_html = src_lbl
+                if p.get("source_note"):
+                    src_html += f'<div class="study-param-note">{html.escape(p["source_note"])}</div>'
+                m_parts.append(
+                    "<tr>"
+                    f"<td><strong>{html.escape(p.get('name', ''))}</strong>{sym}</td>"
+                    f'<td class="nowrap"><span class="study-kind-badge {badge_cls}">{html.escape(kind)}</span></td>'
+                    f"<td>{val_str}</td>"
+                    f"<td>{src_html}</td>"
+                    "</tr>"
+                )
+            m_parts.append("</tbody></table></div>")
+        m_parts.append("</section>")
+        parts.append("\n".join(m_parts))
+
+    # Collapsible Peer Review Trace & Reproducible Code drawer
+    meta_rel = s.get("meta_dir") or f"meta/sunday-studies/{s['date']}"
+    repo_base = repo_url.rstrip("/")
+    tree_url = f"{repo_base}/tree/main/{meta_rel}"
+    blob_base = f"{repo_base}/blob/main/{meta_rel}"
+    manifest = s.get("manifest") or {}
+    pr_data = s.get("peer_review_data") or {}
+    rounds = pr_data.get("rounds") or []
+    rt = manifest.get("runtime") or {}
+    sha = manifest.get("sha256") or {}
+
+    audit_parts = [
+        '<details class="study-audit">',
+        "<summary>Peer Review Trace &amp; Reproducible Code</summary>",
+        '<div class="study-audit-body">',
+        '<p class="study-audit-links">'
+        f'Public artifacts: <a href="{html.escape(blob_base + "/model.py")}" rel="noopener"><code>model.py</code></a> &middot; '
+        f'<a href="{html.escape(blob_base + "/results.json")}" rel="noopener"><code>results.json</code></a> &middot; '
+        f'<a href="{html.escape(blob_base + "/peer-review.md")}" rel="noopener"><code>peer-review.md</code></a> &middot; '
+        f'<a href="{html.escape(blob_base + "/slate-and-commission.json")}" rel="noopener"><code>slate-and-commission.json</code></a> &middot; '
+        f'<a href="{html.escape(blob_base + "/figure-print.svg")}" rel="noopener"><code>figure-print.svg</code></a> &middot; '
+        f'<a href="{html.escape(tree_url)}" rel="noopener">Full folder on GitHub &rarr;</a>'
+        "</p>",
+        f'<p class="study-audit-cmd">Verify locally (zero API keys): '
+        f'<code>python3 runner/verify_study.py {html.escape(s["date"])}</code></p>',
+    ]
+    if rt or sha:
+        py_v = html.escape(str(rt.get("python_version", "")))
+        m_sha = html.escape(str(sha.get("model.py", ""))[:12])
+        r_sha = html.escape(str(sha.get("results.json", ""))[:12])
+        audit_parts.append(
+            f'<p class="study-audit-meta">Seed <code>{s["seed"]}</code>'
+            + (f" &middot; Python <code>{py_v}</code>" if py_v else "")
+            + (f" &middot; <code>model.py</code> SHA-256 <code>{m_sha}…</code>" if m_sha else "")
+            + (f" &middot; <code>results.json</code> SHA-256 <code>{r_sha}…</code>" if r_sha else "")
+            + "</p>"
+        )
+    if rounds:
+        audit_parts.append('<ol class="study-review-rounds">')
+        for r in rounds:
+            rev = r.get("review") or {}
+            mc = rev.get("method_and_code_review") or {}
+            ep = rev.get("empirical_and_prose_review") or {}
+            verdict_s = html.escape(str(rev.get("verdict", "")))
+            mc_sum = html.escape(str(mc.get("summary", "")))
+            ep_sum = html.escape(str(ep.get("summary", "")))
+            resp_items = r.get("author_response") or []
+            resp_html = ""
+            if resp_items:
+                lis = "".join(
+                    f'<li><strong>{html.escape(str(x.get("issue_id", "")))}:</strong> {html.escape(str(x.get("action_taken", "")))}</li>'
+                    for x in resp_items
+                )
+                resp_html = f'<ul class="study-author-resp">{lis}</ul>'
+            audit_parts.append(
+                f"<li><strong>Round {int(r.get('round', 1))} ({verdict_s}):</strong> "
+                f"{mc_sum} {ep_sum}{resp_html}</li>"
+            )
+        audit_parts.append("</ol>")
+    audit_parts.extend(["</div>", "</details>"])
+    parts.append("\n".join(audit_parts))
+
+    return "\n".join(parts)
+
+
 def main() -> None:
     if CONTENT_DIR.exists():
         shutil.rmtree(CONTENT_DIR)
@@ -326,12 +493,32 @@ def main() -> None:
     CONTENT_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
+    app_cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
+    repo_url = str((app_cfg.get("sunday_study") or {}).get("repo_url", "https://github.com/jgarofoli/ai-2027-and-beyond"))
+
     base_path = _site_base_path()
     entry_links: Dict[str, Tuple[str, str]] = {}
 
+    # Pre-load Sunday Studies so daily entries can carry automatic bidirectional links
+    entries_root = REPO_ROOT / "entries"
+    studies_dir = entries_root / "studies"
+    sunday_studies: List[Dict[str, Any]] = []
+    studies_by_target: Dict[str, List[Dict[str, str]]] = {}
+    if studies_dir.exists():
+        for md_path in sorted(studies_dir.glob("*.md")):
+            parsed_s = book_prepare._parse_sunday_study_md(md_path)
+            if parsed_s:
+                sunday_studies.append(parsed_s)
+                studies_by_target.setdefault(parsed_s["target_entry"], []).append({
+                    "date": parsed_s["date"],
+                    "title": parsed_s["title"],
+                    "method_label": parsed_s["method_label"],
+                    "verdict_direction": parsed_s["verdict_direction"],
+                    "url": f"entries/{parsed_s['date']}-study/",
+                })
+
     # 1. Load all calendar entries across all year folders (entries/2026/, entries/2027/, ...)
     calendar_entries: List[Dict[str, Any]] = []
-    entries_root = REPO_ROOT / "entries"
     for year_dir in sorted(entries_root.iterdir()):
         if not year_dir.is_dir() or not re.fullmatch(r"\d{4}", year_dir.name):
             continue
@@ -374,6 +561,7 @@ def main() -> None:
             "premortem_label": e["premortem_label"],
             "premortem_note": e["premortem_note"],
             "extra_note": e["extra_note"],
+            "related_studies": studies_by_target.get(e["date"], []),
             "in_main_feed": True,
         }
         _write_hugo_page(CONTENT_DIR / "entries" / f"{e['date']}.md", fm, body_html)
@@ -381,7 +569,7 @@ def main() -> None:
     # Section index for /entries/
     _write_hugo_page(
         CONTENT_DIR / "entries" / "_index.md",
-        {"title": "Daily Chronicle", "description": "Chronological archive of daily entries, monthly essays, and pipeline updates."},
+        {"title": "Daily Chronicle", "description": "Chronological archive of daily entries, Sunday studies, monthly essays, and pipeline updates."},
         "",
     )
 
@@ -598,7 +786,55 @@ def main() -> None:
                 "changes": changes,
             })
 
-    # 3. Standalone utility pages: /about/, /forecasts/, and /sources/
+    # 2d. Emit Sunday Studies from entries/studies/*.md into /entries/ and build /studies/ index
+    studies_index_rows: List[Dict[str, Any]] = []
+    for s in sunday_studies:
+        slug = f"{s['date']}-study"
+        body_html = _render_study_body_html(s, entry_links, repo_url=repo_url)
+        fm = {
+            "title": s["title"],
+            "date": f"{s['date']}T14:00:00-08:00",
+            "pub_day": s["date"],
+            "slug": slug,
+            "dateline": f"{s['dateline']} · Sunday Study",
+            "short_date": f"{s['short_date']} study",
+            "domain_label": "Sunday Study",
+            "domains": [s["domain_slug"]] if s.get("domain_slug") else [],
+            "summary": s["summary"],
+            "is_sunday_study": True,
+            "target_entry": s["target_entry"],
+            "target_title": s["target_title"],
+            "method_label": s["method_label"],
+            "verdict_direction": s["verdict_direction"],
+            "model_label": s["model_label"],
+            "models_attribution": s["models_attribution"],
+            "authorship_label": "AI-generated",
+            "fact_check": s["peer_review"],
+            "peer_review": s["peer_review"],
+            "peer_review_rounds": s["peer_review_rounds"],
+            "peer_review_note": s["peer_review_note"],
+            "model_caveats": s["model_caveats"],
+            "sources": s["sources"],
+            "in_main_feed": True,
+        }
+        _write_hugo_page(CONTENT_DIR / "entries" / f"{slug}.md", fm, body_html)
+        target_href = f"entries/{s['target_entry']}/" if s["target_entry"] in entry_links else ""
+        studies_index_rows.append({
+            "date": s["date"],
+            "short_date": s["short_date"],
+            "title": s["title"],
+            "summary": s["summary"],
+            "url": f"entries/{slug}/",
+            "target_entry": s["target_entry"],
+            "target_title": s["target_title"],
+            "target_url": target_href,
+            "method_label": s["method_label"],
+            "verdict_direction": s["verdict_direction"],
+            "peer_review": s["peer_review"],
+            "peer_review_rounds": s["peer_review_rounds"],
+        })
+
+    # 3. Standalone utility pages: /about/, /forecasts/, /studies/, and /sources/
     _write_hugo_page(
         CONTENT_DIR / "about.md",
         {"title": "About", "layout": "about", "url": "/about/"},
@@ -610,15 +846,24 @@ def main() -> None:
         "",
     )
     _write_hugo_page(
+        CONTENT_DIR / "studies.md",
+        {"title": "Sunday Studies", "layout": "studies", "url": "/studies/"},
+        "",
+    )
+    _write_hugo_page(
         CONTENT_DIR / "sources.md",
         {"title": "Directory of Sources", "layout": "sources", "url": "/sources/"},
         "",
     )
 
-    # 4. Data files for /sources/, /forecasts/, and /about/
+    # 4. Data files for /sources/, /forecasts/, /studies/, and /about/
     all_entries = calendar_entries + cal_entries
-    sources_dir = book_prepare._build_sources_directory(all_entries)
+    sources_dir = book_prepare._build_sources_directory(all_entries + sunday_studies)
     (DATA_DIR / "sources.json").write_text(json.dumps(sources_dir, indent=2, ensure_ascii=False), encoding="utf-8")
+    (DATA_DIR / "studies.json").write_text(
+        json.dumps(list(reversed(studies_index_rows)), indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
     forecasts = []
     for e in reversed(calendar_entries):
@@ -653,8 +898,9 @@ def main() -> None:
 
     print(
         f"Prepared Hugo site: {len(calendar_entries)} daily entries, "
-        f"{monthly_count} monthly essays, {len(update_records)} updates, "
-        f"{len(cal_entries)} calibration dispatches, {len(sources_dir)} sources."
+        f"{len(sunday_studies)} Sunday studies, {monthly_count} monthly essays, "
+        f"{len(update_records)} updates, {len(cal_entries)} calibration dispatches, "
+        f"{len(sources_dir)} sources."
     )
 
 

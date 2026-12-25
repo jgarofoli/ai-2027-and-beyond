@@ -148,7 +148,7 @@
 Print version: #meta.version_suffix \
 Built: #meta.built_date \
 Source commit: #text(font: mono-font, size: 7.5pt, meta.git_commit) \
-Calendar entries: #meta.entry_count #if meta.bakeoff_count > 0 [ · Bake-off entries: #meta.bakeoff_count]
+Calendar entries: #meta.entry_count #if meta.at("study_count", default: 0) > 0 [ · Sunday studies: #meta.study_count] #if meta.bakeoff_count > 0 [ · Bake-off entries: #meta.bakeoff_count]
 
 Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 
@@ -194,6 +194,41 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
           #text(size: 7.6pt, style: "italic", fill: ink-muted, e.summary)
         ],
         context align(right, text(size: 8.8pt, entry-page(e.date))),
+      )
+    ]
+    #if e.at("sunday_study", default: none) != none [
+      #let st = e.sunday_study
+      #block(below: 8.5pt, above: 2pt, breakable: false)[
+        #grid(
+          columns: (5.6em, 1fr, auto),
+          column-gutter: 8pt,
+          text(size: 8.0pt, style: "italic", fill: ink-muted, "Sunday study"),
+          [
+            #text(size: 8.8pt, style: "italic", st.title)
+            #if st.summary != "" [
+              #v(2pt)
+              #text(size: 7.6pt, style: "italic", fill: ink-muted, st.summary)
+            ]
+          ],
+          context align(right, text(size: 8.8pt, section-page(label("sec-" + st.id)))),
+        )
+      ]
+    ]
+  ]
+  #for st in m.at("orphan_studies", default: ()) [
+    #block(below: 8.5pt, above: 2pt, breakable: false)[
+      #grid(
+        columns: (5.6em, 1fr, auto),
+        column-gutter: 8pt,
+        text(size: 8.0pt, style: "italic", fill: ink-muted, "Sunday study"),
+        [
+          #text(size: 8.8pt, style: "italic", st.title)
+          #if st.summary != "" [
+            #v(2pt)
+            #text(size: 7.6pt, style: "italic", fill: ink-muted, st.summary)
+          ]
+        ],
+        context align(right, text(size: 8.8pt, section-page(label("sec-" + st.id)))),
       )
     ]
   ]
@@ -285,7 +320,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 
 *#meta.title* is an *AI-generated* daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00~a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
 
-Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. On the final evening of each month, a separate *closed-book monthly essay* steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
+Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Each Sunday afternoon, a separate *Sunday Study* revisits one entry from the past week with a reproducible, peer-reviewed mathematical stress test—backed by deterministic Python code, grayscale vector figures, and public referee traces in the repository. On the final evening of each month, a *closed-book monthly essay* steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
 
 #v(2pt)
 #text(size: 10pt, tracking: 0.05em, smallcaps("How the Daily Build Works"))
@@ -420,6 +455,84 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   ]
 ]
 
+#let render-sunday-study(st) = [
+  #pagebreak()
+  #metadata("sec-" + st.id) #label("sec-" + st.id)
+  #block(breakable: false, sticky: true, above: 2pt, below: 10pt)[
+    #text(size: 11pt, weight: "bold", fill: ink, st.title)
+    #v(2.5pt)
+    #text(size: 7.5pt, tracking: 0.07em, fill: ink-muted, smallcaps(
+      "Sunday Study · Week " + str(st.week) + " · " + st.method_label
+    ))
+    #if st.target_entry != "" [
+      #v(2pt)
+      #text(size: 7.8pt, style: "italic", fill: ink-muted)[
+        Revisiting #st.target_entry: #st.target_title #context link(label("entry-" + st.target_entry), "(p.\u{00a0}" + entry-page(st.target_entry) + ")")
+      ]
+    ]
+  ]
+
+  #for (i, runs) in st.para_runs.enumerate() {
+    if i > 0 { parbreak() }
+    for r in runs {
+      if r.type == "ref" {
+        r.text
+        context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
+      } else {
+        r.text
+      }
+    }
+  }
+
+  #if st.at("figure_print_rel", default: "") != "" [
+    #block(breakable: false, above: 11pt, below: 10pt)[
+      #figure(
+        image(st.figure_print_rel, width: 98%),
+        caption: text(size: 7.8pt, style: "italic", fill: ink-muted, st.figure_caption),
+        supplement: none,
+      )
+    ]
+  ]
+
+  #if st.verdict_note != "" [
+    #block(breakable: false, above: 8pt, below: 10pt, inset: (left: 10pt, y: 3.5pt), stroke: (left: 0.75pt + ink-muted))[
+      #set par(leading: 0.52em, spacing: 0.3em)
+      #text(size: 7.3pt, tracking: 0.08em, fill: ink-muted, smallcaps("Study Verdict · " + st.verdict_direction))
+      #linebreak()
+      #text(size: 9.0pt, style: "italic", fill: ink, st.verdict_note)
+    ]
+  ]
+
+  #if st.method_summary != "" or st.parameters.len() > 0 [
+    #block(breakable: true, above: 8pt, below: 4pt, inset: (top: 6pt), stroke: (top: 0.35pt + rule-color))[
+      #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps("Method & Model Inputs · Seed " + str(st.seed)))
+      #if st.method_summary != "" [
+        #v(3pt)
+        #text(size: 8.3pt, fill: ink)[#set par(leading: 0.5em); #st.method_summary]
+      ]
+      #if st.parameters.len() > 0 [
+        #v(4pt)
+        #table(
+          columns: (1.25fr, 4.8em, 1fr),
+          stroke: (x, y) => if y == 0 { (bottom: 0.4pt + ink-muted) } else { (bottom: 0.2pt + rule-color) },
+          inset: (x: 3pt, y: 3pt),
+          align: (left, left, left),
+          text(size: 7.3pt, weight: "semibold", "Parameter"),
+          text(size: 7.3pt, weight: "semibold", "Type"),
+          text(size: 7.3pt, weight: "semibold", "Value / Range"),
+          ..for p in st.parameters {
+            (
+              text(size: 7.5pt, p.name + if p.symbol != "" { " (" + p.symbol + ")" } else { "" }),
+              text(size: 7.2pt, style: if p.kind == "prior" { "italic" } else { "normal" }, fill: ink-muted, smallcaps(p.kind)),
+              text(size: 7.5pt, p.value_or_dist + if p.units != "" { " " + p.units } else { "" }),
+            )
+          }
+        )
+      ]
+    ]
+  ]
+]
+
 #for m in data.months [
   // Month Opener (recto) + blank verso
   #cleardoublepage(weak: true)
@@ -442,6 +555,13 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
 
   #for (idx, e) in m.entries.enumerate() [
     #render-entry(e, is-first: idx == 0)
+    #if e.at("sunday_study", default: none) != none [
+      #render-sunday-study(e.sunday_study)
+    ]
+  ]
+
+  #for st in m.at("orphan_studies", default: ()) [
+    #render-sunday-study(st)
   ]
 
   #for me in m.essays [
@@ -565,6 +685,64 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   ]
 ]
 
+#if data.at("studies", default: ()).len() > 0 [
+  #v(6pt)
+  #block(sticky: true, above: 8pt, below: 8pt)[
+    #text(size: 11pt, tracking: 0.06em, smallcaps("Sunday Studies · Notes, Peer Review & Code"))
+    #v(2pt)
+    #line(length: 100%, stroke: 0.35pt + ink-muted)
+  ]
+  #for st in data.studies [
+    #block(breakable: true, above: 0pt, below: 15pt)[
+      #block(sticky: true, above: 0pt, below: 6pt)[
+        #text(weight: "semibold", st.short_date)
+        #h(5pt)
+        #text(style: "italic", st.title)
+        #h(4pt)
+        #context text(fill: ink-faint, "(p. " + section-page(label("sec-" + st.id)) + ")")
+        #if st.models_attribution != "" [
+          #v(1.5pt)
+          #text(size: 7.6pt, style: "italic", fill: ink-faint, st.models_attribution)
+        ]
+        #v(3pt)
+        #line(length: 100%, stroke: 0.25pt + rule-color)
+      ]
+      #if st.sources.len() > 0 [
+        #block(above: 0pt, below: 7pt)[
+          #set par(justify: false, leading: 0.48em, spacing: 0.35em)
+          #for (i, s) in st.sources.enumerate() [
+            #block(breakable: false, above: if i == 0 { 0pt } else { 4.5pt }, below: 0pt)[
+              #grid(
+                columns: (1.4em, 1fr),
+                column-gutter: 2pt,
+                text(size: 8.2pt, fill: ink-muted, str(i + 1) + "."),
+                [
+                  #text(size: 8.4pt, s.outlet + ", “" + s.title + ",” " + s.date + ".")
+                  #if s.at("note", default: "") != "" [
+                    #linebreak()
+                    #text(size: 8.0pt, style: "italic", fill: ink-muted, s.note)
+                  ]
+                  #linebreak()
+                  #text(font: mono-font, size: 7.0pt, fill: ink-muted, s.url)
+                ],
+              )
+            ]
+          ]
+        ]
+      ]
+      #if st.model_caveats != "" [
+        #block(above: 6pt, below: 6pt)[*Model caveats:* #st.model_caveats]
+      ]
+      #if st.peer_review_note != "" [
+        #block(above: 6pt, below: 6pt)[*Peer review (#st.peer_review_rounds #if st.peer_review_rounds == 1 [round] else [rounds] · #st.peer_review):* #st.peer_review_note]
+      ]
+      #block(above: 6pt, below: 0pt)[
+        *Reproducibility:* Code, deterministic data, and full referee trace archived at #text(font: mono-font, size: 7.2pt, st.meta_dir) (seed #text(font: mono-font, size: 7.2pt, str(st.seed))#if st.at("model_sha256_short", default: "") != "" [, `model.py` SHA-256 #text(font: mono-font, size: 7.2pt, st.model_sha256_short + "…")]).
+      ]
+    ]
+  ]
+]
+
 // 2. Appendix: Forecasts (calendar entries + bakeoff rewrites)
 #cleardoublepage()
 #metadata("Appendix: Forecasts") <section-marker>
@@ -680,7 +858,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
       Formatted for 6~×~9~in US trade paperback in true grayscale.
 
       Built #meta.built_date from commit #text(font: mono-font, size: 7.5pt, meta.git_commit)
-      (#meta.entry_count calendar #if meta.entry_count == 1 [entry] else [entries]#if meta.bakeoff_count > 0 [, #meta.bakeoff_count bake-off entries]).
+      (#meta.entry_count calendar #if meta.entry_count == 1 [entry] else [entries]#if meta.at("study_count", default: 0) > 0 [, #meta.study_count Sunday #if meta.study_count == 1 [study] else [studies]]#if meta.bakeoff_count > 0 [, #meta.bakeoff_count bake-off entries]).
     ]
   ]
 ]

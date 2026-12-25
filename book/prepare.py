@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -366,15 +367,214 @@ def _parse_monthly_essay_md(md_path: Path, default_subtitle: str, toc_label: str
     }
 
 
+def _parse_sunday_study_md(md_path: Path) -> Optional[Dict[str, Any]]:
+    """Parse entries/studies/YYYY-MM-DD.md and its companion meta/sunday-studies/ bundle."""
+    raw = md_path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.DOTALL)
+    if not m:
+        return None
+    fm = yaml.safe_load(m.group(1)) or {}
+    body = m.group(2)
+
+    sections: Dict[str, str] = {}
+    current_key = ""
+    buf: List[str] = []
+    for line in body.splitlines():
+        hm = re.match(r"^##\s+(.+?)\s*$", line)
+        if hm:
+            if current_key:
+                sections[current_key] = "\n".join(buf).strip()
+            current_key = hm.group(1).strip().lower()
+            buf = []
+        else:
+            buf.append(line)
+    if current_key:
+        sections[current_key] = "\n".join(buf).strip()
+
+    iso_date = str(fm.get("date", md_path.stem)).strip()
+    d = dt.date.fromisoformat(iso_date)
+    dateline = _smart_quotes(str(fm.get("dateline", d.strftime("%a, %b %-d, %Y"))))
+    short_date = _smart_quotes(str(fm.get("short_date", d.strftime("%b %-d %a"))))
+    week_num = int(fm.get("week", d.isocalendar().week))
+
+    method_text = _smart_quotes(sections.get("method", "").strip())
+    essay_raw_paras = [p.strip() for p in re.split(r"\n\s*\n", sections.get("essay", "").strip()) if p.strip()]
+
+    endnote_raw = sections.get("endnotes", "")
+    model_caveats = ""
+    peer_review_endnote = ""
+    for para in [p.strip() for p in re.split(r"\n\s*\n", endnote_raw) if p.strip()]:
+        if para.startswith("**Model caveats:**"):
+            model_caveats = _smart_quotes(para.replace("**Model caveats:**", "", 1).strip())
+        elif para.startswith("**Peer review"):
+            pm = re.match(r"^\*\*Peer review[^*]*:\*\*\s*(.*)$", para, re.DOTALL)
+            if pm:
+                peer_review_endnote = _smart_quotes(pm.group(1).strip())
+
+    meta_rel_dir = str(fm.get("meta_dir", f"meta/sunday-studies/{iso_date}")).strip()
+    meta_abs_dir = REPO_ROOT / meta_rel_dir
+    manifest: Dict[str, Any] = {}
+    peer_review_data: Dict[str, Any] = {}
+    results_data: Dict[str, Any] = {}
+    svg_web = ""
+    fig_print_rel = ""
+
+    if meta_abs_dir.exists():
+        mpath = meta_abs_dir / "manifest.json"
+        if mpath.exists():
+            try:
+                manifest = json.loads(mpath.read_text(encoding="utf-8"))
+            except Exception:
+                manifest = {}
+        prpath = meta_abs_dir / "peer-review.json"
+        if prpath.exists():
+            try:
+                peer_review_data = json.loads(prpath.read_text(encoding="utf-8"))
+            except Exception:
+                peer_review_data = {}
+        rpath = meta_abs_dir / "results.json"
+        if rpath.exists():
+            try:
+                results_data = json.loads(rpath.read_text(encoding="utf-8"))
+            except Exception:
+                results_data = {}
+        wpath = meta_abs_dir / "figure-web.svg"
+        if wpath.exists():
+            svg_web = wpath.read_text(encoding="utf-8")
+        ppath = meta_abs_dir / "figure-print.svg"
+        if ppath.exists():
+            fig_print_rel = f"build/study-figures/{iso_date}-print.svg"
+
+    params_clean = []
+    for p in (fm.get("parameters") or []):
+        if not isinstance(p, dict):
+            continue
+        params_clean.append({
+            "name": _smart_quotes(str(p.get("name", ""))),
+            "symbol": str(p.get("symbol", "")),
+            "kind": str(p.get("kind", "prior")).lower(),
+            "value_or_dist": _smart_quotes(str(p.get("value_or_dist", ""))),
+            "units": _smart_quotes(str(p.get("units", ""))),
+            "source_label": _smart_quotes(str(p.get("source_label", ""))),
+            "source_url": str(p.get("source_url", "")),
+            "source_note": _smart_quotes(str(p.get("source_note", ""))),
+        })
+
+    sources_clean = []
+    for s in (fm.get("sources") or []):
+        if not isinstance(s, dict):
+            continue
+        sources_clean.append({
+            "title": _smart_quotes(str(s.get("title", ""))),
+            "outlet": _smart_quotes(str(s.get("outlet", ""))),
+            "date": str(s.get("date", "")),
+            "url": str(s.get("url", "")),
+            "note": _smart_quotes(str(s.get("note", ""))),
+        })
+
+    author_lbl = str(fm.get("model_label", "")).strip()
+    editor_lbl = str(fm.get("editor_model_label", "")).strip()
+    reviewer_lbl = str(fm.get("reviewer_model_label", "")).strip()
+    attr_parts: List[str] = []
+    if author_lbl:
+        attr_parts.append(f"Modeled & drafted by {author_lbl}")
+    if editor_lbl and reviewer_lbl and editor_lbl == reviewer_lbl:
+        attr_parts.append(f"Commissioned & peer-reviewed by {reviewer_lbl}")
+    else:
+        if editor_lbl:
+            attr_parts.append(f"Commissioned by {editor_lbl}")
+        if reviewer_lbl:
+            attr_parts.append(f"Peer-reviewed by {reviewer_lbl}")
+
+    raw_domain = str(fm.get("domain", "")).strip()
+    return {
+        "id": f"study-{iso_date}",
+        "date": iso_date,
+        "year": d.year,
+        "month": d.month,
+        "month_name": MONTH_NAMES[d.month] if 1 <= d.month <= 12 else "",
+        "day": d.day,
+        "week": week_num,
+        "dateline": dateline,
+        "short_date": short_date,
+        "title": _smart_quotes(str(fm.get("title", f"Sunday Study ({iso_date})"))),
+        "summary": _smart_quotes(str(fm.get("summary", ""))),
+        "target_entry": str(fm.get("target_entry", "")).strip(),
+        "target_title": _smart_quotes(str(fm.get("target_title", ""))),
+        "domain_slug": raw_domain,
+        "domain": raw_domain.replace("-", " ").title() if raw_domain else "",
+        "method_family": str(fm.get("method_family", "")).strip(),
+        "method_label": _smart_quotes(str(fm.get("method_label", "Quantitative Study"))),
+        "method_summary": method_text,
+        "seed": int(fm.get("seed", manifest.get("seed", 0) or 0)),
+        "word_count": int(fm.get("word_count", 0)),
+        "verdict_direction": str(fm.get("verdict_direction", "")).strip(),
+        "verdict_note": _smart_quotes(str(fm.get("verdict_note", ""))),
+        "figure_caption": _smart_quotes(str(fm.get("figure_caption", ""))),
+        "figure_print_rel": fig_print_rel,
+        "figure_print_abs": str(meta_abs_dir / "figure-print.svg") if (meta_abs_dir / "figure-print.svg").exists() else "",
+        "figure_web_svg": svg_web,
+        "meta_dir": meta_rel_dir,
+        "peer_review": str(fm.get("peer_review", "pass")).strip(),
+        "peer_review_rounds": int(fm.get("peer_review_rounds", 1)),
+        "peer_review_note": _smart_quotes(str(fm.get("peer_review_note", ""))) or peer_review_endnote,
+        "model_caveats": model_caveats,
+        "model_label": author_lbl,
+        "editor_model_label": editor_lbl,
+        "reviewer_model_label": reviewer_lbl,
+        "models_attribution": " · ".join(attr_parts),
+        "parameters": params_clean,
+        "sources": sources_clean,
+        "paras": [_strip_entry_links(p) for p in essay_raw_paras],
+        "para_runs": [_parse_linked_para(p) for p in essay_raw_paras],
+        "manifest": manifest,
+        "peer_review_data": peer_review_data,
+        "results": results_data,
+    }
+
+
 def main() -> None:
     book_cfg = yaml.safe_load((BOOK_DIR / "config.yaml").read_text(encoding="utf-8"))
     app_cfg = json.loads((REPO_ROOT / "config.json").read_text(encoding="utf-8"))
 
     year = int(book_cfg["year"])
     include_monthly_essays = bool(book_cfg.get("include_monthly_essays", True))
+    include_sunday_studies = bool(book_cfg.get("include_sunday_studies", True))
     entries_dir = REPO_ROOT / "entries" / str(year)
     md_files = sorted(entries_dir.glob("*.md")) if entries_dir.exists() else []
     entries = [_parse_entry_md(p, is_bakeoff=False) for p in md_files]
+
+    # Load Sunday Studies for this year and copy grayscale print SVGs into book/build/study-figures/
+    studies_dir = REPO_ROOT / "entries" / "studies"
+    studies: List[Dict[str, Any]] = []
+    studies_by_date: Dict[str, Dict[str, Any]] = {}
+    fig_stage_dir = BUILD_DIR / "study-figures"
+    if fig_stage_dir.exists():
+        shutil.rmtree(fig_stage_dir)
+    if include_sunday_studies and studies_dir.exists():
+        for sp in sorted(studies_dir.glob(f"{year}-*.md")):
+            parsed_s = _parse_sunday_study_md(sp)
+            if not parsed_s:
+                continue
+            src_svg = Path(parsed_s["figure_print_abs"]) if parsed_s.get("figure_print_abs") else None
+            if src_svg and src_svg.exists():
+                fig_stage_dir.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src_svg, fig_stage_dir / f"{parsed_s['date']}-print.svg")
+            else:
+                parsed_s["figure_print_rel"] = ""
+            # Keep book-data.json compact for Typst by omitting web-only/raw blobs
+            compact_s = {
+                k: v
+                for k, v in parsed_s.items()
+                if k not in {"figure_web_svg", "figure_print_abs", "peer_review_data", "results"}
+            }
+            compact_s["model_sha256_short"] = str(((parsed_s.get("manifest") or {}).get("sha256") or {}).get("model.py", ""))[:12]
+            compact_s.pop("manifest", None)
+            studies.append(compact_s)
+            studies_by_date[compact_s["date"]] = compact_s
+
+    for e in entries:
+        e["sunday_study"] = studies_by_date.get(e["date"])
 
     bakeoff_dir = REPO_ROOT / "entries" / f"{year}-bakeoff"
     bakeoff_files = sorted(
@@ -399,9 +599,16 @@ def main() -> None:
     for e in entries:
         months_map.setdefault(e["month"], []).append(e)
 
+    entry_dates_set = {e["date"] for e in entries}
+    orphan_studies_by_month: Dict[int, List[Dict[str, Any]]] = {}
+    for s in studies:
+        if s["date"] not in entry_dates_set:
+            orphan_studies_by_month.setdefault(s["month"], []).append(s)
+
     months = []
-    for m_num in sorted(months_map.keys()):
-        m_entries = months_map[m_num]
+    for m_num in sorted(set(months_map.keys()) | set(orphan_studies_by_month.keys())):
+        m_entries = months_map.get(m_num, [])
+        m_orphan_studies = orphan_studies_by_month.get(m_num, [])
         ym = f"{year}-{m_num:02d}"
         m_essays: List[Dict[str, Any]] = []
         if include_monthly_essays and essays_dir.exists():
@@ -426,12 +633,13 @@ def main() -> None:
             "name": MONTH_NAMES[m_num],
             "count": len(m_entries),
             "entries": m_entries,
+            "orphan_studies": m_orphan_studies,
             "essays": m_essays,
         })
 
     all_entries = entries + bakeoff_entries
     domains_index = _build_domains_index(all_entries)
-    sources_directory = _build_sources_directory(all_entries)
+    sources_directory = _build_sources_directory(all_entries + studies)
 
     data = {
         "meta": {
@@ -444,6 +652,7 @@ def main() -> None:
             "built_date": dt.date.today().strftime("%B %-d, %Y"),
             "git_commit": _git_short_hash(),
             "entry_count": len(entries),
+            "study_count": len(studies),
             "bakeoff_count": len(bakeoff_entries),
             "trim": book_cfg.get("trim", {}),
             "section_labels": app_cfg.get(
@@ -453,6 +662,7 @@ def main() -> None:
         },
         "months": months,
         "entries": entries,
+        "studies": studies,
         "bakeoff_entries": bakeoff_entries,
         "bakeoff_essay": bakeoff_essay,
         "bakeoff_synthesis": bakeoff_essay,
@@ -465,8 +675,9 @@ def main() -> None:
     out_path = BUILD_DIR / "book-data.json"
     out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(
-        f"Prepared {len(entries)} calendar entries + {len(bakeoff_entries)} bakeoff entries, "
-        f"{len(domains_index)} domains, {len(sources_directory)} sources -> {out_path}"
+        f"Prepared {len(entries)} calendar entries + {len(studies)} Sunday studies + "
+        f"{len(bakeoff_entries)} bakeoff entries, {len(domains_index)} domains, "
+        f"{len(sources_directory)} sources -> {out_path}"
     )
 
 

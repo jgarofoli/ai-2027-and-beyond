@@ -43,6 +43,16 @@
       </p>
     </section>
 
+    <section class="about-section" id="sunday-studies">
+      <h2>Sunday Studies &amp; Public Reproducibility</h2>
+      <p>
+        Every Sunday afternoon at 2:00&nbsp;p.m. Pacific (alongside Sunday’s 6:00&nbsp;a.m. daily dispatch), a separate <a href="{{ "studies/" | relURL }}"><strong>Sunday Study</strong></a> selects one entry from the past seven days and puts its central causal mechanism—or a wide author-versus-pricer forecast split—under formal quantitative scrutiny (Monte Carlo simulation, Bayesian updating, decision-threshold modeling, survival analysis, or queueing dynamics).
+      </p>
+      <p>
+        No arithmetic is done in prose: the modeling agent proposes three candidate designs, the cross-model commissioning editor selects one, and a deterministic, seeded Python script (<code>model.py</code>) runs inside an AST-audited host sandbox to generate exact JSON outputs and deterministic print/web SVG figures. Every study undergoes <strong>two-track cross-model peer review</strong>—auditing both code/math correctness and empirical citations across up to three scope-locked revision rounds—with pre-revision snapshots, SHA-256 manifests, and the full referee transcript published openly under <code>meta/sunday-studies/</code>. Anyone cloning the repository can verify hashes, re-execute <code>model.py</code>, and regenerate figures locally without API keys via <code>python3 runner/verify_study.py --all</code>.
+      </p>
+    </section>
+
     {{ with .Site.Data.pipeline }}
       <section class="about-section" id="models">
         <h2>Active Models &amp; Pipeline Trajectory</h2>
