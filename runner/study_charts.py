@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 WIDTH = 540
 HEIGHT = 316
 
-# Plot area bounds inside viewBox="0 0 540 316"
+# Plot area horizontal bounds inside viewBox="0 0 540 H"
 PLOT_LEFT = 66.0
 PLOT_RIGHT = 516.0
 PLOT_TOP = 54.0
@@ -34,6 +34,7 @@ def _theme_tokens(theme: str) -> Dict[str, str]:
     if theme == "web":
         return {
             "bg": "transparent",
+            "halo": "var(--chart-bg)",
             "ink": "var(--chart-ink)",
             "muted": "var(--chart-muted)",
             "faint": "var(--chart-faint)",
@@ -51,6 +52,7 @@ def _theme_tokens(theme: str) -> Dict[str, str]:
         }
     return {
         "bg": "#ffffff",
+        "halo": "#ffffff",
         "ink": "#111111",
         "muted": "#555555",
         "faint": "#777777",
@@ -72,6 +74,7 @@ def _web_style_block() -> str:
     return (
         "<style>"
         ":root{"
+        "--chart-bg:#fbfaf7;"
         "--chart-ink:#1c1c1a;--chart-muted:#5d5a52;--chart-faint:#7d796f;"
         "--chart-grid:#e4e1d8;--chart-axis:#6b6860;"
         "--chart-s0:#7a4b2a;--chart-s1:#2c4a52;--chart-s2:#6b6860;"
@@ -79,6 +82,7 @@ def _web_style_block() -> str:
         "--chart-band-outer:rgba(122,75,42,0.11);--chart-band-inner:rgba(122,75,42,0.24);"
         "}"
         "@media (prefers-color-scheme:dark){:root{"
+        "--chart-bg:#161614;"
         "--chart-ink:#e8e6df;--chart-muted:#a39f95;--chart-faint:#858178;"
         "--chart-grid:#2f2d28;--chart-axis:#8f8b81;"
         "--chart-s0:#d49b6a;--chart-s1:#7ea8b4;--chart-s2:#a39f95;"
@@ -124,9 +128,22 @@ def _nice_ticks(vmin: float, vmax: float, count: int = 5) -> List[float]:
     return ticks or [vmin, vmax]
 
 
+def _log_ticks(vmin: float, vmax: float) -> List[float]:
+    if not (vmin > 0 and vmax > vmin):
+        return _nice_ticks(vmin, vmax, 5)
+    lo_p = math.ceil(math.log10(vmin) - 1e-9)
+    hi_p = math.floor(math.log10(vmax) + 1e-9)
+    ticks = [10.0 ** p for p in range(lo_p, hi_p + 1)]
+    if len(ticks) < 3:
+        ticks = [vmin, math.sqrt(vmin * vmax), vmax]
+    return ticks
+
+
 def _fmt_num(val: float, fmt: str = "") -> str:
     if fmt == "pct":
         pct = val * 100.0 if abs(val) <= 1.0001 else val
+        if 0 < abs(pct) < 0.1:
+            return f"{pct:.2f}%"
         return f"{pct:.0f}%" if abs(pct - round(pct)) < 0.05 else f"{pct:.1f}%"
     if fmt == "pct_raw":
         return f"{val:.0f}%" if abs(val - round(val)) < 0.05 else f"{val:.1f}%"
@@ -137,6 +154,8 @@ def _fmt_num(val: float, fmt: str = "") -> str:
             return f"${val / 1_000:.1f}k"
         return f"${val:.0f}"
     if fmt == "ratio":
+        if abs(val) >= 1_000:
+            return f"{val:,.0f}×"
         return f"{val:.0f}×" if abs(val - round(val)) < 0.05 else f"{val:.1f}×"
     if abs(val) >= 10_000:
         return f"{val:,.0f}"
@@ -156,6 +175,38 @@ def _truncate(text: str, max_chars: int) -> str:
     return s[: max_chars - 1].rstrip() + "…"
 
 
+def _wrap_lines(text: str, max_chars: int, max_lines: int = 2) -> List[str]:
+    """Deterministically word-wrap text onto at most max_lines lines."""
+    s = " ".join(str(text or "").split())
+    if not s:
+        return []
+    if len(s) <= max_chars or max_lines <= 1:
+        return [_truncate(s, max_chars)]
+    words = s.split(" ")
+    lines: List[str] = []
+    cur = ""
+    for i, w in enumerate(words):
+        cand = f"{cur} {w}".strip() if cur else w
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+                if len(lines) == max_lines - 1:
+                    rest = " ".join(words[i:])
+                    lines.append(_truncate(rest, max_chars))
+                    return lines
+                cur = w
+            else:
+                lines.append(_truncate(w, max_chars))
+                if len(lines) == max_lines:
+                    return lines
+                cur = ""
+    if cur:
+        lines.append(_truncate(cur, max_chars))
+    return lines[:max_lines]
+
+
 def _line_styles(theme: str) -> List[Tuple[str, str]]:
     tok = _theme_tokens(theme)
     return [
@@ -163,6 +214,110 @@ def _line_styles(theme: str) -> List[Tuple[str, str]]:
         (tok["s1"], "5,3"),
         (tok["s2"], "2,2.5"),
     ]
+
+
+def _label_pill(
+    x: float, y: float, text: str, anchor: str, font_size: float, tok: Dict[str, str]
+) -> str:
+    """SVG 1.1-safe opaque background pill behind an in-plot text label."""
+    w = max(14.0, len(text) * font_size * 0.56) + 6.0
+    h = font_size * 1.25 + 2.0
+    if anchor == "end":
+        rx = x - w + 3.0
+    elif anchor == "middle":
+        rx = x - w / 2.0
+    else:
+        rx = x - 3.0
+    ry = y - font_size * 0.92 - 1.0
+    return (
+        f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{w:.1f}" height="{h:.1f}" '
+        f'rx="2" fill="{tok["halo"]}" opacity="0.92"/>'
+    )
+
+
+class _LabelPlacer:
+    """Deterministic 2D bounding-box collision resolver for in-plot SVG labels."""
+
+    def __init__(self, left: float, right: float, top: float, bottom: float) -> None:
+        self.left = left
+        self.right = right
+        self.top = top
+        self.bottom = bottom
+        self.boxes: List[Tuple[float, float, float, float]] = []
+
+    @staticmethod
+    def _estimate_box(
+        x: float, y: float, text: str, anchor: str, font_size: float
+    ) -> Tuple[float, float, float, float]:
+        w = max(14.0, len(text) * font_size * 0.56) + 4.0
+        h = font_size * 1.25 + 2.0
+        if anchor == "end":
+            x0, x1 = x - w, x
+        elif anchor == "middle":
+            x0, x1 = x - w / 2.0, x + w / 2.0
+        else:
+            x0, x1 = x, x + w
+        y0, y1 = y - font_size * 0.95 - 1.0, y + font_size * 0.30 + 1.0
+        return (x0, y0, x1, y1)
+
+    @staticmethod
+    def _overlap_area(a: Tuple[float, float, float, float], b: Tuple[float, float, float, float]) -> float:
+        ox = min(a[2], b[2]) - max(a[0], b[0])
+        oy = min(a[3], b[3]) - max(a[1], b[1])
+        return max(0.0, ox) * max(0.0, oy)
+
+    def place(
+        self,
+        x: float,
+        y: float,
+        text: str,
+        anchor: str = "start",
+        font_size: float = 8.4,
+    ) -> Tuple[float, float, str]:
+        """Return non-overlapping (px, py, anchor) clamped inside plot bounds."""
+        est_w = max(14.0, len(text) * font_size * 0.56) + 4.0
+        px = x
+        anc = anchor
+        # Keep label horizontally within plot bounds
+        if anc == "start" and px + est_w > self.right - 2.0:
+            if px - est_w >= self.left + 2.0:
+                anc = "end"
+                px = x - 8.0
+            else:
+                px = max(self.left + 3.0, self.right - 3.0 - est_w)
+        elif anc == "end" and px - est_w < self.left + 2.0:
+            if px + est_w <= self.right - 2.0:
+                anc = "start"
+                px = x + 8.0
+            else:
+                px = min(self.right - 3.0, self.left + 3.0 + est_w)
+        elif anc == "middle":
+            px = max(self.left + 3.0 + est_w / 2.0, min(self.right - 3.0 - est_w / 2.0, px))
+
+        min_y = self.top + font_size + 2.0
+        max_y = self.bottom - 4.0
+        base_y = max(min_y, min(max_y, y))
+
+        offsets = [0.0, -13.0, 13.0, -26.0, 26.0, -39.0, 39.0, -52.0, 52.0, -65.0, 65.0]
+        best_y = base_y
+        best_overlap = float("inf")
+        best_box: Optional[Tuple[float, float, float, float]] = None
+
+        for dy in offsets:
+            cy = max(min_y, min(max_y, base_y + dy))
+            box = self._estimate_box(px, cy, text, anc, font_size)
+            ov = sum(self._overlap_area(box, existing) for existing in self.boxes)
+            if ov == 0.0:
+                self.boxes.append(box)
+                return px, cy, anc
+            if ov < best_overlap:
+                best_overlap = ov
+                best_y = cy
+                best_box = box
+
+        if best_box is not None:
+            self.boxes.append(best_box)
+        return px, best_y, anc
 
 
 def validate_chart_spec(spec: Dict[str, Any]) -> List[str]:
@@ -173,6 +328,16 @@ def validate_chart_spec(spec: Dict[str, Any]) -> List[str]:
     ctype = str(spec.get("type", "")).strip()
     if not str(spec.get("title", "")).strip():
         errors.append("chart_spec.title is required")
+
+    hlines = spec.get("hlines") or []
+    vlines = spec.get("vlines") or []
+    annotations = spec.get("annotations") or []
+    if len(hlines) > 3:
+        errors.append("chart_spec.hlines must have at most 3 reference lines")
+    if len(vlines) > 2:
+        errors.append("chart_spec.vlines must have at most 2 reference lines")
+    if len(annotations) > 4:
+        errors.append("chart_spec.annotations must have at most 4 callout annotations")
 
     if ctype in ("threshold_curve", "survival_curve", "density_comparison"):
         series = spec.get("series")
@@ -222,45 +387,70 @@ def validate_chart_spec(spec: Dict[str, Any]) -> List[str]:
     return errors
 
 
-def _svg_header(spec: Dict[str, Any], theme: str, extra_height: int = 0) -> Tuple[List[str], Dict[str, str], int]:
-    h = HEIGHT + extra_height
+def _svg_header(
+    spec: Dict[str, Any], theme: str, extra_height: int = 0
+) -> Tuple[List[str], Dict[str, str], int, float]:
+    """Emit SVG header, wrapped title & subtitle; return (parts, tokens, height, header_bottom_y)."""
     tok = _theme_tokens(theme)
-    title = _truncate(str(spec.get("title", "")), 72)
-    subtitle = _truncate(str(spec.get("subtitle", "")), 92)
+    title_lines = _wrap_lines(str(spec.get("title", "")), max_chars=66, max_lines=2)
+    subtitle_lines = _wrap_lines(str(spec.get("subtitle", "")), max_chars=88, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+
+    header_extra = max(0, len(title_lines) - 1) * 16 + max(0, len(subtitle_lines) - 1) * 12
+    footer_extra = max(0, len(note_lines) - 1) * 11
+    h = HEIGHT + extra_height + header_extra + footer_extra
+
+    aria_title = " ".join(title_lines)
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {h}" '
-        f'width="{WIDTH}" height="{h}" role="img" aria-label="{_esc(title)}">',
-        f"<title>{_esc(title)}</title>",
+        f'width="{WIDTH}" height="{h}" role="img" aria-label="{_esc(aria_title)}">',
+        f"<title>{_esc(aria_title)}</title>",
     ]
     if theme == "web":
         parts.append(_web_style_block())
     else:
         parts.append(f'<rect x="0" y="0" width="{WIDTH}" height="{h}" fill="{tok["bg"]}"/>')
 
-    parts.append(
-        f'<text x="16" y="22" font-family="{tok["font_serif"]}" font-size="13.5" '
-        f'font-weight="700" fill="{tok["ink"]}">{_esc(title)}</text>'
-    )
-    if subtitle:
+    cur_y = 22.0
+    for idx, line in enumerate(title_lines):
+        if idx > 0:
+            cur_y += 16.0
         parts.append(
-            f'<text x="16" y="38" font-family="{tok["font_sans"]}" font-size="9.5" '
-            f'fill="{tok["muted"]}">{_esc(subtitle)}</text>'
+            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_serif"]}" font-size="13.5" '
+            f'font-weight="700" fill="{tok["ink"]}">{_esc(line)}</text>'
         )
-    return parts, tok, h
+
+    for idx, line in enumerate(subtitle_lines):
+        cur_y += 15.0 if idx == 0 else 12.0
+        parts.append(
+            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_sans"]}" font-size="9.5" '
+            f'fill="{tok["muted"]}">{_esc(line)}</text>'
+        )
+
+    return parts, tok, h, cur_y
 
 
 def _svg_footer(parts: List[str], spec: Dict[str, Any], tok: Dict[str, str], h: int) -> str:
-    note = _truncate(str(spec.get("source_note", "")), 96)
-    if note:
-        parts.append(
-            f'<text x="16" y="{h - 8}" font-family="{tok["font_sans"]}" font-size="8.2" '
-            f'font-style="italic" fill="{tok["faint"]}">{_esc(note)}</text>'
-        )
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    if note_lines:
+        start_y = h - 8.0 - (len(note_lines) - 1) * 11.0
+        for idx, line in enumerate(note_lines):
+            parts.append(
+                f'<text x="16" y="{start_y + idx * 11.0:.1f}" font-family="{tok["font_sans"]}" '
+                f'font-size="8.2" font-style="italic" fill="{tok["faint"]}">{_esc(line)}</text>'
+            )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
 
-def _map_x(val: float, xmin: float, xmax: float, left: float = PLOT_LEFT, right: float = PLOT_RIGHT, x_log: bool = False) -> float:
+def _map_x(
+    val: float,
+    xmin: float,
+    xmax: float,
+    left: float = PLOT_LEFT,
+    right: float = PLOT_RIGHT,
+    x_log: bool = False,
+) -> float:
     if x_log and xmin > 0 and xmax > xmin and val > 0:
         t = (math.log10(val) - math.log10(xmin)) / (math.log10(xmax) - math.log10(xmin))
     else:
@@ -268,9 +458,22 @@ def _map_x(val: float, xmin: float, xmax: float, left: float = PLOT_LEFT, right:
     return left + max(0.0, min(1.0, t)) * (right - left)
 
 
-def _map_y(val: float, ymin: float, ymax: float, top: float = PLOT_TOP, bottom: float = PLOT_BOTTOM) -> float:
-    t = (val - ymin) / (ymax - ymin) if ymax != ymin else 0.5
-    return bottom - max(0.0, min(1.0, t)) * (bottom - top)
+def _map_y(
+    val: float,
+    ymin: float,
+    ymax: float,
+    top: float = PLOT_TOP,
+    bottom: float = PLOT_BOTTOM,
+    y_log: bool = False,
+    clamp: bool = True,
+) -> float:
+    if y_log and ymin > 0 and ymax > ymin and val > 0:
+        t = (math.log10(val) - math.log10(ymin)) / (math.log10(ymax) - math.log10(ymin))
+    else:
+        t = (val - ymin) / (ymax - ymin) if ymax != ymin else 0.5
+    if clamp:
+        t = max(0.0, min(1.0, t))
+    return bottom - t * (bottom - top)
 
 
 def _draw_xy_axes(
@@ -285,14 +488,15 @@ def _draw_xy_axes(
     x_fmt: str = "",
     y_fmt: str = "",
     x_log: bool = False,
+    y_log: bool = False,
     top: float = PLOT_TOP,
     bottom: float = PLOT_BOTTOM,
 ) -> None:
-    y_ticks = _nice_ticks(ymin, ymax, 5)
+    y_ticks = _log_ticks(ymin, ymax) if y_log else _nice_ticks(ymin, ymax, 5)
     for yt in y_ticks:
         if yt < ymin - 1e-9 or yt > ymax + 1e-9:
             continue
-        py = _map_y(yt, ymin, ymax, top=top, bottom=bottom)
+        py = _map_y(yt, ymin, ymax, top=top, bottom=bottom, y_log=y_log)
         parts.append(
             f'<line x1="{PLOT_LEFT:.1f}" y1="{py:.1f}" x2="{PLOT_RIGHT:.1f}" y2="{py:.1f}" '
             f'stroke="{tok["grid"]}" stroke-width="0.75"/>'
@@ -302,15 +506,7 @@ def _draw_xy_axes(
             f'font-family="{tok["font_sans"]}" font-size="8.8" fill="{tok["muted"]}">{_esc(_fmt_num(yt, y_fmt))}</text>'
         )
 
-    if x_log and xmin > 0 and xmax > xmin:
-        lo_p = math.ceil(math.log10(xmin))
-        hi_p = math.floor(math.log10(xmax))
-        x_ticks = [10.0 ** p for p in range(lo_p, hi_p + 1)]
-        if len(x_ticks) < 3:
-            x_ticks = [xmin, math.sqrt(xmin * xmax), xmax]
-    else:
-        x_ticks = _nice_ticks(xmin, xmax, 6)
-
+    x_ticks = _log_ticks(xmin, xmax) if x_log else _nice_ticks(xmin, xmax, 6)
     for xt in x_ticks:
         if xt < xmin - 1e-9 or xt > xmax + 1e-9:
             continue
@@ -343,7 +539,7 @@ def _draw_xy_axes(
         cy = (top + bottom) / 2
         parts.append(
             f'<text x="16" y="{cy:.1f}" text-anchor="middle" transform="rotate(-90 16 {cy:.1f})" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc(_truncate(y_label, 40))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc(_truncate(y_label, 42))}</text>'
         )
 
 
@@ -355,23 +551,26 @@ def _draw_ref_lines(
     xmax: float,
     ymin: float,
     ymax: float,
+    placer: _LabelPlacer,
     x_log: bool = False,
+    y_log: bool = False,
     top: float = PLOT_TOP,
     bottom: float = PLOT_BOTTOM,
 ) -> None:
     for hl in spec.get("hlines") or []:
         yv = float(hl["y"])
         if ymin <= yv <= ymax:
-            py = _map_y(yv, ymin, ymax, top=top, bottom=bottom)
+            py = _map_y(yv, ymin, ymax, top=top, bottom=bottom, y_log=y_log)
             parts.append(
                 f'<line x1="{PLOT_LEFT:.1f}" y1="{py:.1f}" x2="{PLOT_RIGHT:.1f}" y2="{py:.1f}" '
                 f'stroke="{tok["muted"]}" stroke-width="0.9" stroke-dasharray="3,3"/>'
             )
-            lbl = _truncate(str(hl.get("label", "")), 34)
+            lbl = _truncate(str(hl.get("label", "")), 40)
             if lbl:
-                ly = max(top + 10, py - 4)
+                lx, ly, anc = placer.place(PLOT_RIGHT - 4.0, py - 4.0, lbl, anchor="end", font_size=8.2)
+                parts.append(_label_pill(lx, ly, lbl, anc, 8.2, tok))
                 parts.append(
-                    f'<text x="{PLOT_RIGHT - 3:.1f}" y="{ly:.1f}" text-anchor="end" '
+                    f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                     f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
                     f'fill="{tok["muted"]}">{_esc(lbl)}</text>'
                 )
@@ -383,66 +582,115 @@ def _draw_ref_lines(
                 f'<line x1="{px:.1f}" y1="{top:.1f}" x2="{px:.1f}" y2="{bottom:.1f}" '
                 f'stroke="{tok["muted"]}" stroke-width="0.9" stroke-dasharray="3,3"/>'
             )
-            lbl = _truncate(str(vl.get("label", "")), 28)
+            lbl = _truncate(str(vl.get("label", "")), 36)
             if lbl:
-                anchor = "end" if px > PLOT_RIGHT - 100 else "start"
-                lx = px - 4 if anchor == "end" else px + 4
+                anchor = "end" if px > PLOT_RIGHT - 120 else "start"
+                pref_x = px - 5.0 if anchor == "end" else px + 5.0
+                lx, ly, anc = placer.place(pref_x, top + 11.0, lbl, anchor=anchor, font_size=8.2)
+                parts.append(_label_pill(lx, ly, lbl, anc, 8.2, tok))
                 parts.append(
-                    f'<text x="{lx:.1f}" y="{top + 11:.1f}" text-anchor="{anchor}" '
+                    f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                     f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
                     f'fill="{tok["ink"]}">{_esc(lbl)}</text>'
                 )
 
 
-def _draw_legend(parts: List[str], items: List[Tuple[str, str, str]], tok: Dict[str, str], y: float = 51.0) -> None:
+def _measure_legend_rows(items: List[Tuple[str, str, str]]) -> List[List[Tuple[str, str, str, float]]]:
+    """Partition legend items into rows fitting cleanly within [PLOT_LEFT, PLOT_RIGHT]."""
     if len(items) <= 1:
-        return
+        return []
+    rows: List[List[Tuple[str, str, str, float]]] = [[]]
     x = PLOT_LEFT
     for label, color, dash in items:
-        short = _truncate(label, 28)
-        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
-        parts.append(
-            f'<line x1="{x:.1f}" y1="{y - 3:.1f}" x2="{x + 16:.1f}" y2="{y - 3:.1f}" '
-            f'stroke="{color}" stroke-width="2"{dash_attr}/>'
-        )
-        parts.append(
-            f'<text x="{x + 20:.1f}" y="{y:.1f}" font-family="{tok["font_sans"]}" '
-            f'font-size="8.5" fill="{tok["ink"]}">{_esc(short)}</text>'
-        )
-        x += 26 + len(short) * 5.2 + 12
-        if x > PLOT_RIGHT - 60:
-            break
+        short = _truncate(label, 42)
+        item_w = 22.0 + len(short) * 5.0 + 14.0
+        if rows[-1] and x + item_w > PLOT_RIGHT + 4.0:
+            rows.append([])
+            x = PLOT_LEFT
+        rows[-1].append((short, color, dash, x))
+        x += item_w
+    return rows
+
+
+def _draw_legend(
+    parts: List[str], items: List[Tuple[str, str, str]], tok: Dict[str, str], start_y: float
+) -> float:
+    """Draw a wrapping multi-row legend and return its bottom y coordinate."""
+    rows = _measure_legend_rows(items)
+    if not rows:
+        return start_y
+    y = start_y
+    for row_idx, row in enumerate(rows):
+        if row_idx > 0:
+            y += 14.0
+        for short, color, dash, x in row:
+            dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+            parts.append(
+                f'<line x1="{x:.1f}" y1="{y - 3:.1f}" x2="{x + 16:.1f}" y2="{y - 3:.1f}" '
+                f'stroke="{color}" stroke-width="2"{dash_attr}/>'
+            )
+            parts.append(
+                f'<text x="{x + 20:.1f}" y="{y:.1f}" font-family="{tok["font_sans"]}" '
+                f'font-size="8.5" fill="{tok["ink"]}">{_esc(short)}</text>'
+            )
+    return y
+
+
+def _plot_clip_def(parts: List[str], top: float, bottom: float) -> None:
+    parts.append(
+        f'<defs><clipPath id="plot-clip">'
+        f'<rect x="{PLOT_LEFT:.1f}" y="{top:.1f}" width="{PLOT_W:.1f}" height="{bottom - top:.1f}"/>'
+        f"</clipPath></defs>"
+    )
 
 
 def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) -> str:
-    parts, tok, h = _svg_header(spec, theme)
     series = spec["series"]
+    styles = _line_styles(theme)
+    legend_items = [
+        (str(s.get("label", f"Series {i + 1}")), styles[i % len(styles)][0], styles[i % len(styles)][1])
+        for i, s in enumerate(series)
+    ]
+    legend_rows = _measure_legend_rows(legend_items)
+    extra_h = max(0, len(legend_rows) - 1) * 14
+
+    parts, tok, h, hdr_y = _svg_header(spec, theme, extra_height=extra_h)
     x_log = bool(spec.get("x_log", False))
+    y_log = bool(spec.get("y_log", False))
     all_x = [float(v) for s in series for v in s["x"]]
     all_y = [float(v) for s in series for v in s["y"]]
-    for hl in spec.get("hlines") or []:
-        all_y.append(float(hl["y"]))
-    for vl in spec.get("vlines") or []:
-        all_x.append(float(vl["x"]))
+    if spec.get("y_max") is None and spec.get("y_min") is None:
+        for hl in spec.get("hlines") or []:
+            all_y.append(float(hl["y"]))
+    if spec.get("x_max") is None and spec.get("x_min") is None:
+        for vl in spec.get("vlines") or []:
+            all_x.append(float(vl["x"]))
 
     xmin = float(spec["x_min"]) if spec.get("x_min") is not None else min(all_x)
     xmax = float(spec["x_max"]) if spec.get("x_max") is not None else max(all_x)
     ymin = float(spec["y_min"]) if spec.get("y_min") is not None else min(all_y)
     ymax = float(spec["y_max"]) if spec.get("y_max") is not None else max(all_y)
-    if spec.get("y_min") is None and ymin > 0 and ymin < (ymax - ymin) * 0.25:
-        ymin = 0.0
-    ypad = (ymax - ymin) * 0.06 if ymax > ymin else 0.1
-    if spec.get("y_max") is None:
-        ymax += ypad
+    if not y_log:
+        if spec.get("y_min") is None and ymin > 0 and ymin < (ymax - ymin) * 0.25:
+            ymin = 0.0
+        ypad = (ymax - ymin) * 0.06 if ymax > ymin else 0.1
+        if spec.get("y_max") is None:
+            ymax += ypad
+    else:
+        ymin = max(1e-9, ymin)
+        if spec.get("y_max") is None:
+            ymax *= 1.15
 
-    top = PLOT_TOP + (14.0 if len(series) > 1 else 0.0)
-    styles = _line_styles(theme)
-    _draw_legend(
-        parts,
-        [(str(s.get("label", f"Series {i + 1}")), styles[i % len(styles)][0], styles[i % len(styles)][1]) for i, s in enumerate(series)],
-        tok,
-        y=53.0,
-    )
+    if legend_rows:
+        leg_bottom = _draw_legend(parts, legend_items, tok, start_y=hdr_y + 15.0)
+        top = leg_bottom + 13.0
+    else:
+        top = max(PLOT_TOP, hdr_y + 14.0)
+
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
+
+    _plot_clip_def(parts, top, bottom)
     _draw_xy_axes(
         parts,
         tok,
@@ -455,17 +703,24 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
         x_fmt=str(spec.get("x_fmt", "")),
         y_fmt=str(spec.get("y_fmt", "")),
         x_log=x_log,
+        y_log=y_log,
         top=top,
+        bottom=bottom,
     )
-    _draw_ref_lines(parts, spec, tok, xmin, xmax, ymin, ymax, x_log=x_log, top=top)
 
+    placer = _LabelPlacer(PLOT_LEFT, PLOT_RIGHT, top, bottom)
+    _draw_ref_lines(
+        parts, spec, tok, xmin, xmax, ymin, ymax, placer, x_log=x_log, y_log=y_log, top=top, bottom=bottom
+    )
+
+    parts.append('<g clip-path="url(#plot-clip)">')
     for idx, s in enumerate(series):
         color, dash = styles[idx % len(styles)]
         pts_raw = [(float(x), float(y)) for x, y in zip(s["x"], s["y"])]
         coords: List[Tuple[float, float]] = []
         for i, (xv, yv) in enumerate(pts_raw):
             px = _map_x(xv, xmin, xmax, x_log=x_log)
-            py = _map_y(yv, ymin, ymax, top=top)
+            py = _map_y(yv, ymin, ymax, top=top, bottom=bottom, y_log=y_log, clamp=False)
             if step and i > 0:
                 coords.append((px, coords[-1][1]))
             coords.append((px, py))
@@ -475,18 +730,31 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
             f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2.0" '
             f'stroke-linejoin="round" stroke-linecap="round"{dash_attr}/>'
         )
+    parts.append("</g>")
 
     for ann in spec.get("annotations") or []:
-        ax = _map_x(float(ann["x"]), xmin, xmax, x_log=x_log)
-        ay = _map_y(float(ann["y"]), ymin, ymax, top=top)
+        ax_val = float(ann["x"])
+        ay_val = float(ann["y"])
+        if ay_val < ymin or ay_val > ymax or ax_val < xmin or ax_val > xmax:
+            continue
+        ax = _map_x(ax_val, xmin, xmax, x_log=x_log)
+        ay = _map_y(ay_val, ymin, ymax, top=top, bottom=bottom, y_log=y_log)
         parts.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.2" fill="{tok["ink"]}"/>')
-        lbl = _truncate(str(ann.get("label", "")), 30)
+        lbl = _truncate(str(ann.get("label", "")), 38)
         if lbl:
-            anchor = "end" if ax > PLOT_RIGHT - 110 else "start"
-            lx = ax - 6 if anchor == "end" else ax + 6
-            ly = max(top + 11, ay - 6)
+            anchor = "end" if ax > PLOT_RIGHT - 130 else "start"
+            pref_x = ax - 6.0 if anchor == "end" else ax + 6.0
+            pref_y = ay - 6.0
+            lx, ly, anc = placer.place(pref_x, pref_y, lbl, anchor=anchor, font_size=8.4)
+            if math.hypot(lx - ax, ly - ay) > 14.0:
+                end_x = lx + 2.0 if anc == "end" else lx - 2.0
+                parts.append(
+                    f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{end_x:.1f}" y2="{ly - 2.5:.1f}" '
+                    f'stroke="{tok["muted"]}" stroke-width="0.75"/>'
+                )
+            parts.append(_label_pill(lx, ly, lbl, anc, 8.4, tok))
             parts.append(
-                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
+                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                 f'font-family="{tok["font_sans"]}" font-size="8.4" font-weight="600" '
                 f'fill="{tok["ink"]}">{_esc(lbl)}</text>'
             )
@@ -495,8 +763,16 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
 
 
 def _render_density_chart(spec: Dict[str, Any], theme: str) -> str:
-    parts, tok, h = _svg_header(spec, theme)
     series = spec["series"]
+    styles = _line_styles(theme)
+    legend_items = [
+        (str(s.get("label", f"Dist {i + 1}")), styles[i % len(styles)][0], styles[i % len(styles)][1])
+        for i, s in enumerate(series)
+    ]
+    legend_rows = _measure_legend_rows(legend_items)
+    extra_h = max(0, len(legend_rows) - 1) * 14
+
+    parts, tok, h, hdr_y = _svg_header(spec, theme, extra_height=extra_h)
     all_x = [float(v) for s in series for v in s["x"]]
     all_y = [float(v) for s in series for v in s["y"]]
     xmin = float(spec["x_min"]) if spec.get("x_min") is not None else min(all_x)
@@ -504,15 +780,17 @@ def _render_density_chart(spec: Dict[str, Any], theme: str) -> str:
     ymin = 0.0
     ymax = max(all_y) * 1.12 if all_y else 1.0
 
-    top = PLOT_TOP + (14.0 if len(series) > 1 else 0.0)
-    styles = _line_styles(theme)
+    if legend_rows:
+        leg_bottom = _draw_legend(parts, legend_items, tok, start_y=hdr_y + 15.0)
+        top = leg_bottom + 13.0
+    else:
+        top = max(PLOT_TOP, hdr_y + 14.0)
+
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
     fills = [tok["fill0"], tok["fill1"], tok["fill1"]]
-    _draw_legend(
-        parts,
-        [(str(s.get("label", f"Dist {i + 1}")), styles[i % len(styles)][0], styles[i % len(styles)][1]) for i, s in enumerate(series)],
-        tok,
-        y=53.0,
-    )
+
+    _plot_clip_def(parts, top, bottom)
     _draw_xy_axes(
         parts,
         tok,
@@ -525,30 +803,41 @@ def _render_density_chart(spec: Dict[str, Any], theme: str) -> str:
         x_fmt=str(spec.get("x_fmt", "")),
         y_fmt=str(spec.get("y_fmt", "")),
         top=top,
+        bottom=bottom,
     )
-    _draw_ref_lines(parts, spec, tok, xmin, xmax, ymin, ymax, top=top)
+    placer = _LabelPlacer(PLOT_LEFT, PLOT_RIGHT, top, bottom)
+    _draw_ref_lines(parts, spec, tok, xmin, xmax, ymin, ymax, placer, top=top, bottom=bottom)
 
+    parts.append('<g clip-path="url(#plot-clip)">')
     for idx, s in enumerate(series):
         color, dash = styles[idx % len(styles)]
         fill = fills[idx % len(fills)]
-        coords = [(_map_x(float(x), xmin, xmax), _map_y(float(y), ymin, ymax, top=top)) for x, y in zip(s["x"], s["y"])]
+        coords = [
+            (_map_x(float(x), xmin, xmax), _map_y(float(y), ymin, ymax, top=top, bottom=bottom))
+            for x, y in zip(s["x"], s["y"])
+        ]
         line_d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
-        area_d = f"{line_d} L {coords[-1][0]:.1f},{PLOT_BOTTOM:.1f} L {coords[0][0]:.1f},{PLOT_BOTTOM:.1f} Z"
+        area_d = f"{line_d} L {coords[-1][0]:.1f},{bottom:.1f} L {coords[0][0]:.1f},{bottom:.1f} Z"
         parts.append(f'<path d="{area_d}" fill="{fill}" stroke="none"/>')
         dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
         parts.append(f'<path d="{line_d}" fill="none" stroke="{color}" stroke-width="1.9"{dash_attr}/>')
+    parts.append("</g>")
+
+    for idx, s in enumerate(series):
+        color, _ = styles[idx % len(styles)]
         if s.get("median") is not None:
             mx = _map_x(float(s["median"]), xmin, xmax)
             parts.append(
-                f'<line x1="{mx:.1f}" y1="{top + 6:.1f}" x2="{mx:.1f}" y2="{PLOT_BOTTOM:.1f}" '
+                f'<line x1="{mx:.1f}" y1="{top + 6:.1f}" x2="{mx:.1f}" y2="{bottom:.1f}" '
                 f'stroke="{color}" stroke-width="1.1" stroke-dasharray="2,2"/>'
             )
             mlbl = f"Median {_fmt_num(float(s['median']), str(spec.get('x_fmt', '')))}"
             anchor = "end" if mx > PLOT_RIGHT - 90 else "start"
-            lx = mx - 4 if anchor == "end" else mx + 4
-            ly = top + 14 + idx * 12
+            pref_x = mx - 4.0 if anchor == "end" else mx + 4.0
+            lx, ly, anc = placer.place(pref_x, top + 14.0 + idx * 13.0, mlbl, anchor=anchor, font_size=8.2)
+            parts.append(_label_pill(lx, ly, mlbl, anc, 8.2, tok))
             parts.append(
-                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" '
+                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                 f'font-family="{tok["font_sans"]}" font-size="8.2" font-weight="600" '
                 f'fill="{color}">{_esc(mlbl)}</text>'
             )
@@ -563,7 +852,7 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
         reverse=True,
     )
     extra_h = max(0, (len(bars) - 5) * 26)
-    parts, tok, h = _svg_header(spec, theme, extra_height=extra_h)
+    parts, tok, h, hdr_y = _svg_header(spec, theme, extra_height=extra_h)
 
     baseline = float(spec["baseline"])
     x_fmt = str(spec.get("x_fmt", ""))
@@ -576,8 +865,9 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
 
     left = 172.0
     right = 508.0
-    top = 58.0
-    bottom = float(h - 54)
+    top = max(58.0, hdr_y + 20.0)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    bottom = float(h - 54 - max(0, len(note_lines) - 1) * 11)
 
     # Vertical grid & x ticks
     x_ticks = _nice_ticks(xmin, xmax, 5)
@@ -610,7 +900,6 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
         x_lo = _map_x(min(lo, hi), xmin, xmax, left=left, right=right)
         x_hi = _map_x(max(lo, hi), xmin, xmax, left=left, right=right)
 
-        # Split bar at baseline for visual clarity (below vs above baseline)
         if x_lo < bx:
             w_left = max(1.0, min(x_hi, bx) - x_lo)
             parts.append(
@@ -663,7 +952,7 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
 
 
 def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
-    parts, tok, h = _svg_header(spec, theme)
+    parts, tok, h, hdr_y = _svg_header(spec, theme)
     xs = [float(v) for v in spec["x"]]
     p50 = [float(v) for v in spec["p50"]]
     p10 = [float(v) for v in spec["p10"]] if spec.get("p10") else None
@@ -675,8 +964,9 @@ def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
     for arr in (p10, p25, p75, p90):
         if arr:
             all_y.extend(arr)
-    for hl in spec.get("hlines") or []:
-        all_y.append(float(hl["y"]))
+    if spec.get("y_max") is None and spec.get("y_min") is None:
+        for hl in spec.get("hlines") or []:
+            all_y.append(float(hl["y"]))
 
     xmin = float(spec["x_min"]) if spec.get("x_min") is not None else min(xs)
     xmax = float(spec["x_max"]) if spec.get("x_max") is not None else max(xs)
@@ -685,8 +975,7 @@ def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
     if spec.get("y_max") is None and ymax > ymin:
         ymax += (ymax - ymin) * 0.06
 
-    top = PLOT_TOP + 12.0
-    _draw_legend(
+    leg_bottom = _draw_legend(
         parts,
         [
             ("Median (p50)", tok["s0"], ""),
@@ -694,8 +983,13 @@ def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
             ("80% band (p10–p90)", tok["band_outer"], ""),
         ],
         tok,
-        y=53.0,
+        start_y=hdr_y + 15.0,
     )
+    top = leg_bottom + 13.0
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
+
+    _plot_clip_def(parts, top, bottom)
     _draw_xy_axes(
         parts,
         tok,
@@ -708,26 +1002,30 @@ def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
         x_fmt=str(spec.get("x_fmt", "")),
         y_fmt=str(spec.get("y_fmt", "")),
         top=top,
+        bottom=bottom,
     )
-    _draw_ref_lines(parts, spec, tok, xmin, xmax, ymin, ymax, top=top)
+    placer = _LabelPlacer(PLOT_LEFT, PLOT_RIGHT, top, bottom)
+    _draw_ref_lines(parts, spec, tok, xmin, xmax, ymin, ymax, placer, top=top, bottom=bottom)
 
     def _band_path(lo_arr: Sequence[float], hi_arr: Sequence[float], fill: str) -> None:
-        upper = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top)) for x, y in zip(xs, hi_arr)]
-        lower = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top)) for x, y in reversed(list(zip(xs, lo_arr)))]
+        upper = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top, bottom=bottom, clamp=False)) for x, y in zip(xs, hi_arr)]
+        lower = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top, bottom=bottom, clamp=False)) for x, y in reversed(list(zip(xs, lo_arr)))]
         pts = upper + lower
         d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z"
         parts.append(f'<path d="{d}" fill="{fill}" stroke="none"/>')
 
+    parts.append('<g clip-path="url(#plot-clip)">')
     if p10 and p90:
         _band_path(p10, p90, tok["band_outer"])
     if p25 and p75:
         _band_path(p25, p75, tok["band_inner"])
 
-    med_pts = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top)) for x, y in zip(xs, p50)]
+    med_pts = [(_map_x(x, xmin, xmax), _map_y(y, ymin, ymax, top=top, bottom=bottom, clamp=False)) for x, y in zip(xs, p50)]
     d_med = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in med_pts)
     parts.append(
         f'<path d="{d_med}" fill="none" stroke="{tok["s0"]}" stroke-width="2.1" stroke-linejoin="round"/>'
     )
+    parts.append("</g>")
 
     return _svg_footer(parts, spec, tok, h)
 
