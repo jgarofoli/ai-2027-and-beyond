@@ -289,7 +289,7 @@ Each morning’s run separates drafting, validation, fact-checking, forecast pri
 
 Single-model writing pipelines can pass along misremembered historical citations, inverted court holdings, or dead links. To guard against shared blind spots, every draft written by the *drafting model* is audited independently by a *cross-model fact-checker* from a separate model family, using live web search and link checks across the entire entry—essay body, footnote gloss, and endnotes alike. Critical factual errors return for up to *three scope-locked revision rounds*; if a critical issue remains unresolved after three rounds, *publication is held* for human review. Because frontier models evolve over the course of a year, the exact model versions used in each role are recorded per entry in *Notes & Sources* and archived publicly alongside every verification record.
 
-To counter narrative lock-in on the forecast ledger, each forecast box states a concrete, falsifiable resolution proxy paired with a horizon matched to the claim’s natural clock. Once an entry passes fact-checking, an *independent forecast pricer* runs a separate *blind pricing pass*—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, while preserving each model’s individual estimate and reasoning in the public audit log for year-end Brier scoring.
+To counter narrative lock-in on the forecast ledger, each forecast box states a concrete behavioral, commercial, or workplace shift paired with an unambiguous horizon on the claim’s natural clock. Once an entry passes fact-checking, an *independent forecast pricer* runs a separate *blind pricing pass*—seeing only the verified facts, claim, and horizon, with the author’s essay and probability hidden—anchored on an outside-view reference class, base rate, and premortem. The published probability combines both independent estimates in log-odds, surfaces the blind pricer’s directional premortem alongside the author’s calibration note in *Notes & Sources*, and preserves both raw estimates for year-end re-pricing review.
 
 #v(4pt)
 #text(size: 10.5pt, tracking: 0.05em, smallcaps("Editorial & Safety Principles"))
@@ -526,6 +526,9 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
     ]
     #if e.calibration_note != "" [
       #block(above: 7pt, below: 7pt)[*Calibration:* #e.calibration_note]
+    ]
+    #if e.at("premortem_note", default: "") != "" [
+      #block(above: 7pt, below: 7pt)[*#e.at("premortem_label", default: "Premortem"):* #e.premortem_note]
     ]
     #if e.extra_note != "" [
       #block(above: 7pt, below: 0pt)[*Aside:* #e.extra_note]

@@ -162,6 +162,11 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         parts.append(
             f'<p style="margin:0 0 8px 0;"><strong>Calibration:</strong> {html.escape(endnotes["calibration_note"])}</p>'
         )
+    if endnotes.get("premortem_note"):
+        pm_label = str(endnotes.get("premortem_label") or "Premortem").strip()
+        parts.append(
+            f'<p style="margin:0 0 8px 0;"><strong>{html.escape(pm_label)}:</strong> {html.escape(endnotes["premortem_note"])}</p>'
+        )
     if endnotes.get("extra_note"):
         parts.append(
             f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {html.escape(endnotes["extra_note"])}</p>'
@@ -234,6 +239,9 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
         lines.append(f"\nHistorical note: {endnotes['historical_note'].strip()}")
     if endnotes.get("calibration_note"):
         lines.append(f"\nCalibration: {endnotes['calibration_note'].strip()}")
+    if endnotes.get("premortem_note"):
+        pm_label = str(endnotes.get("premortem_label") or "Premortem").strip()
+        lines.append(f"\n{pm_label}: {endnotes['premortem_note'].strip()}")
     if endnotes.get("extra_note"):
         lines.append(f"\nAside: {endnotes['extra_note'].strip()}")
     return "\n".join(lines) + "\n"

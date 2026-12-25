@@ -341,6 +341,8 @@ def main() -> None:
             "sources": e["sources"],
             "historical_note": e["historical_note"],
             "calibration_note": e["calibration_note"],
+            "premortem_label": e["premortem_label"],
+            "premortem_note": e["premortem_note"],
             "extra_note": e["extra_note"],
             "in_main_feed": True,
         }
@@ -388,6 +390,8 @@ def main() -> None:
                 "sources": e["sources"],
                 "historical_note": e["historical_note"],
                 "calibration_note": e["calibration_note"],
+                "premortem_label": e["premortem_label"],
+                "premortem_note": e["premortem_note"],
                 "extra_note": e["extra_note"],
                 "in_main_feed": False,
             }

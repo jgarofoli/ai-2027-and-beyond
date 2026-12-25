@@ -128,13 +128,14 @@
           "type": "string",
           "minLength": 15,
           "maxLength": 240,
-          "description": "Single crisp sentence (15-28 words) stating a concrete, falsifiable observable proxy for the essay's downstream shift (passes the Clairvoyance Test: clear enough to score YES/NO later)."
+          "description": "Single crisp sentence (15-28 words) predicting a concrete, observable behavioral, commercial, or workplace shift affecting ordinary people (never 'X states pass a law' or internal single-lab/academic-committee rules), specific enough that a year of new market, legal, survey, or capability evidence will visibly move its odds."
         },
         "horizon": {
           "type": "string",
-          "minLength": 4,
+          "minLength": 8,
           "maxLength": 32,
-          "description": "Target timeframe matched to the claim's natural clock — mix near-term ('By end of 2027', 'By 2028') and medium-term ('By 2029', 'By 2030', 'By 2031')."
+          "pattern": "^By (end of |mid-|early |late |Q[1-4] |January |February |March |April |May |June |July |August |September |October |November |December )20(2[7-9]|3[0-5])$",
+          "description": "Unambiguous deadline matched to the claim's natural multi-year clock — always specify the boundary (e.g., 'By end of 2028', 'By mid-2029', 'By end of 2030', 'By end of 2031'; NEVER bare 'By 2028')."
         },
         "odds_pct": {
           "type": "integer",
@@ -176,7 +177,7 @@
           "type": "string",
           "minLength": 20,
           "maxLength": 550,
-          "description": "Flowing 2-3 sentence Economist prose (NO rubric labels like 'Base rate:' or 'Counter-argument:', no revision narration like 'Lowered to X%'). Weigh the outside-view reference class and base rate, the strongest premortem reason the claim fails, and one early observable signal."
+          "description": "Flowing 2-3 sentence Economist prose (NO rubric labels like 'Base rate:' or 'Counter-argument:', no revision narration like 'Lowered to X%'). Weigh the outside-view reference class and base rate, the strongest failure reason, and one early observable signal."
         },
         "extra_note": {
           "type": "string",
@@ -192,13 +193,13 @@
       "properties": {
         "thread_note": {
           "type": "string",
-          "maxLength": 280,
-          "description": "Optional one-line storyline note to append to notebook/threads.md (empty string if none)."
+          "maxLength": 230,
+          "description": "Optional concise one-sentence storyline note to append to notebook/threads.md (DO NOT include date or domain prefix; empty string if none)."
         },
         "echo_bank_idea": {
           "type": "string",
-          "maxLength": 280,
-          "description": "Optional pre-2020 historical precedent spotted during research to save for a future day (empty string if none)."
+          "maxLength": 240,
+          "description": "Optional DIFFERENT pre-2020 historical precedent spotted during research to bank for a future day (NEVER repeat today's chosen past anchor; DO NOT include today's date prefix; empty string if none)."
         }
       }
     }

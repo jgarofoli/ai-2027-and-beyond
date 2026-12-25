@@ -34,7 +34,7 @@
       <category>{{ . }}</category>
       {{- end }}
       <description>{{ printf "<![CDATA[%s" .Content | safeHTML }}
-      {{- if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note -}}
+      {{- if or .Params.sources .Params.historical_note .Params.calibration_note .Params.premortem_note .Params.extra_note -}}
         {{- $attr := .Params.models_attribution | default .Params.model_label -}}
         {{- if $attr -}}
           {{- printf "<hr><h3>Notes &amp; Sources &middot; <em>%s</em></h3>" ($attr | htmlEscape) | safeHTML -}}
@@ -55,6 +55,10 @@
         {{- end -}}
         {{- with .Params.calibration_note -}}
           {{- printf "<p><strong>Calibration:</strong> %s</p>" (. | htmlEscape) | safeHTML -}}
+        {{- end -}}
+        {{- $pmLabel := .Params.premortem_label | default "Premortem" -}}
+        {{- with .Params.premortem_note -}}
+          {{- printf "<p><strong>%s:</strong> %s</p>" ($pmLabel | htmlEscape) (. | htmlEscape) | safeHTML -}}
         {{- end -}}
         {{- with .Params.extra_note -}}
           {{- printf "<p><strong>Aside:</strong> %s</p>" (. | htmlEscape) | safeHTML -}}

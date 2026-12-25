@@ -23,45 +23,53 @@ What to watch as the 06:00 Pacific timer runs over the next 10 days:
 
 ---
 
-## 3. Year-End Forecast Resolution & Re-Pricing (Dec 2027 / Jan 2028)
+## 3. Year-End Mark-to-Market Forecast Re-Pricing (Dec 2027 / Jan 2028)
 
-Predictions made in January 2027 may look very different by January 2028—even long-horizon bets (`By 2030`) will have shifted dramatically in odds or already resolved.
+Everyday behavioral, commercial, and norm shifts live on a multi-year clock (`2028`–`2031`), so the goal at year's end is **mark-to-market movement**, not forcing artificial 2027 binary deadlines: how likely did a concrete shift look on the morning it was written versus up to a year later, after months of uneven capability jumps, court rulings, and market adaptations?
 
 **Design principle:** Keep every daily page untouched as a **true time capsule** of what we thought on that morning. Do the year-end reckoning in the back matter:
 
-- Add an optional `meta/forecast-review-2027.yaml` (generated via a year-end review pass + Justin's edits before printing), keyed by `date`:
-  - `status`: `resolved_yes` | `resolved_no` | `shifted` | `unchanged` | `too_early`
-  - `revised_odds_pct`: updated probability as of Dec 31, 2027 (optional)
-  - `note`: 1-line year-end update explaining what changed in 2027
+- Add an optional `meta/forecast-review-2027.yaml` (generated via a year-end blind re-pricing pass using the same superforecaster protocol + Justin's edits before printing), keyed by `date`:
+  - `status`: `risen` | `fallen` | `unchanged` | `mooted_by_capability_shift` | `resolved_yes` | `resolved_no`
+  - `revised_odds_pct`: re-priced probability as of Jan 2028
+  - `delta_pp`: signed shift (`revised_odds_pct - forecast_odds_pct`)
+  - `note`: 1-line year-end update naming the specific evidence, habit shift, or capability jump that moved the odds
 - Extend `book/prepare.py` + `book/template.typ` so **Appendix: Forecasts** shows:
-  - `Date | Forecast | Horizon | Initial Odds | Dec 2027 Status / Revised | Pg.`
+  - `Date | Forecast | Horizon | Initial (Author / Pricer → Combined) | Jan 2028 Re-Priced (Δ) | Pg.`
 - Add a brief **Year-End Calibration Note** at the top of *Appendix: Forecasts*:
-  - Count of forecasts resolved in 2027 (and Brier score / hit rate if enough resolved—comparing author `forecast_odds_author`, blind pricer `forecast_odds_pricer`, and log-odds ensemble `forecast_odds_pct` side-by-side)
-  - Biggest upward/downward odds swings from Jan–Dec 2027
-  - Odds distribution across the year (checking for overconfidence or clustering)
+  - Biggest upward and downward odds swings across 2027 (and whether initial Author-vs-Pricer divergences predicted which bets moved most)
+  - Early workarounds that got overrun by developing capabilities versus institutional ratchets that hardened
+  - Initial odds distribution across the year (checking for clustering or retro-luxury over-betting)
 
 ---
 
 ## 4. Paradigm Shifts, Small Friction & Cross-Domain Sensing (Post-Calibration)
 
-Notes for exploring how to surface early hints of **rule flips** and **states of exception** after watching the Dec 2026 baseline run—without narrowing the project's voice or range.
+Notes for exploring how to surface early hints of **rule flips** and **states of exception** as jagged, developing intelligence hits everyday institutions—without narrowing the project's voice or range.
 
 ### What we're feeling for
-- **Rule flips (polarity inversions):** Tacit social or economic assumptions reversing sign because AI collapses the cost of one side (e.g., `2026-12-21`: winning an AI off-switch turns *absence* of tech into the affluent credential). Often triggered when a remedy designed for the old rule accelerates the new one.
-- **States of exception (small, weird friction):** Ad-hoc patches where normal rulebooks break on contact with AI—an insurance exclusion, a union contract clause, a court's standing certification rule, a boarding school reverting to oral exams, a bankruptcy court improvising chat-log privacy. Prioritize these quiet anomalies alongside (not behind) top-of-the-fold regulatory news.
+- **Rule flips (polarity inversions) & competing equilibria:** Tacit social or economic assumptions reversing sign when AI collapses the cost of one side—weighed honestly against counter-equilibria where elites adopt automation first, households quietly capitulate for convenience, or a developing capability jump erases today's workaround.
+- **States of exception (small, weird friction):** Ad-hoc patches where normal rulebooks break on contact with AI—an insurance exclusion, a union contract clause, a court's standing certification rule, a school reverting to oral exams, a bankruptcy court improvising chat-log privacy. Prioritize these quiet anomalies alongside (not behind) top-of-the-fold regulatory news, and when starting from a technical demonstration, follow it out of the lab into ordinary human behavior.
 
 ### Prompting discipline: subtract as much as we add
-- **Do not stack rules** onto `CHARTER.md` or `runner/daily.py`—every extra instruction narrows the search distribution and pushes the model toward box-checking or formulaic "Today's Rule Flip!" tics.
-- **Swap and trim instead of bolting on:** When tuning after Dec 31, loosen wording that quietly biases toward big headlines (e.g., *"genuinely major"* in `CHARTER.md` §1) and trim instructions currently duplicated between `CHARTER.md` and `build_prompt` in `runner/daily.py` so the model has *more* breathing room, not less.
-- **Calibration baseline first:** Leave the current prompt untouched through Dec 21–31; simply mark which entries spark that "a rule is about to flip" jolt vs. which feel merely well-reported, so any edit is grounded in real examples.
+- **Do not stack rules** onto `CHARTER.md` or `runner/daily.py`—every extra instruction narrows the search distribution and pushes the model toward box-checking or formulaic tics.
+- **Swap and trim instead of bolting on:** Keep instructions lean and avoid duplicating `CHARTER.md` inside `build_prompt` so the model retains breathing room.
 
 ### Horizontal memory & closed-book monthly meta-analysis
-- `notebook/threads.md` tracks single storylines *vertically* over time. Paradigm shifts more often appear *horizontally*—when unrelated domains (e.g., courts, schools, hiring) independently invent the same awkward workaround in the same month.
-- **Closed-book guardrail & two-movement style:** Monthly essays stay strictly bounded to the chronicle's own entries—no web search, no pulling in outside threads, and no roll-call recaps. The first half tightly surfaces 2–3 cross-domain patterns and historical reversals/repeats; the second half does *not* recap forecast odds, instead following those seams into grounded, considered, occasionally witty second-order consequences for how everyday life and institutions noticeably change—aiming for an arguable claim worth an intelligent reader's pushback. Reference entries with `[label](entry:<id>)` so `site/prepare.py` emits clickable hyperlinks and `book/prepare.py` + `book/template.typ` emit clickable `(p. N)` print cross-references.
+- `notebook/threads.md` tracks single storylines *vertically* over time. Paradigm shifts more often appear *horizontally*—when unrelated domains (courts, banks, schools, grids) collide inside the same household or workplace.
+- **Closed-book guardrail & collisions/jaggedness structure:** Monthly essays stay strictly bounded to the chronicle's own entries—no web search, no 30-entry roll calls, and no meta-paragraphs grading the month's historical analogies. The first movement selects 4–7 entries whose pressures collide (including at least one dispatch that cuts against the rest); the second movement separates **durable institutional ratchets** (locked in by liability, contracts, or status sorting) from **brittle human stopgaps** poised to be overrun as jagged capabilities develop, using the blind pricer's premortems on wide splits and feeding prior months' syntheses forward so 12–18 month hinges are tested rather than repeated. Reference entries with `[label](entry:<id>)` so `site/prepare.py` emits clickable hyperlinks and `book/prepare.py` + `book/template.typ` emit clickable `(p. N)` print cross-references.
 - **Rollout plan:**
   - **End of December 2026:** Generate a synthesis and publish it as a post on the site. For December 2026 only, include both the ~10 December daily entries and the 10 calibration dispatches (`entries/2026-bakeoff/`).
   - **January 2027 onward:** Monthly syntheses cover that month's entries only and publish to the site (style subject to revision after reviewing the calibration synthesis and end-of-December post).
 - **Open design question (monthly vs. cumulative scope):** Decide after December–January whether successive 2027 syntheses should stay tightly focused on that single month or span progressively more of the year (allowing a slightly longer word budget if cumulative). Also decide whether they belong in the print book after each Month Opener in `book/template.typ` or remain web/back-matter essays.
+
+#### TODO (Pickup Thread Before Dec 31 `18:00` Monthly Timer): Fix the "Breathless Tour" in Monthly Synthesis
+- **Current status (Dec 24 evening):** Still unsatisfied with `entries/2026-bakeoff/synthesis.md`. Cutting citations from 10/10 dispatches (`8679e41`, *"When smooth surfaces stop being trusted"*) down to 7/10 dispatches and adding ratchets-vs.-stopgaps fixed the literary meta-commentary, **but the essay still crams too many stories together into a breathless tour** rather than reading like a composed *Economist* column.
+- **Why it still feels crammed (root causes in `runner/monthly.py` to fix next session):**
+  1. **Citation density vs. word budget (`4–7` entries in ~540 words = a new case every ~2 sentences):** Even 7 entries forces clause-stacked listicle sentences (`Depositors meet [A]..., data-center load drove [B]..., policing divides in [C]...`). A real column needs **one central argument** built around **2–3 focal entries examined closely** (plus at most 1 contrasting entry), leaving most of the month's dispatches uncited. (Also lower `validate_synthesis` minimum links from `3` to `2` if needed.)
+  2. **Re-stuffing headline numbers into subordinate clauses:** Feeding full entry bodies + metadata tempts the model to pack statistics (`16.3-gigawatt`, `829-acre`, `128,193 citations`) into passing clauses, increasing density without adding insight.
+  3. **Too many required analytical moves in 5 paragraphs:** Asking ~500 words to simultaneously cover cross-domain collisions, an internal counter-current, jagged-edge stopgaps, institutional ratchets, pricer premortems, and a 12–18 month falsifiable hinge turns every paragraph into a checklist. Subtract required moves (or let the author choose *one* sharp lens per month) so a single argument has room to breathe.
+- **How to test next session:** Compare `git show 8679e41:entries/2026-bakeoff/synthesis.md` vs. current `entries/2026-bakeoff/synthesis.md`, trim `runner/monthly.py`'s prompt and citation target, and iterate with `python3 runner/monthly.py --month 2026-12 --bakeoff-only --overwrite --no-commit` (and a test run on `--month 2026-12`) ahead of the Dec 31 `18:00` Pacific timer.
 
 ---
 

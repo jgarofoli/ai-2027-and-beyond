@@ -77,15 +77,17 @@ SYNTHESIS_SCHEMA: Dict[str, Any] = {
 def _collect_entries(
     ym: str,
     include_calibration: bool,
+    bakeoff_only: bool = False,
 ) -> List[Dict[str, Any]]:
-    year_s, month_s = ym.split("-")
-    year_dir = REPO_ROOT / "entries" / year_s
+    year_s, _ = ym.split("-")
     entries: List[Dict[str, Any]] = []
-    if year_dir.exists():
-        for md_path in sorted(year_dir.glob(f"{ym}-*.md")):
-            entries.append(book_prepare._parse_entry_md(md_path, is_bakeoff=False))
+    if not bakeoff_only:
+        year_dir = REPO_ROOT / "entries" / year_s
+        if year_dir.exists():
+            for md_path in sorted(year_dir.glob(f"{ym}-*.md")):
+                entries.append(book_prepare._parse_entry_md(md_path, is_bakeoff=False))
 
-    if include_calibration:
+    if include_calibration or bakeoff_only:
         cal_dir = REPO_ROOT / "entries" / f"{year_s}-bakeoff"
         if cal_dir.exists():
             for md_path in sorted(p for p in cal_dir.glob("*.md") if p.name != "synthesis.md"):
@@ -94,19 +96,77 @@ def _collect_entries(
     return entries
 
 
+def _lookup_pricer_premortem(e: Dict[str, Any]) -> Tuple[Any, str]:
+    """Return (base_rate_pct, premortem) from entry endnotes or meta/fact-checks/<date>.json."""
+    base_rate = e.get("forecast_base_rate_pricer")
+    note = str(e.get("premortem_note", "")).strip()
+    if note:
+        return base_rate, note
+    fc_path = REPO_ROOT / "meta" / "fact-checks" / f"{e['date']}.json"
+    if fc_path.exists():
+        try:
+            audit = json.loads(fc_path.read_text(encoding="utf-8"))
+            fp = audit.get("forecast_pricing") or {}
+            if base_rate is None and isinstance(fp.get("base_rate_pct"), int):
+                base_rate = fp["base_rate_pct"]
+            pm = " ".join(str(fp.get("premortem", "")).strip().split())
+            if pm:
+                return base_rate, pm
+        except Exception:
+            pass
+    return base_rate, ""
+
+
+def _load_prior_syntheses(ym: str, max_prior: int = 4) -> str:
+    """Load a compact digest of prior months' syntheses so theses compound rather than repeat."""
+    synth_dir = REPO_ROOT / "entries" / "syntheses"
+    if not synth_dir.exists():
+        return ""
+    import yaml
+
+    prior_files = sorted(p for p in synth_dir.glob("*.md") if p.stem < ym)
+    if not prior_files:
+        return ""
+    blocks: List[str] = []
+    for p in prior_files[-max_prior:]:
+        raw = p.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.DOTALL)
+        if not m:
+            continue
+        fm = yaml.safe_load(m.group(1)) or {}
+        body = m.group(2).strip()
+        paras = [book_prepare._strip_entry_links(pr.strip()) for pr in re.split(r"\n\s*\n", body) if pr.strip()]
+        closing = paras[-1] if paras else ""
+        title = str(fm.get("title", p.stem)).strip()
+        summary = str(fm.get("summary", "")).strip()
+        blocks.append(
+            f"- {p.stem} — \"{title}\": {summary}\n"
+            + (f"  Closing claim & hinge: {closing}" if closing else "")
+        )
+    return "\n".join(blocks)
+
+
 def _format_entry_for_prompt(e: Dict[str, Any]) -> str:
     if e["is_essay"]:
         body = "\n\n".join(e["essay_paras"])
     else:
         body = "\n\n".join(e["present_paras"] + e["past_paras"] + e["future_paras"])
     odds_str = f"{e['forecast_odds_pct']}%"
-    if e.get("forecast_odds_author") is not None and e.get("forecast_odds_pricer") is not None:
-        odds_str += f" [author {e['forecast_odds_author']}% / blind pricer {e['forecast_odds_pricer']}%]"
+    author_o = e.get("forecast_odds_author")
+    pricer_o = e.get("forecast_odds_pricer")
+    premortem_line = ""
+    if author_o is not None and pricer_o is not None:
+        base_rate, pm_text = _lookup_pricer_premortem(e)
+        br_str = f", base rate {base_rate}%" if isinstance(base_rate, int) else ""
+        odds_str += f" [author {author_o}% / blind pricer {pricer_o}%{br_str}]"
+        if pm_text and abs(author_o - pricer_o) >= 8:
+            premortem_line = f"Blind-pricer premortem: {pm_text}\n"
     return (
         f"=== ENTRY ID: {e['date']} ({e['dateline']} · {e['domain']}) ===\n"
         f"Title: {e['title']}\n"
         f"Historical anchor: {e['echo_year']} ({e['echo_place']}) — {e['echo_subject']} [relation: {e['echo_relation']}]\n"
-        f"Forecast ({e['forecast_horizon']}, {odds_str}): {e['forecast_claim']}\n\n"
+        f"Forecast ({e['forecast_horizon']}, {odds_str}): {e['forecast_claim']}\n"
+        f"{premortem_line}\n"
         f"{body}\n"
     )
 
@@ -117,19 +177,33 @@ def build_prompt(
     include_calibration: bool,
     min_words: int,
     max_words: int,
+    bakeoff_only: bool = False,
 ) -> str:
     year_i, month_i = (int(p) for p in ym.split("-"))
     month_label = f"{MONTH_NAMES[month_i]} {year_i}"
-    scope_note = (
-        f"the {len(entries)} entries from {month_label} (including the December calibration dispatches)"
-        if include_calibration
-        else f"the {len(entries)} daily entries from {month_label}"
-    )
+    if bakeoff_only:
+        heading_label = "the December 2026 calibration chapter ('Ten Dispatches')"
+        scope_note = f"the {len(entries)} calibration dispatches"
+    elif include_calibration:
+        heading_label = month_label
+        scope_note = f"the {len(entries)} entries from {month_label} (including the December calibration dispatches)"
+    else:
+        heading_label = month_label
+        scope_note = f"the {len(entries)} daily entries from {month_label}"
 
     valid_ids = ", ".join(e["date"] for e in entries)
     corpus = "\n".join(_format_entry_for_prompt(e) for e in entries)
+    prior_block = ""
+    if not bakeoff_only:
+        prior_digest = _load_prior_syntheses(ym)
+        if prior_digest:
+            prior_block = f"""
+=== PRIOR MONTHLY SYNTHESES (BUILD ON OR REVISE; DO NOT REPEAT PRIOR THESES) ===
+Earlier months committed to the theses and 12-18 month hinges below. Do NOT repeat the same overarching sermon; notice where this month's entries reinforce, complicate, or overturn an earlier hinge:
+{prior_digest}
+"""
 
-    return f"""You are writing the closed-book monthly horizontal synthesis for {month_label} for "AI 2027 & Beyond".
+    return f"""You are writing the closed-book horizontal synthesis for {heading_label} for "AI 2027 & Beyond".
 
 STRICT CLOSED-BOOK RULE:
 - Do NOT use web search or bring in any outside news, statistics, or anecdotes.
@@ -138,16 +212,16 @@ STRICT CLOSED-BOOK RULE:
 
 VOICE & STYLE (Economist register):
 - Dry, economical, analytical, slightly sceptical. Short words over long ones; active verbs over nouns.
-- Plain, concrete, declarative sentence-case title (e.g., "Who verifies, who opts out, and where habits hold"). No cute metaphors, puns, or magazine-cover slogans.
-- Ban AI-prose tics ("not X, but Y", "quietly rewriting", "underscores", "highlights", "landscape", "navigate", "pivotal", "unprecedented") and ban fortune-cookie aphoristic kickers.
+- Plain, concrete, declarative sentence-case title (e.g., "Where liability locks habits in, and where stopgaps break"). No cute metaphors, puns, or magazine-cover slogans.
+- Ban AI-prose tics ("not X, but Y", "quietly rewriting", "underscores", "highlights", "landscape", "navigate", "pivotal", "unprecedented"), ban boilerplate concession openers ("That bet could still be overturned if regulators act or households shrug..."), and ban fortune-cookie aphoristic kickers.
 
-STRUCTURE (TWO MOVEMENTS — SYNTHESIS, THEN GROUNDED SPECULATION):
+STRUCTURE (TWO MOVEMENTS — COLLISIONS, THEN RATCHETS VS. STOPGAPS):
 - Target {min_words}-{max_words} words across 4-5 continuous paragraphs (no section headings, no bullet lists).
-- **First movement (2-3 paragraphs — tight synthesis):** Bring the month's entries back into view by surfacing 2-3 cross-domain patterns and historical reversals/repeats—do NOT write a roll-call recap of every entry or re-recite headline statistics. Cite referenced entries inline using Markdown links of the exact form `[natural phrase](entry:<id>)`, using ONLY valid entry IDs from this list:
+- **First movement (2 paragraphs — selective collisions, NOT a roll call):** Do NOT inventory every entry or re-recite headline figures, and do NOT spend a paragraph classifying the chronicle's own historical analogies into "reversals vs. repeats" (keep your eye on society, not our literary device). Instead, select **4-7 entries** from different domains whose incentives compound or collide inside the same household, workplace, or local budget—and surface at least one entry in the set that *cuts against* or complicates the dominant pattern so tension comes from the dispatches themselves. Cite referenced entries inline using Markdown links of the exact form `[natural phrase](entry:<id>)`, using ONLY valid entry IDs from this list:
   {valid_ids}
 - Never place a `[phrase](entry:<id>)` link inside parentheses, because the print book appends `(p. N)` right after each linked phrase.
-- **Second movement (2 paragraphs — grounded second-order consequences):** Do NOT end by recapping the forecast odds ledger. Instead, take the exact patterns and seams you just identified—paying attention where author and blind-pricer odds diverge sharply as a clue to institutional friction—and follow them one or two hops forward into how everyday life, social norms, class markers, or institutional incentives noticeably change. Stay grounded, serious, and considered (never grandiose sci-fi or fortune-cookie aphorisms); dry wit is welcome where earned. Do NOT hedge into a mushy average, and do NOT write in an omniscient oracle present tense: name the specific hinge or counter-force that could overturn your thesis and one concrete observable sign over the next 12–18 months that would confirm or break it, then commit cleanly to a sharp, arguable claim that makes an intelligent reader think something new—something they might even dispute, because it is worth their time to do so.
-
+- **Second movement (2-3 paragraphs — everyday behavior under jagged, developing intelligence):** Do NOT end by recapping the forecast ledger, and do NOT assume today's AI capabilities stay frozen. Separate **institutional ratchets**—everyday shifts locked in by tort liability, multi-year contracts, or status competition even after models improve—from **brittle human patches** clinging to a jagged capability edge (such as trusting unedited voice, live speech, or clumsy defaults) that developing models are poised to overrun. Where author and blind-pricer odds diverge sharply, use the blind pricer's premortem to locate real institutional inertia. Follow the durable ratchets one or two hops forward into how ordinary people actually change how they bargain, spend, work, or deal with clerks, spouses, and neighbors. Commit cleanly to a sharp, arguable claim worth an intelligent reader's pushback, and name one concrete observable sign over the next 12–18 months that would confirm or break it.
+{prior_block}
 === ENTRIES IN SCOPE ===
 {corpus}
 """
@@ -183,9 +257,14 @@ def validate_synthesis(
     refs = list(book_prepare.ENTRY_REF_RE.finditer(essay))
     if len(refs) < 3:
         errors.append(f"Expected at least 3 inline entry cross-references, found {len(refs)}")
-    bad_ids = sorted({m.group(2) for m in refs if m.group(2) not in valid_ids})
+    distinct_targets = {m.group(2) for m in refs}
+    bad_ids = sorted(distinct_targets - valid_ids)
     if bad_ids:
         errors.append(f"Unknown entry IDs referenced: {', '.join(bad_ids)}")
+    if len(valid_ids) >= 10 and len(distinct_targets & valid_ids) >= len(valid_ids):
+        errors.append(
+            f"Roll-call inventory detected: cited all {len(valid_ids)} entries in scope; select the sharpest collisions instead"
+        )
 
     return errors
 
@@ -239,36 +318,51 @@ def _write_synthesis_md(
     entries: List[Dict[str, Any]],
     include_calibration: bool,
     model: str,
+    bakeoff_only: bool = False,
 ) -> None:
-    year_i, month_i = (int(p) for p in ym.split("-"))
-    last_day = calendar.monthrange(year_i, month_i)[1]
-    pub_date = f"{ym}-{last_day:02d}"
-    month_label = f"{MONTH_NAMES[month_i]} {year_i}"
-    short_month = dt.date(year_i, month_i, 1).strftime("%b")
     essay = data["essay"].strip()
     wc = len(re.findall(r"\S+", book_prepare._strip_entry_links(essay)))
-
     model_label = daily._format_model_label(model)
-    scope = f"{ym} + calibration" if include_calibration else ym
 
-    fm = "\n".join([
-        "---",
-        f'month: "{ym}"',
-        f'date: "{pub_date}"',
-        f'dateline: "{month_label} · Monthly Synthesis"',
-        f'short_date: "{short_month} synth."',
-        f"title: {daily._yaml_quote(data['title'].strip())}",
-        f"summary: {daily._yaml_quote(data['summary'].strip())}",
-        f'scope: "{scope}"',
-        f"entry_count: {len(entries)}",
-        f"word_count: {wc}",
-        f'model: "{model}"',
-        f'model_label: "{model_label}"',
-        "---",
-        "",
-        essay,
-        "",
-    ])
+    if bakeoff_only:
+        fm = "\n".join([
+            "---",
+            f"title: {daily._yaml_quote(data['title'].strip())}",
+            'subtitle: "Afterword · Ten Dispatches"',
+            f"summary: {daily._yaml_quote(data['summary'].strip())}",
+            f"word_count: {wc}",
+            f'model: "{model}"',
+            f'model_label: "{model_label}"',
+            "---",
+            "",
+            essay,
+            "",
+        ])
+    else:
+        year_i, month_i = (int(p) for p in ym.split("-"))
+        last_day = calendar.monthrange(year_i, month_i)[1]
+        pub_date = f"{ym}-{last_day:02d}"
+        month_label = f"{MONTH_NAMES[month_i]} {year_i}"
+        short_month = dt.date(year_i, month_i, 1).strftime("%b")
+        scope = f"{ym} + calibration" if include_calibration else ym
+        fm = "\n".join([
+            "---",
+            f'month: "{ym}"',
+            f'date: "{pub_date}"',
+            f'dateline: "{month_label} · Monthly Synthesis"',
+            f'short_date: "{short_month} synth."',
+            f"title: {daily._yaml_quote(data['title'].strip())}",
+            f"summary: {daily._yaml_quote(data['summary'].strip())}",
+            f'scope: "{scope}"',
+            f"entry_count: {len(entries)}",
+            f"word_count: {wc}",
+            f'model: "{model}"',
+            f'model_label: "{model_label}"',
+            "---",
+            "",
+            essay,
+            "",
+        ])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(fm, encoding="utf-8")
 
@@ -316,6 +410,7 @@ def main() -> int:
     cal_grp = ap.add_mutually_exclusive_group()
     cal_grp.add_argument("--include-calibration", action="store_true", help="Include YYYY-bakeoff calibration dispatches.")
     cal_grp.add_argument("--no-calibration", action="store_true", help="Exclude calibration dispatches even for 2026-12.")
+    cal_grp.add_argument("--bakeoff-only", action="store_true", help="Regenerate entries/YYYY-bakeoff/synthesis.md over the calibration dispatches only.")
     ap.add_argument("--min-words", type=int, default=340, help="Minimum essay word count (default: 340).")
     ap.add_argument("--max-words", type=int, default=620, help="Maximum essay word count (default: 620).")
     ap.add_argument("--dry-run", action="store_true", help="Print the assembled prompt and exit without calling the model.")
@@ -327,24 +422,32 @@ def main() -> int:
         log.error("Invalid --month %r; expected YYYY-MM", args.month)
         return 2
 
-    include_cal = args.include_calibration or (args.month == "2026-12" and not args.no_calibration)
-    entries = _collect_entries(args.month, include_calibration=include_cal)
+    year_s = args.month.split("-")[0]
+    include_cal = (not args.bakeoff_only) and (
+        args.include_calibration or (args.month == "2026-12" and not args.no_calibration)
+    )
+    entries = _collect_entries(args.month, include_calibration=include_cal, bakeoff_only=args.bakeoff_only)
     if not entries:
-        log.error("No entries found for %s (include_calibration=%s)", args.month, include_cal)
+        log.error("No entries found for %s (include_calibration=%s, bakeoff_only=%s)", args.month, include_cal, args.bakeoff_only)
         return 1
 
-    out_path = REPO_ROOT / "entries" / "syntheses" / f"{args.month}.md"
+    out_path = (
+        REPO_ROOT / "entries" / f"{year_s}-bakeoff" / "synthesis.md"
+        if args.bakeoff_only
+        else REPO_ROOT / "entries" / "syntheses" / f"{args.month}.md"
+    )
     if out_path.exists() and not args.overwrite and not args.dry_run:
         log.error("%s already exists; pass --overwrite to replace.", out_path)
         return 1
 
-    prompt = build_prompt(args.month, entries, include_cal, args.min_words, args.max_words)
+    prompt = build_prompt(args.month, entries, include_cal, args.min_words, args.max_words, bakeoff_only=args.bakeoff_only)
     if args.dry_run:
         print(prompt)
+        scope_desc = "bakeoff only" if args.bakeoff_only else ("including calibration" if include_cal else "month only")
         log.info(
             "Dry run complete: %d entries (%s), prompt ~%d words.",
             len(entries),
-            "including calibration" if include_cal else "month only",
+            scope_desc,
             len(re.findall(r"\S+", prompt)),
         )
         return 0
@@ -356,8 +459,8 @@ def main() -> int:
         log.error("Validation failed: %s", "; ".join(errs))
         return 1
 
-    _write_synthesis_md(out_path, args.month, data, entries, include_cal, model)
-    log.info("Wrote monthly synthesis -> %s", out_path)
+    _write_synthesis_md(out_path, args.month, data, entries, include_cal, model, bakeoff_only=args.bakeoff_only)
+    log.info("Wrote synthesis -> %s", out_path)
 
     if not args.no_commit:
         _git_commit_and_push(out_path, args.month, data["title"].strip(), cfg)

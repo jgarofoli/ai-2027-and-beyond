@@ -101,12 +101,19 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
     endnote_raw = sections.get("endnotes", "")
     historical_note = ""
     calibration_note = ""
+    premortem_label = ""
+    premortem_note = ""
     extra_note = ""
     for para in _paras(endnote_raw):
         if para.startswith("**Historical note:**"):
             historical_note = para.replace("**Historical note:**", "", 1).strip()
         elif para.startswith("**Calibration:**"):
             calibration_note = para.replace("**Calibration:**", "", 1).strip()
+        elif para.startswith("**Premortem"):
+            pm = re.match(r"^\*\*(Premortem[^*]*):\*\*\s*(.*)$", para, re.DOTALL)
+            if pm:
+                premortem_label = pm.group(1).strip()
+                premortem_note = pm.group(2).strip()
         elif para.startswith("**Aside:**"):
             extra_note = para.replace("**Aside:**", "", 1).strip()
 
@@ -214,6 +221,7 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "forecast_odds_pct": int(fm.get("forecast_odds_pct", 50)),
         "forecast_odds_author": int(fm["forecast_odds_author"]) if fm.get("forecast_odds_author") is not None else None,
         "forecast_odds_pricer": int(fm["forecast_odds_pricer"]) if fm.get("forecast_odds_pricer") is not None else None,
+        "forecast_base_rate_pricer": int(fm["forecast_base_rate_pricer"]) if fm.get("forecast_base_rate_pricer") is not None else None,
         "word_count": int(fm.get("word_count", 0)),
         "model": model_id,
         "model_label": model_label,
@@ -231,6 +239,8 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "sources": sources_clean,
         "historical_note": historical_note,
         "calibration_note": calibration_note,
+        "premortem_label": premortem_label,
+        "premortem_note": premortem_note,
         "extra_note": extra_note,
     }
 

@@ -26,7 +26,7 @@
       <p class="update-meta-foot">Drafted with {{ .Params.author_model_label }}</p>
     {{ end }}
 
-    {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.extra_note }}
+    {{ if or .Params.sources .Params.historical_note .Params.calibration_note .Params.premortem_note .Params.extra_note }}
       {{ $attr := .Params.models_attribution | default .Params.model_label }}
       <section class="endnotes" id="notes">
         <h2>Notes &amp; Sources{{ with $attr }} <span class="model-note">&middot; {{ . }}</span>{{ end }}</h2>
@@ -45,6 +45,10 @@
         {{ end }}
         {{ with .Params.calibration_note }}
           <p><strong>Calibration:</strong> {{ . }}</p>
+        {{ end }}
+        {{ $pmLabel := .Params.premortem_label | default "Premortem" }}
+        {{ with .Params.premortem_note }}
+          <p><strong>{{ $pmLabel }}:</strong> {{ . }}</p>
         {{ end }}
         {{ with .Params.extra_note }}
           <p><strong>Aside:</strong> {{ . }}</p>
