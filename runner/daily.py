@@ -36,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from runner.notify import load_config, send_alert_email, send_daily_email
+from runner.standfirst import run_sub_editor
 
 logging.basicConfig(
     level=logging.INFO,
@@ -2365,6 +2366,7 @@ def main() -> int:
     ap.add_argument("--no-morning-desk", action="store_true", help="Skip the Morning Scout & Opus Commissioning desk and draft in a single pass.")
     ap.add_argument("--no-fact-check", action="store_true", help="Skip the cross-model Claude fact-check pass.")
     ap.add_argument("--no-forecast-pricing", action="store_true", help="Skip the blind cross-model forecast pricing pass.")
+    ap.add_argument("--no-sub-editor", action="store_true", help="Skip the post-verification Claude Sub-Editor standfirst/headline pass.")
     ap.add_argument("--max-fc-rounds", type=int, help="Override max fact-check rounds (default from config.json, 3).")
     ap.add_argument("--resume-held", metavar="YYYY-MM-DD", help="Resume a held entry from logs/held/YYYY-MM-DD.json.")
     ap.add_argument("--approve-held", metavar="YYYY-MM-DD", help="Approve and publish a held entry as-is.")
@@ -2867,22 +2869,42 @@ def main() -> int:
         except Exception as exc:
             log.warning("Blind forecast pricing failed for %s (%s); keeping author odds (%d%%).", iso_date, exc, author_odds)
 
-    # Persist morning_desk and/or forecast_pricing inside fc_out_dir/YYYY-MM-DD.json
-    if forecast_pricing or (morning_desk_record and audit_record is None):
+    # Post-verification Sub-Editor pass (standfirst + optional headline polish)
+    sub_editor_record: Optional[Dict[str, Any]] = None
+    se_cfg = cfg.get("sub_editor") or {}
+    if bool(se_cfg.get("enabled", True)) and not args.no_sub_editor and not args.from_file:
+        final_title, final_standfirst, sub_editor_record = run_sub_editor(
+            kind="daily",
+            title=entry["title"],
+            working_summary=entry["summary"],
+            essay=entry["essay"],
+            cfg=cfg,
+        )
+        entry["title"] = final_title
+        entry["summary"] = final_standfirst
+
+    # Persist morning_desk, forecast_pricing, and/or sub_editor inside fc_out_dir/YYYY-MM-DD.json
+    if forecast_pricing or sub_editor_record or (morning_desk_record and audit_record is None):
         fc_out_dir.mkdir(parents=True, exist_ok=True)
         fc_file = fc_out_dir / f"{iso_date}.json"
         if audit_record is not None:
+            audit_record["title"] = entry["title"]
             if morning_desk_record:
                 audit_record["morning_desk"] = morning_desk_record
             if forecast_pricing:
                 audit_record["forecast_pricing"] = forecast_pricing
+            if sub_editor_record:
+                audit_record["sub_editor"] = sub_editor_record
             fc_file.write_text(json.dumps(audit_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         elif fc_file.exists():
             existing_audit = json.loads(fc_file.read_text(encoding="utf-8"))
+            existing_audit["title"] = entry["title"]
             if morning_desk_record:
                 existing_audit["morning_desk"] = morning_desk_record
             if forecast_pricing:
                 existing_audit["forecast_pricing"] = forecast_pricing
+            if sub_editor_record:
+                existing_audit["sub_editor"] = sub_editor_record
             fc_file.write_text(json.dumps(existing_audit, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         else:
             minimal_record: Dict[str, Any] = {
@@ -2895,6 +2917,8 @@ def main() -> int:
                 minimal_record["morning_desk"] = morning_desk_record
             if forecast_pricing:
                 minimal_record["forecast_pricing"] = forecast_pricing
+            if sub_editor_record:
+                minimal_record["sub_editor"] = sub_editor_record
             fc_file.write_text(json.dumps(minimal_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # Clean up held file once published

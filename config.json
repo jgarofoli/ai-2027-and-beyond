@@ -29,6 +29,13 @@
     "effort": "medium",
     "web_search": true
   },
+  "sub_editor": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "allow_title_polish": true
+  },
   "monthly_essay": {
     "editor_enabled": true,
     "editor_provider": "claude",

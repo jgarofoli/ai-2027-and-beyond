@@ -46,6 +46,7 @@ sys.path.insert(0, str(REPO_ROOT / "book"))
 import prepare as book_prepare  # noqa: E402
 from runner import daily  # noqa: E402
 from runner.notify import load_config  # noqa: E402
+from runner.standfirst import run_sub_editor  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -220,8 +221,8 @@ ESSAY_SCHEMA: Dict[str, Any] = {
         "summary": {
             "type": "string",
             "minLength": 30,
-            "maxLength": 240,
-            "description": "One-sentence dry summary for the archive index.",
+            "maxLength": 200,
+            "description": "Working standfirst (one crisp plain-English sentence, <=195 chars) stating the 'so what' without repeating the headline; polished by the Sub-Editor after drafting.",
         },
         "essay": {
             "type": "string",
@@ -972,6 +973,7 @@ def main() -> int:
         help="Maximum essays that may be commissioned in one month (default: 2; clamped to 1 for <18 entries or --bakeoff-only).",
     )
     ap.add_argument("--no-editor", action="store_true", help="Run commissioning via agy instead of claude Opus.")
+    ap.add_argument("--no-sub-editor", action="store_true", help="Skip the post-draft Claude Sub-Editor standfirst/headline pass.")
     ap.add_argument("--min-words", type=int, default=int(me_cfg.get("min_words", 640)), help="Hard minimum essay word count (default: 640).")
     ap.add_argument("--max-words", type=int, default=int(me_cfg.get("max_words", 960)), help="Hard maximum essay word count (default: 960).")
     ap.add_argument("--dry-run", action="store_true", help="Print the assembled Step 1/2/3 prompts and exit without calling models.")
@@ -1215,12 +1217,26 @@ def main() -> int:
                 log.error("Essay #%d validation failed after repair: %s", idx, "; ".join(errs))
                 return 1
 
+        sub_editor_record: Optional[Dict[str, Any]] = None
+        se_cfg = cfg.get("sub_editor") or {}
+        if bool(se_cfg.get("enabled", True)) and not args.no_sub_editor:
+            final_title, final_standfirst, sub_editor_record = run_sub_editor(
+                kind="monthly_essay",
+                title=essay_data["title"],
+                working_summary=essay_data["summary"],
+                essay=essay_data["essay"],
+                cfg=cfg,
+            )
+            essay_data["title"] = final_title
+            essay_data["summary"] = final_standfirst
+
         drafted_results.append({
             "index": idx,
             "brief": brief,
             "data": essay_data,
             "author_model": draft_model,
             "elapsed_sec": draft_sec,
+            "sub_editor": sub_editor_record,
         })
 
     # Write Markdown file(s) only after all commissioned essays pass validation
@@ -1249,7 +1265,7 @@ def main() -> int:
         written_paths.append(out_path)
         title_clean = item["data"]["title"].strip()
         titles.append(title_clean)
-        published_records.append({
+        pub_rec: Dict[str, Any] = {
             "essay_index": idx,
             "path": str(out_path.relative_to(REPO_ROOT)),
             "pitch_id": item["brief"]["pitch_id"],
@@ -1258,7 +1274,10 @@ def main() -> int:
             "focal_entries": item["brief"]["focal_entries"],
             "word_count": wc,
             "elapsed_sec": item["elapsed_sec"],
-        })
+        }
+        if item.get("sub_editor"):
+            pub_rec["sub_editor"] = item["sub_editor"]
+        published_records.append(pub_rec)
         log.info("Wrote Monthly Essay #%d (%d words) -> %s", idx, wc, out_path)
 
     # Clean up stale YYYY-MM-2.md if an --overwrite run commissioned only 1 essay

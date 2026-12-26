@@ -44,8 +44,8 @@
     "summary": {
       "type": "string",
       "minLength": 15,
-      "maxLength": 160,
-      "description": "One-line reader-facing TOC summary for the annual book."
+      "maxLength": 200,
+      "description": "Working standfirst (one crisp plain-English sentence, <=195 chars) stating the 'so what' without repeating the headline; polished by the Sub-Editor after fact-checking."
     },
     "length_mode": {
       "type": "string",

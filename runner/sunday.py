@@ -60,6 +60,7 @@ from runner.notify import (  # noqa: E402
     send_alert_email,
     send_sunday_study_email,
 )
+from runner.standfirst import run_sub_editor  # noqa: E402
 from runner.study_charts import render_chart_svg, validate_chart_spec  # noqa: E402
 from runner.study_sandbox import (  # noqa: E402
     VALID_CHART_TYPES,
@@ -366,7 +367,12 @@ STUDY_DRAFT_SCHEMA: Dict[str, Any] = {
     ],
     "properties": {
         "title": {"type": "string", "minLength": 12, "maxLength": 120},
-        "summary": {"type": "string", "minLength": 30, "maxLength": 240},
+        "summary": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 200,
+            "description": "Working standfirst (one crisp plain-English sentence, <=195 chars) stating the 'so what' without repeating the headline or using modeling jargon; polished by the Sub-Editor after peer-model review.",
+        },
         "method_summary": {"type": "string", "minLength": 80, "maxLength": 750},
         "essay": {"type": "string", "minLength": 1800},
         "results_table": RESULTS_TABLE_SCHEMA,
@@ -1438,6 +1444,7 @@ def _write_public_bundle(
     peer_review_status: str,
     public_review_note: str,
     meta_rel_dir: str,
+    sub_editor_record: Optional[Dict[str, Any]] = None,
 ) -> Path:
     bundle_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1562,6 +1569,8 @@ def _write_public_bundle(
             "target_entry": sha256_file(target_abs) if target_abs.exists() else "",
         },
     }
+    if sub_editor_record:
+        manifest["sub_editor"] = sanitize_public_obj(sub_editor_record)
     (bundle_dir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -1977,7 +1986,23 @@ def _finalize_and_publish(
     no_email: bool,
     no_commit: bool,
     no_push: bool,
+    no_sub_editor: bool = False,
 ) -> int:
+    sub_editor_record: Optional[Dict[str, Any]] = None
+    se_cfg = cfg.get("sub_editor") or {}
+    if bool(se_cfg.get("enabled", True)) and not no_sub_editor:
+        final_title, final_standfirst, sub_editor_record = run_sub_editor(
+            kind="sunday_study",
+            title=draft["title"],
+            working_summary=draft["summary"],
+            essay=draft["essay"],
+            results_table=draft.get("results_table"),
+            cfg=cfg,
+        )
+        draft = dict(draft)
+        draft["title"] = final_title
+        draft["summary"] = final_standfirst
+
     last_rev = rounds[-1]["review"] if rounds else {}
     public_review_note = str(
         last_rev.get("public_review_note")
@@ -2013,6 +2038,7 @@ def _finalize_and_publish(
         peer_review_status=peer_review_status,
         public_review_note=public_review_note,
         meta_rel_dir=meta_rel_dir,
+        sub_editor_record=sub_editor_record,
     )
 
     # Self-verify the public bundle immediately before emailing or committing
@@ -2106,6 +2132,7 @@ def main() -> int:
     ap.add_argument("--no-email", action="store_true", help="Skip Resend email")
     ap.add_argument("--no-commit", action="store_true", help="Skip git commit and push")
     ap.add_argument("--no-push", action="store_true", help="Commit locally without pushing")
+    ap.add_argument("--no-sub-editor", action="store_true", help="Skip the post-review Claude Sub-Editor standfirst/headline pass")
     ap.add_argument("--overwrite", action="store_true", help="Overwrite an existing Sunday Study for this date")
     ap.add_argument("--max-rounds", type=int, help="Override max peer-review rounds")
     ap.add_argument("--resume-held", metavar="YYYY-MM-DD", help="Resume peer review on a held Sunday Study")
@@ -2413,6 +2440,7 @@ def main() -> int:
                 no_email=True,
                 no_commit=True,
                 no_push=True,
+                no_sub_editor=args.no_sub_editor,
             )
         _save_held_study(
             iso_date,
@@ -2458,6 +2486,7 @@ def main() -> int:
         no_email=args.no_email,
         no_commit=args.no_commit,
         no_push=args.no_push,
+        no_sub_editor=args.no_sub_editor,
     )
 
 
