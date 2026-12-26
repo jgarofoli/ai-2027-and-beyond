@@ -417,24 +417,25 @@ def render_study_html(
     if isinstance(rtbl, dict) and rtbl.get("columns") and rtbl.get("rows"):
         t_rows = []
         ths = "".join(
-            f'<th style="text-align:left;padding:6px 8px;border-bottom:1.5px solid #8a867c;font-size:12px;text-transform:uppercase;color:#6b6860;">{_render_inline_html(str(c))}</th>'
-            for c in rtbl["columns"]
+            f'<th style="text-align:{"left" if idx == 0 else "right"};padding:6px 8px;border-bottom:1.5px solid #8a867c;font-size:12px;text-transform:uppercase;color:#6b6860;white-space:nowrap;">{_render_inline_html(str(c))}</th>'
+            for idx, c in enumerate(rtbl["columns"])
         )
         for row in rtbl["rows"]:
             tds = "".join(
-                f'<td style="padding:6px 8px;border-bottom:1px solid #e2dfd8;font-size:14px;">'
+                f'<td style="text-align:{"left" if idx == 0 else "right"};padding:6px 8px;border-bottom:1px solid #e2dfd8;font-size:14px;'
+                + ('white-space:nowrap;font-variant-numeric:tabular-nums;">' if idx > 0 else '">')
                 + (f'<strong>{_render_inline_html(str(cell))}</strong>' if idx == 0 else _render_inline_html(str(cell)))
                 + "</td>"
                 for idx, cell in enumerate(row)
             )
             t_rows.append(f"<tr>{tds}</tr>")
         cap = (
-            f'<div style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#6b6860;margin-bottom:6px;">{_render_inline_html(str(rtbl.get("caption", "")))}</div>'
+            f'<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:bold;color:#1c1c1a;margin-bottom:6px;">{_render_inline_html(str(rtbl.get("caption", "")))}</div>'
             if rtbl.get("caption")
             else ""
         )
         table_html = (
-            f'<div style="margin:16px 0;">{cap}'
+            f'<div style="margin:16px 0;overflow-x:auto;">{cap}'
             f'<table style="width:100%;border-collapse:collapse;"><thead><tr>{ths}</tr></thead>'
             f'<tbody>{"".join(t_rows)}</tbody></table></div>'
         )

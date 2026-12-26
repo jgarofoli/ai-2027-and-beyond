@@ -330,12 +330,12 @@ RESULTS_TABLE_SCHEMA: Dict[str, Any] = {
     "additionalProperties": False,
     "required": ["caption", "columns", "rows"],
     "properties": {
-        "caption": {"type": "string", "minLength": 10, "maxLength": 140},
+        "caption": {"type": "string", "minLength": 10, "maxLength": 100},
         "columns": {
             "type": "array",
             "minItems": 2,
             "maxItems": 4,
-            "items": {"type": "string", "minLength": 2, "maxLength": 40},
+            "items": {"type": "string", "minLength": 2, "maxLength": 32},
         },
         "rows": {
             "type": "array",
@@ -345,7 +345,7 @@ RESULTS_TABLE_SCHEMA: Dict[str, Any] = {
                 "type": "array",
                 "minItems": 2,
                 "maxItems": 4,
-                "items": {"type": "string", "minLength": 1, "maxLength": 64},
+                "items": {"type": "string", "minLength": 1, "maxLength": 44},
             },
         },
     },
@@ -370,7 +370,7 @@ STUDY_DRAFT_SCHEMA: Dict[str, Any] = {
         "method_summary": {"type": "string", "minLength": 80, "maxLength": 750},
         "essay": {"type": "string", "minLength": 1800},
         "results_table": RESULTS_TABLE_SCHEMA,
-        "figure_caption": {"type": "string", "minLength": 25, "maxLength": 260},
+        "figure_caption": {"type": "string", "minLength": 25, "maxLength": 220},
         "verdict": {
             "type": "object",
             "additionalProperties": False,
@@ -960,7 +960,8 @@ Work strictly closed-book from the target entry, parameters, and deterministic `
 === WORD, TABLE & ANTI-FRANKENPAPER REQUIREMENTS ===
 - `essay`: {tmin}-{tmax} words (hard bounds {hmin}-{hmax}), 4-6 continuous paragraphs, no headings, no bullet lists, no `* * *` dividers.
 - Link back to the target weekday entry at least once using `[natural phrase](entry:{target_entry['date']})` (NEVER inside parentheses).
-- `results_table`: a crisp, scannable 2-6 row × 2-4 column Key Results table summarizing the main scenarios, policies, or regimes with exact computed figures from `results.json`.
+- `results_table`: a crisp, scannable 2-6 row × 2-4 column Key Results table summarizing the main scenarios, policies, or regimes with exact computed figures from `results.json`. Keep `caption` to a single short title line (≤ 90 chars, never a multi-sentence footnote) and keep first-column row labels concise (≤ 35 chars, no inline equations) so the table fits cleanly on phones.
+- `figure_caption`: 1-2 crisp plain-English sentences (≤ 200 chars) explaining what the chart shows—never a parameter dump.
 - **Write for an intelligent human reader, not a referee:** Do NOT list baseline assumptions in an em-dash parenthetical (readers already see the Method & Model Inputs table), and do NOT recite rows of two-decimal numbers in prose (`results_table` holds the exact figures). In `essay`, quote only a handful of cleanly rounded headline numbers (e.g., "about 17x vs. 82x", "roughly a third") and focus on the intuition, mechanism, and takeaway.
 - **Reader-facing terms:** Say "our {dt.date.fromisoformat(target_entry['date']).strftime('%B %-d')} entry" (never "the daily author"), "our independent forecast check" (never "the blind pricer"), and "our decision model" / "our simulation" (never bare "the model" when AI models are also mentioned).
 - `method_summary`: crisp 2-4 sentence plain-English description of the model structure, key equation/rule, and empirical-vs.-prior inputs.
@@ -1169,6 +1170,9 @@ def _validate_draft(
 
     rtbl = draft.get("results_table")
     if isinstance(rtbl, dict):
+        cap = str(rtbl.get("caption", "")).strip()
+        if len(cap) > 120:
+            errors.append(f"results_table.caption too long ({len(cap)} chars; keep <= 100 chars as a 1-line title)")
         cols = rtbl.get("columns") or []
         rows = rtbl.get("rows") or []
         if len(cols) < 2 or len(cols) > 4:

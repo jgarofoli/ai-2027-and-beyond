@@ -5,7 +5,7 @@
   </header>
 
   <div class="table-wrap">
-    <table class="data-table">
+    <table class="data-table forecasts-table">
       <thead>
         <tr>
           <th>Entry</th>
@@ -17,10 +17,10 @@
       <tbody>
         {{ range .Site.Data.forecasts }}
           <tr>
-            <td class="nowrap"><a href="{{ .url | relURL }}">{{ .date }}</a></td>
-            <td>{{ .claim }}</td>
-            <td class="nowrap">{{ .horizon }}</td>
-            <td class="num nowrap">{{ .odds_pct }}%</td>
+            <td class="nowrap col-date"><a href="{{ .url | relURL }}">{{ .date }}</a></td>
+            <td class="col-claim">{{ .claim }}</td>
+            <td class="nowrap col-horizon">{{ .horizon }}</td>
+            <td class="num nowrap col-odds">{{ .odds_pct }}%</td>
           </tr>
         {{ end }}
       </tbody>

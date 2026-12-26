@@ -515,15 +515,15 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
     #let rt = st.results_table
     #block(breakable: false, above: 8pt, below: 10pt)[
       #if rt.at("caption", default: "") != "" [
-        #text(size: 7.5pt, tracking: 0.06em, fill: ink-muted, smallcaps(rt.caption))
+        #text(size: 8.0pt, weight: "semibold", fill: ink, rt.caption)
         #v(3pt)
       ]
       #let ncols = rt.columns.len()
       #table(
-        columns: range(ncols).map(idx => if idx == 0 { 1.35fr } else { 1fr }),
+        columns: range(ncols).map(idx => if idx == 0 { 1.45fr } else { auto }),
         stroke: (x, y) => if y == 0 { (bottom: 0.4pt + ink-muted) } else { (bottom: 0.2pt + rule-color) },
-        inset: (x: 3.5pt, y: 3.2pt),
-        align: left,
+        inset: (x: 4pt, y: 3.2pt),
+        align: (x, y) => if x == 0 { left } else { right },
         ..rt.columns.map(c => text(size: 7.4pt, weight: "semibold", c)),
         ..for row in rt.rows {
           row.enumerate().map(((idx, cell)) => text(size: 7.6pt, weight: if idx == 0 { "semibold" } else { "regular" }, cell))
@@ -549,23 +549,30 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
         #text(size: 8.3pt, fill: ink)[#set par(leading: 0.5em); #st.method_summary]
       ]
       #if st.parameters.len() > 0 [
-        #v(4pt)
-        #table(
-          columns: (1.25fr, 4.8em, 1fr),
-          stroke: (x, y) => if y == 0 { (bottom: 0.4pt + ink-muted) } else { (bottom: 0.2pt + rule-color) },
-          inset: (x: 3pt, y: 3pt),
-          align: (left, left, left),
-          text(size: 7.3pt, weight: "semibold", "Parameter"),
-          text(size: 7.3pt, weight: "semibold", "Type"),
-          text(size: 7.3pt, weight: "semibold", "Value / Range"),
-          ..for p in st.parameters {
-            (
-              text(size: 7.5pt, p.name + if p.symbol != "" { " (" + p.symbol + ")" } else { "" }),
-              text(size: 7.2pt, style: if p.kind == "prior" { "italic" } else { "normal" }, fill: ink-muted, smallcaps(p.kind)),
-              text(size: 7.5pt, p.value_or_dist + if p.units != "" { " " + p.units } else { "" }),
+        #v(5pt)
+        #for (p_idx, p) in st.parameters.enumerate() [
+          #block(
+            breakable: false,
+            above: if p_idx == 0 { 0pt } else { 4.5pt },
+            below: 0pt,
+            inset: (top: if p_idx == 0 { 0pt } else { 4pt }),
+            stroke: if p_idx == 0 { none } else { (top: 0.2pt + rule-color) },
+          )[
+            #set par(justify: false, leading: 0.46em)
+            #grid(
+              columns: (1fr, auto),
+              column-gutter: 8pt,
+              text(size: 7.8pt, weight: "semibold", fill: ink)[
+                #p.name#if p.symbol != "" [ #text(font: mono-font, size: 7.0pt, weight: "regular", fill: ink-muted, "(" + p.symbol + ")")]
+              ],
+              text(size: 7.1pt, style: if p.kind == "prior" { "italic" } else { "normal" }, fill: ink-muted, smallcaps(p.kind)),
             )
-          }
-        )
+            #v(1.5pt)
+            #text(size: 7.6pt, fill: ink)[
+              #p.value_or_dist#if p.units != "" [ #text(fill: ink-muted, "(" + p.units + ")")]
+            ]
+          ]
+        ]
       ]
     ]
   ]

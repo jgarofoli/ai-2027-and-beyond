@@ -424,14 +424,18 @@ def _render_study_body_html(
         if rtbl.get("caption"):
             t_parts.append(f'<div class="study-results-caption">{_render_inline_html(rtbl["caption"])}</div>')
         t_parts.append('<div class="table-wrap"><table class="data-table study-results-table"><thead><tr>')
-        for col in rtbl["columns"]:
-            t_parts.append(f"<th>{_render_inline_html(str(col))}</th>")
+        for c_idx, col in enumerate(rtbl["columns"]):
+            cls = ' class="num"' if c_idx > 0 else ""
+            t_parts.append(f"<th{cls}>{_render_inline_html(str(col))}</th>")
         t_parts.append("</tr></thead><tbody>")
         for row in rtbl["rows"]:
             t_parts.append("<tr>")
             for c_idx, cell in enumerate(row):
                 cell_html = _render_inline_html(str(cell))
-                t_parts.append(f"<td><strong>{cell_html}</strong></td>" if c_idx == 0 else f"<td>{cell_html}</td>")
+                if c_idx == 0:
+                    t_parts.append(f"<td><strong>{cell_html}</strong></td>")
+                else:
+                    t_parts.append(f'<td class="num nowrap">{cell_html}</td>')
             t_parts.append("</tr>")
         t_parts.append("</tbody></table></div></section>")
         parts.append("".join(t_parts))
@@ -453,33 +457,35 @@ def _render_study_body_html(
             m_parts.append(f'<p>{_render_inline_html(s["method_summary"])}</p>')
         params = s.get("parameters") or []
         if params:
-            m_parts.append(
-                '<div class="table-wrap"><table class="data-table study-params-table">'
-                "<thead><tr><th>Parameter</th><th>Type</th><th>Value / Range</th><th>Provenance</th></tr></thead><tbody>"
-            )
+            m_parts.append('<dl class="study-params-list">')
             for p in params:
                 kind = str(p.get("kind", "prior")).lower()
                 badge_cls = "kind-empirical" if kind == "empirical" else "kind-prior"
                 sym = f' <code>{html.escape(p["symbol"])}</code>' if p.get("symbol") else ""
-                val_str = html.escape(p.get("value_or_dist", ""))
-                if p.get("units"):
-                    val_str += f' <span class="study-units">{html.escape(p["units"])}</span>'
+                val_str = _render_inline_html(p.get("value_or_dist", ""))
+                units_html = f' <span class="study-units">({html.escape(p["units"])})</span>' if p.get("units") else ""
                 src_lbl = html.escape(p.get("source_label") or ("Primary source" if kind == "empirical" else "Model prior"))
                 if p.get("source_url"):
                     src_html = f'<a href="{html.escape(p["source_url"])}" rel="noopener">{src_lbl}</a>'
                 else:
                     src_html = src_lbl
-                if p.get("source_note"):
-                    src_html += f'<div class="study-param-note">{html.escape(p["source_note"])}</div>'
-                m_parts.append(
-                    "<tr>"
-                    f"<td><strong>{html.escape(p.get('name', ''))}</strong>{sym}</td>"
-                    f'<td class="nowrap"><span class="study-kind-badge {badge_cls}">{html.escape(kind)}</span></td>'
-                    f"<td>{val_str}</td>"
-                    f"<td>{src_html}</td>"
-                    "</tr>"
+                note_html = (
+                    f'<p class="study-param-note">{_render_inline_html(p["source_note"])}</p>'
+                    if p.get("source_note")
+                    else ""
                 )
-            m_parts.append("</tbody></table></div>")
+                m_parts.append(
+                    "<dt>"
+                    f'<span class="study-param-name"><strong>{html.escape(p.get("name", ""))}</strong>{sym}</span>'
+                    f'<span class="study-kind-badge {badge_cls}">{html.escape(kind)}</span>'
+                    "</dt>"
+                    "<dd>"
+                    f'<div class="study-param-val">{val_str}{units_html}</div>'
+                    f'<div class="study-param-src"><strong>Source:</strong> {src_html}</div>'
+                    f"{note_html}"
+                    "</dd>"
+                )
+            m_parts.append("</dl>")
         m_parts.append("</section>")
         parts.append("\n".join(m_parts))
 
