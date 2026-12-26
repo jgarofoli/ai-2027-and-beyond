@@ -55,10 +55,10 @@
     "max_rounds": 3,
     "step_timeout_sec": 900,
     "script_timeout_sec": 30,
-    "target_min_words": 650,
-    "target_max_words": 850,
-    "min_words": 580,
-    "max_words": 920
+    "target_min_words": 550,
+    "target_max_words": 750,
+    "min_words": 480,
+    "max_words": 820
   },
   "print_timeout": "10m",
   "word_budget": {

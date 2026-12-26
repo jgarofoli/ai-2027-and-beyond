@@ -3,6 +3,7 @@
   <article class="entry{{ if .Params.is_update }} entry-update{{ end }}">
     <header class="entry-header">
       <h1>{{ .Title }}</h1>
+      {{ with .Params.summary }}<p class="entry-standfirst">{{ . }}</p>{{ end }}
       <div class="entry-meta">
         {{ with .Params.dateline }}<span>{{ . }}</span>{{ end }}
         {{ if and .Params.domain_label .Params.domains }}
@@ -51,23 +52,23 @@
           </ol>
         {{ end }}
         {{ with .Params.model_caveats }}
-          <p><strong>Model caveats:</strong> {{ . }}</p>
+          <p><strong>Model caveats:</strong> {{ . | safeHTML }}</p>
         {{ end }}
         {{ with .Params.peer_review_note }}
-          <p><strong>Peer review{{ with $.Params.peer_review_rounds }} ({{ . }} {{ if eq . 1 }}round{{ else }}rounds{{ end }}{{ with $.Params.peer_review }} &middot; {{ . }}{{ end }}){{ end }}:</strong> {{ . }}</p>
+          <p><strong>Peer-model review{{ with $.Params.peer_review_rounds }} ({{ . }} {{ if eq . 1 }}round{{ else }}rounds{{ end }}{{ with $.Params.peer_review }} &middot; {{ . }}{{ end }}){{ end }}:</strong> {{ . | safeHTML }}</p>
         {{ end }}
         {{ with .Params.historical_note }}
-          <p><strong>Historical note:</strong> {{ . }}</p>
+          <p><strong>Historical note:</strong> {{ . | safeHTML }}</p>
         {{ end }}
         {{ with .Params.calibration_note }}
-          <p><strong>Calibration:</strong> {{ . }}</p>
+          <p><strong>Calibration:</strong> {{ . | safeHTML }}</p>
         {{ end }}
         {{ $pmLabel := .Params.premortem_label | default "Premortem" }}
         {{ with .Params.premortem_note }}
-          <p><strong>{{ $pmLabel }}:</strong> {{ . }}</p>
+          <p><strong>{{ $pmLabel }}:</strong> {{ . | safeHTML }}</p>
         {{ end }}
         {{ with .Params.extra_note }}
-          <p><strong>Aside:</strong> {{ . }}</p>
+          <p><strong>Aside:</strong> {{ . | safeHTML }}</p>
         {{ end }}
       </section>
     {{ end }}

@@ -271,7 +271,7 @@ STUDY_PARAMS_SCHEMA: Dict[str, Any] = {
         "parameters": {
             "type": "array",
             "minItems": 3,
-            "maxItems": 10,
+            "maxItems": 7,
             "items": PARAMETER_ITEM_SCHEMA,
         },
         "supplemental_sources": {
@@ -312,7 +312,7 @@ STUDY_MODEL_SCHEMA: Dict[str, Any] = {
         "parameters": {
             "type": "array",
             "minItems": 3,
-            "maxItems": 10,
+            "maxItems": 7,
             "items": PARAMETER_ITEM_SCHEMA,
         },
         "supplemental_sources": {
@@ -325,6 +325,32 @@ STUDY_MODEL_SCHEMA: Dict[str, Any] = {
     },
 }
 
+RESULTS_TABLE_SCHEMA: Dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["caption", "columns", "rows"],
+    "properties": {
+        "caption": {"type": "string", "minLength": 10, "maxLength": 140},
+        "columns": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {"type": "string", "minLength": 2, "maxLength": 40},
+        },
+        "rows": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 4,
+                "items": {"type": "string", "minLength": 1, "maxLength": 64},
+            },
+        },
+    },
+}
+
 STUDY_DRAFT_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
@@ -333,6 +359,7 @@ STUDY_DRAFT_SCHEMA: Dict[str, Any] = {
         "summary",
         "method_summary",
         "essay",
+        "results_table",
         "figure_caption",
         "verdict",
         "model_caveats",
@@ -341,8 +368,9 @@ STUDY_DRAFT_SCHEMA: Dict[str, Any] = {
         "title": {"type": "string", "minLength": 12, "maxLength": 120},
         "summary": {"type": "string", "minLength": 30, "maxLength": 240},
         "method_summary": {"type": "string", "minLength": 80, "maxLength": 750},
-        "essay": {"type": "string", "minLength": 2200},
-        "figure_caption": {"type": "string", "minLength": 25, "maxLength": 300},
+        "essay": {"type": "string", "minLength": 1800},
+        "results_table": RESULTS_TABLE_SCHEMA,
+        "figure_caption": {"type": "string", "minLength": 25, "maxLength": 260},
         "verdict": {
             "type": "object",
             "additionalProperties": False,
@@ -457,7 +485,7 @@ STUDY_CODE_REVISION_SCHEMA: Dict[str, Any] = {
         },
         "method_summary": {"type": "string", "minLength": 80, "maxLength": 750},
         "seed": {"type": "integer", "minimum": 1, "maximum": 99999999},
-        "parameters": {"type": "array", "minItems": 3, "maxItems": 10, "items": PARAMETER_ITEM_SCHEMA},
+        "parameters": {"type": "array", "minItems": 3, "maxItems": 7, "items": PARAMETER_ITEM_SCHEMA},
         "supplemental_sources": {"type": "array", "minItems": 0, "maxItems": 5, "items": SOURCE_ITEM_SCHEMA},
         "model_py": {"type": "string", "minLength": 200},
     },
@@ -842,7 +870,7 @@ def build_params_research_prompt(
             + "\n"
         )
     return f"""You are locking the empirical parameters and prior ranges for AI 2027 & Beyond Sunday Studies (Sunday, {iso_date}).
-Do NOT write or run Python code in this step—focus ONLY on formulating the model and assembling 4-8 clean parameters (`empirical` vs. `prior`) plus any supplemental primary sources.
+Do NOT write or run Python code in this step—focus ONLY on formulating a lean, transparent model and assembling **4-6 clean parameters** (hard cap 7; `empirical` vs. `prior`) plus any supplemental primary sources. Avoid adding minor nuisance parameters that obscure the core mechanism.
 
 Search budget & discipline:
 - Reuse the empirical numbers already cited in the target weekday entry first.
@@ -912,10 +940,10 @@ def build_draft_prompt(
 ) -> str:
     charter = _read_study_charter()
     ss_cfg = cfg.get("sunday_study", {})
-    tmin = int(ss_cfg.get("target_min_words", 650))
-    tmax = int(ss_cfg.get("target_max_words", 850))
-    hmin = int(ss_cfg.get("min_words", 580))
-    hmax = int(ss_cfg.get("max_words", 920))
+    tmin = int(ss_cfg.get("target_min_words", 550))
+    tmax = int(ss_cfg.get("target_max_words", 750))
+    hmin = int(ss_cfg.get("min_words", 480))
+    hmax = int(ss_cfg.get("max_words", 820))
     repair_block = ""
     if repair_errors:
         repair_block = (
@@ -929,9 +957,12 @@ Work strictly closed-book from the target entry, parameters, and deterministic `
 === STUDY CHARTER ===
 {charter}
 
-=== WORD & FORMAT REQUIREMENTS ===
-- `essay`: {tmin}-{tmax} words (hard bounds {hmin}-{hmax}), 5-7 continuous paragraphs, no headings, no bullet lists, no `* * *` dividers.
+=== WORD, TABLE & ANTI-FRANKENPAPER REQUIREMENTS ===
+- `essay`: {tmin}-{tmax} words (hard bounds {hmin}-{hmax}), 4-6 continuous paragraphs, no headings, no bullet lists, no `* * *` dividers.
 - Link back to the target weekday entry at least once using `[natural phrase](entry:{target_entry['date']})` (NEVER inside parentheses).
+- `results_table`: a crisp, scannable 2-6 row × 2-4 column Key Results table summarizing the main scenarios, policies, or regimes with exact computed figures from `results.json`.
+- **Write for an intelligent human reader, not a referee:** Do NOT list baseline assumptions in an em-dash parenthetical (readers already see the Method & Model Inputs table), and do NOT recite rows of two-decimal numbers in prose (`results_table` holds the exact figures). In `essay`, quote only a handful of cleanly rounded headline numbers (e.g., "about 17x vs. 82x", "roughly a third") and focus on the intuition, mechanism, and takeaway.
+- **Reader-facing terms:** Say "our {dt.date.fromisoformat(target_entry['date']).strftime('%B %-d')} entry" (never "the daily author"), "our independent forecast check" (never "the blind pricer"), and "our decision model" / "our simulation" (never bare "the model" when AI models are also mentioned).
 - `method_summary`: crisp 2-4 sentence plain-English description of the model structure, key equation/rule, and empirical-vs.-prior inputs.
 - `verdict`: honest 2-sentence assessment (`reinforces`, `narrows`, `challenges`, or `reframes`) of the weekday entry's argument and/or forecast odds.
 
@@ -976,14 +1007,14 @@ def build_peer_review_prompt(
     return f"""You are the independent Cross-Model Peer Reviewer (Round {round_num}) for AI 2027 & Beyond Sunday Studies (Sunday, {iso_date}).
 Your referee report will be published publicly in the repository. Be rigorous, concrete, fair, and adversarial.
 
-Audit TWO tracks:
-- Track A (Method, Code & Anti-Mathiness): Read `model.py` line by line. Verify equations, probability/odds conversions, boundary cases, and simulation logic match `method_summary`. Flag "mathiness" (narrow priors smuggling in the conclusion, missing sensitivity sweeps, or mismatched methods).
-- Track B (Empirical Citations & Prose Fidelity): Use WebSearch/WebFetch to verify every `empirical` parameter and supplemental source. Check that EVERY number, quantile, and threshold in `essay`, `method_summary`, `figure_caption`, and `verdict` matches `results.json` accurately and respects uncertainty intervals.
+Audit TWO tracks (with anti-Frankenpaper discipline):
+- Track A (Method, Code & Anti-Mathiness): Read `model.py` line by line. Verify equations, probability/odds conversions, boundary cases, and simulation logic match `method_summary`. Flag genuine "mathiness" (narrow priors smuggling in the conclusion, broken empirical calibrations, or bugs). Do NOT demand extra nuisance parameters or corner-case extensions when a lean 4-6 parameter model already captures the core mechanism—note optional caveats as `minor` rather than forcing model bloat.
+- Track B (Empirical Citations & Prose Fidelity): Use WebSearch/WebFetch to verify every `empirical` parameter and supplemental source. Check that `results_table`, `figure_caption`, `method_summary`, and `verdict` match `results.json`, and that rounded headline figures in `essay` are faithful to `results.json`. Do NOT ask the author to stuff extra decimals, parameter lists, or secondary sensitivity sweeps into the essay prose (those belong in `results_table` or `model_caveats`).
 
 Severity guide:
-- `critical`: math/code bug changing results, false/misquoted empirical parameter, prose contradicting `results.json`, or broken source URL -> blocks publication (`major_revisions` or `reject_or_hold`).
-- `major`: weak/too-narrow prior range, missing sensitivity check, or overclaiming certainty in prose -> requires revision (`major_revisions`).
-- `minor`: stylistic polish or small caveat nuance -> acceptable (`accept` or `minor_revisions`).
+- `critical`: math/code bug changing results, false/misquoted empirical parameter, prose or `results_table` contradicting `results.json`, or broken source URL -> blocks publication (`major_revisions` or `reject_or_hold`).
+- `major`: priors clearly smuggling in the conclusion, major overclaiming in `verdict`, or unreadably dense/jargon-heavy prose -> requires revision (`major_revisions`).
+- `minor`: optional model extensions, secondary caveats, or stylistic polish -> acceptable (`accept` or `minor_revisions`).
 
 Set `requires_code_revision: true` ONLY if `model.py` or `parameters` must be edited and re-executed.
 
@@ -1068,10 +1099,11 @@ def build_prose_revision_prompt(
     cfg: Dict[str, Any],
     human_note: str = "",
     repair_errors: Optional[List[str]] = None,
+    after_code_revision: bool = False,
 ) -> str:
     ss_cfg = cfg.get("sunday_study", {})
-    hmin = int(ss_cfg.get("min_words", 580))
-    hmax = int(ss_cfg.get("max_words", 920))
+    hmin = int(ss_cfg.get("min_words", 480))
+    hmax = int(ss_cfg.get("max_words", 820))
     note_block = f"\n=== HUMAN EDITOR GUIDANCE ===\n{human_note}\n" if human_note else ""
     repair_block = ""
     if repair_errors:
@@ -1080,10 +1112,18 @@ def build_prose_revision_prompt(
             + "\n".join(f"- {e}" for e in repair_errors)
             + "\n"
         )
-    return f"""You are revising the Sunday Study prose for {iso_date} in response to peer review.
+    code_rev_note = (
+        "\nIMPORTANT: `model.py` and `results.json` were JUST updated in this round. "
+        "Update the essay, `results_table`, `figure_caption`, `method_summary`, `verdict`, and `model_caveats` "
+        "to match the new `results.json` AND address any prose/title findings in the referee report, while "
+        "**preserving all caveats and phrasing fixes already landed in CURRENT DRAFT from prior rounds**.\n"
+        if after_code_revision
+        else ""
+    )
+    return f"""You are revising the Sunday Study prose for {iso_date} in response to peer-model review.
 Work strictly closed-book from the data below—do NOT run web searches or shell commands.
-Address every `critical` and `major` prose/fidelity/overclaiming issue, record an `author_response` for each, and ensure every single quoted number matches `results.json`.
-Keep `essay` within {hmin}-{hmax} words, 5-7 continuous paragraphs, linking `[natural phrase](entry:{target_entry['date']})` outside parentheses.
+Address every `critical` and `major` prose/fidelity/overclaiming issue, record an `author_response` for each, and ensure `results_table` and every rounded headline figure in `essay` are faithful to `results.json`.
+Keep `essay` readable and crisp (no Frankenpaper parameter dumps or two-decimal recitals—put exact comparisons in `results_table`), within {hmin}-{hmax} words, 4-6 continuous paragraphs, linking `[natural phrase](entry:{target_entry['date']})` outside parentheses.{code_rev_note}
 
 === PARAMETERS ===
 {json.dumps(model_bundle['parameters'], indent=2, ensure_ascii=False)}
@@ -1111,8 +1151,8 @@ def _validate_draft(
 ) -> List[str]:
     errors: List[str] = []
     ss_cfg = cfg.get("sunday_study", {})
-    min_w = int(ss_cfg.get("min_words", 580))
-    max_w = int(ss_cfg.get("max_words", 920))
+    min_w = int(ss_cfg.get("min_words", 480))
+    max_w = int(ss_cfg.get("max_words", 820))
 
     essay = str(draft.get("essay", "")).strip()
     if not essay:
@@ -1124,8 +1164,22 @@ def _validate_draft(
         errors.append(f"Essay word count {wc} outside [{min_w}, {max_w}]")
 
     paras = [p.strip() for p in re.split(r"\n\s*\n", essay) if p.strip()]
-    if len(paras) < 4 or len(paras) > 8:
-        errors.append(f"Expected 5-7 continuous paragraphs (hard bounds 4-8), got {len(paras)}")
+    if len(paras) < 3 or len(paras) > 7:
+        errors.append(f"Expected 4-6 continuous paragraphs (hard bounds 3-7), got {len(paras)}")
+
+    rtbl = draft.get("results_table")
+    if isinstance(rtbl, dict):
+        cols = rtbl.get("columns") or []
+        rows = rtbl.get("rows") or []
+        if len(cols) < 2 or len(cols) > 4:
+            errors.append(f"results_table must have 2-4 columns, got {len(cols)}")
+        if len(rows) < 2 or len(rows) > 6:
+            errors.append(f"results_table must have 2-6 rows, got {len(rows)}")
+        for r_idx, row in enumerate(rows, start=1):
+            if not isinstance(row, list) or len(row) != len(cols):
+                errors.append(f"results_table row {r_idx} has {len(row) if isinstance(row, list) else 'invalid'} cells, expected {len(cols)}")
+    else:
+        errors.append("Missing results_table object")
 
     if STRUCTURAL_MD_RE.search(essay):
         errors.append("Disallowed Markdown heading or list inside essay prose")
@@ -1263,7 +1317,7 @@ def _render_study_markdown(
     meta_rel_dir: str,
 ) -> str:
     d = dt.date.fromisoformat(iso_date)
-    week_num = d.isocalendar().week
+    week_num = d.isocalendar()[1]
     dateline = d.strftime("%a, %b %-d, %Y")
     short_date = d.strftime("%b %-d %a")
     plain = ENTRY_REF_RE.sub(r"\1", draft["essay"].strip())
@@ -1300,8 +1354,19 @@ def _render_study_markdown(
         f"editor_model_label: {daily._yaml_quote(models_meta['editor_label'])}",
         f"reviewer_model: {daily._yaml_quote(models_meta['reviewer_model'])}",
         f"reviewer_model_label: {daily._yaml_quote(models_meta['reviewer_label'])}",
-        "parameters:",
     ]
+    rtbl = draft.get("results_table")
+    if isinstance(rtbl, dict) and rtbl.get("columns") and rtbl.get("rows"):
+        lines.append("results_table:")
+        lines.append(f"  caption: {daily._yaml_quote(str(rtbl.get('caption', '')).strip())}")
+        lines.append("  columns:")
+        for col in rtbl["columns"]:
+            lines.append(f"    - {daily._yaml_quote(str(col).strip())}")
+        lines.append("  rows:")
+        for row in rtbl["rows"]:
+            row_items = ", ".join(daily._yaml_quote(str(cell).strip()) for cell in row)
+            lines.append(f"    - [{row_items}]")
+    lines.append("parameters:")
     for p in model_bundle["parameters"]:
         lines.extend([
             f"  - name: {daily._yaml_quote(str(p['name']))}",
@@ -1811,10 +1876,41 @@ def _run_peer_review_loop(
             if not revised_ok:
                 raise RuntimeError(f"Code revision round {rnum} failed: {code_repair}")
 
-            # Re-draft prose strictly against the newly computed results.json
-            draft, author_resolved = _draft_essay_validated(
-                iso_date, brief, target_entry, model_bundle, results, cfg
-            )
+            # Revise existing prose against the newly computed results.json so prior-round
+            # prose fixes are preserved instead of regressing under a fresh blind draft.
+            prose_repair_post: Optional[List[str]] = None
+            post_revised = False
+            for attempt in range(1, 3):
+                p_prompt = build_prose_revision_prompt(
+                    iso_date,
+                    target_entry,
+                    model_bundle,
+                    results,
+                    draft,
+                    review,
+                    cfg,
+                    human_note=human_note if r_offset == 0 else "",
+                    repair_errors=prose_repair_post,
+                    after_code_revision=True,
+                )
+                p_rev, a_mod, _ = _invoke_agy_json(
+                    p_prompt, STUDY_PROSE_REVISION_SCHEMA, cfg, f"revprose-post-r{rnum}-a{attempt}"
+                )
+                author_resolved = a_mod
+                errs = _validate_draft(p_rev["draft"], target_entry["date"], cfg)
+                if not errs:
+                    draft = p_rev["draft"]
+                    existing_ids = {x.get("issue_id") for x in round_rec.get("author_response") or []}
+                    for item in p_rev.get("author_response") or []:
+                        if item.get("issue_id") not in existing_ids:
+                            round_rec["author_response"].append(item)
+                    post_revised = True
+                    break
+                prose_repair_post = errs
+            if not post_revised:
+                draft, author_resolved = _draft_essay_validated(
+                    iso_date, brief, target_entry, model_bundle, results, cfg
+                )
         else:
             prose_repair: Optional[List[str]] = None
             for attempt in range(1, 3):
@@ -1939,6 +2035,7 @@ def _finalize_and_publish(
                 "method_label": METHOD_LABELS.get(model_bundle["method_family"], model_bundle["method_family"]),
                 "method_summary": draft["method_summary"],
                 "essay": draft["essay"],
+                "results_table": draft.get("results_table"),
                 "figure_caption": draft["figure_caption"],
                 "verdict": draft["verdict"],
                 "model_caveats": draft["model_caveats"],
@@ -1952,7 +2049,7 @@ def _finalize_and_publish(
             cfg=cfg,
             models_attribution=(
                 f"Modeled & drafted by {models_meta['author_label']} · "
-                f"Commissioned & peer-reviewed by {models_meta['reviewer_label']}"
+                f"Commissioned & peer-model reviewed by {models_meta['reviewer_label']}"
             ),
         )
 

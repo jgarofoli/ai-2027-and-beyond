@@ -37,15 +37,34 @@ def _git_short_hash() -> str:
 
 
 ENTRY_REF_RE = re.compile(r"\[([^\]]+)\]\(entry:([A-Za-z0-9_-]+)\)")
+INLINE_ITALIC_RE = re.compile(
+    r"(?<![A-Za-z0-9_*])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?![A-Za-z0-9_*])"
+)
+
+
+def _parse_inline_runs(text: str) -> List[Dict[str, str]]:
+    """Split prose text into plain and italic runs while ignoring math tokens like R*."""
+    if not text:
+        return []
+    runs: List[Dict[str, str]] = []
+    pos = 0
+    for m in INLINE_ITALIC_RE.finditer(text):
+        if m.start() > pos:
+            runs.append({"type": "text", "text": _smart_quotes(text[pos:m.start()])})
+        runs.append({"type": "italic", "text": _smart_quotes(m.group(1))})
+        pos = m.end()
+    if pos < len(text):
+        runs.append({"type": "text", "text": _smart_quotes(text[pos:])})
+    return runs
 
 
 def _parse_linked_para(text: str) -> List[Dict[str, str]]:
-    """Split a paragraph containing [label](entry:<id>) links into typed text/ref runs."""
+    """Split a paragraph containing [label](entry:<id>) links and *italic* spans into typed runs."""
     runs: List[Dict[str, str]] = []
     pos = 0
     for m in ENTRY_REF_RE.finditer(text):
         if m.start() > pos:
-            runs.append({"type": "text", "text": _smart_quotes(text[pos:m.start()])})
+            runs.extend(_parse_inline_runs(text[pos:m.start()]))
         runs.append({
             "type": "ref",
             "text": _smart_quotes(m.group(1)),
@@ -53,7 +72,7 @@ def _parse_linked_para(text: str) -> List[Dict[str, str]]:
         })
         pos = m.end()
     if pos < len(text):
-        runs.append({"type": "text", "text": _smart_quotes(text[pos:])})
+        runs.extend(_parse_inline_runs(text[pos:]))
     return runs
 
 
@@ -176,8 +195,10 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
                         "section": sec_name,
                         "para_idx": idx,
                         "before": para[:hit.start()],
+                        "before_runs": _parse_inline_runs(para[:hit.start()]),
                         "match": hit.group(0),
                         "after": para[hit.end():],
+                        "after_runs": _parse_inline_runs(para[hit.end():]),
                     }
                     break
             if gloss_target:
@@ -207,12 +228,17 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "domain_slug": raw_domain,
         "domain": raw_domain.replace("-", " ").title() if raw_domain else "",
         "summary": _smart_quotes(str(fm.get("summary", ""))),
+        "summary_runs": _parse_inline_runs(str(fm.get("summary", ""))),
         "is_essay": is_essay,
         "length_mode": str(fm.get("length_mode", "one_page")),
         "essay_paras": essay_paras,
+        "essay_para_runs": [_parse_inline_runs(p) for p in essay_paras],
         "present_paras": present_paras,
+        "present_para_runs": [_parse_inline_runs(p) for p in present_paras],
         "past_paras": past_paras,
+        "past_para_runs": [_parse_inline_runs(p) for p in past_paras],
         "future_paras": future_paras,
+        "future_para_runs": [_parse_inline_runs(p) for p in future_paras],
         "echo_year": str(fm.get("echo_year", "")),
         "echo_place": str(fm.get("echo_place", "")),
         "echo_subject": str(fm.get("echo_subject", "")),
@@ -239,10 +265,14 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "gloss_target": gloss_target,
         "sources": sources_clean,
         "historical_note": historical_note,
+        "historical_note_runs": _parse_inline_runs(historical_note),
         "calibration_note": calibration_note,
+        "calibration_note_runs": _parse_inline_runs(calibration_note),
         "premortem_label": premortem_label,
         "premortem_note": premortem_note,
+        "premortem_note_runs": _parse_inline_runs(premortem_note),
         "extra_note": extra_note,
+        "extra_note_runs": _parse_inline_runs(extra_note),
     }
 
 
@@ -395,7 +425,7 @@ def _parse_sunday_study_md(md_path: Path) -> Optional[Dict[str, Any]]:
     d = dt.date.fromisoformat(iso_date)
     dateline = _smart_quotes(str(fm.get("dateline", d.strftime("%a, %b %-d, %Y"))))
     short_date = _smart_quotes(str(fm.get("short_date", d.strftime("%b %-d %a"))))
-    week_num = int(fm.get("week", d.isocalendar().week))
+    week_num = int(fm.get("week", d.isocalendar()[1]))
 
     method_text = _smart_quotes(sections.get("method", "").strip())
     essay_raw_paras = [p.strip() for p in re.split(r"\n\s*\n", sections.get("essay", "").strip()) if p.strip()]
@@ -479,14 +509,31 @@ def _parse_sunday_study_md(md_path: Path) -> Optional[Dict[str, Any]]:
     if author_lbl:
         attr_parts.append(f"Modeled & drafted by {author_lbl}")
     if editor_lbl and reviewer_lbl and editor_lbl == reviewer_lbl:
-        attr_parts.append(f"Commissioned & peer-reviewed by {reviewer_lbl}")
+        attr_parts.append(f"Commissioned & peer-model reviewed by {reviewer_lbl}")
     else:
         if editor_lbl:
             attr_parts.append(f"Commissioned by {editor_lbl}")
         if reviewer_lbl:
-            attr_parts.append(f"Peer-reviewed by {reviewer_lbl}")
+            attr_parts.append(f"Peer-model reviewed by {reviewer_lbl}")
+
+    raw_table = fm.get("results_table")
+    results_table: Optional[Dict[str, Any]] = None
+    if isinstance(raw_table, dict) and raw_table.get("columns") and raw_table.get("rows"):
+        results_table = {
+            "caption": _smart_quotes(str(raw_table.get("caption", "")).strip()),
+            "columns": [_smart_quotes(str(c)) for c in raw_table.get("columns") or []],
+            "rows": [
+                [_smart_quotes(str(cell)) for cell in row]
+                for row in (raw_table.get("rows") or [])
+                if isinstance(row, list)
+            ],
+        }
 
     raw_domain = str(fm.get("domain", "")).strip()
+    summary_text = _smart_quotes(str(fm.get("summary", "")))
+    verdict_note_text = _smart_quotes(str(fm.get("verdict_note", "")))
+    fig_caption_text = _smart_quotes(str(fm.get("figure_caption", "")))
+    peer_review_note_text = _smart_quotes(str(fm.get("peer_review_note", ""))) or peer_review_endnote
     return {
         "id": f"study-{iso_date}",
         "date": iso_date,
@@ -498,7 +545,8 @@ def _parse_sunday_study_md(md_path: Path) -> Optional[Dict[str, Any]]:
         "dateline": dateline,
         "short_date": short_date,
         "title": _smart_quotes(str(fm.get("title", f"Sunday Study ({iso_date})"))),
-        "summary": _smart_quotes(str(fm.get("summary", ""))),
+        "summary": summary_text,
+        "summary_runs": _parse_inline_runs(summary_text),
         "target_entry": str(fm.get("target_entry", "")).strip(),
         "target_title": _smart_quotes(str(fm.get("target_title", ""))),
         "domain_slug": raw_domain,
@@ -506,19 +554,25 @@ def _parse_sunday_study_md(md_path: Path) -> Optional[Dict[str, Any]]:
         "method_family": str(fm.get("method_family", "")).strip(),
         "method_label": _smart_quotes(str(fm.get("method_label", "Quantitative Study"))),
         "method_summary": method_text,
+        "method_summary_runs": _parse_inline_runs(method_text),
         "seed": int(fm.get("seed", manifest.get("seed", 0) or 0)),
         "word_count": int(fm.get("word_count", 0)),
         "verdict_direction": str(fm.get("verdict_direction", "")).strip(),
-        "verdict_note": _smart_quotes(str(fm.get("verdict_note", ""))),
-        "figure_caption": _smart_quotes(str(fm.get("figure_caption", ""))),
+        "verdict_note": verdict_note_text,
+        "verdict_note_runs": _parse_inline_runs(verdict_note_text),
+        "figure_caption": fig_caption_text,
+        "figure_caption_runs": _parse_inline_runs(fig_caption_text),
+        "results_table": results_table,
         "figure_print_rel": fig_print_rel,
         "figure_print_abs": str(meta_abs_dir / "figure-print.svg") if (meta_abs_dir / "figure-print.svg").exists() else "",
         "figure_web_svg": svg_web,
         "meta_dir": meta_rel_dir,
         "peer_review": str(fm.get("peer_review", "pass")).strip(),
         "peer_review_rounds": int(fm.get("peer_review_rounds", 1)),
-        "peer_review_note": _smart_quotes(str(fm.get("peer_review_note", ""))) or peer_review_endnote,
+        "peer_review_note": peer_review_note_text,
+        "peer_review_note_runs": _parse_inline_runs(peer_review_note_text),
         "model_caveats": model_caveats,
+        "model_caveats_runs": _parse_inline_runs(model_caveats),
         "model_label": author_lbl,
         "editor_model_label": editor_lbl,
         "reviewer_model_label": reviewer_lbl,

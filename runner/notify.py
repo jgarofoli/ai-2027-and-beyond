@@ -25,16 +25,37 @@ def load_config() -> Dict[str, Any]:
         return json.load(fh)
 
 
+INLINE_ITALIC_RE = re.compile(
+    r"(?<![A-Za-z0-9_*])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?![A-Za-z0-9_*])"
+)
+
+
+def _render_inline_html(text: str) -> str:
+    """Escape prose for HTML and render safe inline *italic* spans without mangling math tokens like R*."""
+    if not text:
+        return ""
+    parts: List[str] = []
+    pos = 0
+    for m in INLINE_ITALIC_RE.finditer(text):
+        if m.start() > pos:
+            parts.append(html.escape(text[pos:m.start()]))
+        parts.append(f"<em>{html.escape(m.group(1))}</em>")
+        pos = m.end()
+    if pos < len(text):
+        parts.append(html.escape(text[pos:]))
+    return "".join(parts).replace("\n", "<br>")
+
+
 def _inject_gloss_html(text: str, term: str) -> tuple[str, bool]:
-    """Escape text for HTML and append <sup>*</sup> after first case-insensitive match of term."""
+    """Escape text for HTML, render inline *italics*, and append <sup>*</sup> after first match of term."""
     if not term:
-        return html.escape(text).replace("\n", "<br>"), False
+        return _render_inline_html(text), False
     m = re.search(re.escape(term), text, re.IGNORECASE)
     if not m:
-        return html.escape(text).replace("\n", "<br>"), False
-    before = html.escape(text[:m.start()]).replace("\n", "<br>")
+        return _render_inline_html(text), False
+    before = _render_inline_html(text[:m.start()])
     matched = html.escape(m.group(0))
-    after = html.escape(text[m.end():]).replace("\n", "<br>")
+    after = _render_inline_html(text[m.end():])
     return f'{before}{matched}<sup style="font-size:0.72em;color:#6b6860;">*</sup>{after}', True
 
 
@@ -57,7 +78,7 @@ def _escape_paragraphs(text: str, gloss_term: str = "") -> tuple[str, bool]:
             if hit:
                 marked = True
         else:
-            rendered = html.escape(p).replace("\n", "<br>")
+            rendered = _render_inline_html(p)
         out.append(f'<p style="margin:0 0 0.95em 0;">{rendered}</p>')
     return "\n".join(out), marked
 
@@ -80,10 +101,16 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     future_meta = f"{future['horizon']} · {future['odds_pct']}%"
     is_essay = bool(str(entry.get("essay", "")).strip())
 
+    summary = str(entry.get("summary", "")).strip()
     parts = [
         '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
         f'<div style="color:#6b6860;margin-bottom:4px;">{html.escape(human_date)}</div>',
-        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 14px 0;color:#111;">{html.escape(title)}</h1>',
+        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 6px 0;color:#111;">{html.escape(title)}</h1>',
+        (
+            f'<div style="font-style:italic;font-size:15px;line-height:1.48;color:#5d5a52;margin:0 0 12px 0;">{_render_inline_html(summary)}</div>'
+            if summary
+            else ""
+        ),
         '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
     ]
 
@@ -156,20 +183,20 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
 
     if endnotes.get("historical_note"):
         parts.append(
-            f'<p style="margin:0 0 8px 0;"><strong>Historical note:</strong> {html.escape(endnotes["historical_note"])}</p>'
+            f'<p style="margin:0 0 8px 0;"><strong>Historical note:</strong> {_render_inline_html(endnotes["historical_note"])}</p>'
         )
     if endnotes.get("calibration_note"):
         parts.append(
-            f'<p style="margin:0 0 8px 0;"><strong>Calibration:</strong> {html.escape(endnotes["calibration_note"])}</p>'
+            f'<p style="margin:0 0 8px 0;"><strong>Calibration:</strong> {_render_inline_html(endnotes["calibration_note"])}</p>'
         )
     if endnotes.get("premortem_note"):
         pm_label = str(endnotes.get("premortem_label") or "Premortem").strip()
         parts.append(
-            f'<p style="margin:0 0 8px 0;"><strong>{html.escape(pm_label)}:</strong> {html.escape(endnotes["premortem_note"])}</p>'
+            f'<p style="margin:0 0 8px 0;"><strong>{html.escape(pm_label)}:</strong> {_render_inline_html(endnotes["premortem_note"])}</p>'
         )
     if endnotes.get("extra_note"):
         parts.append(
-            f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {html.escape(endnotes["extra_note"])}</p>'
+            f'<p style="margin:0 0 8px 0;"><strong>Aside:</strong> {_render_inline_html(endnotes["extra_note"])}</p>'
         )
 
     parts.append("</div></div>")
@@ -384,25 +411,59 @@ def render_study_html(
     essay_clean = _strip_entry_links(str(study.get("essay", "")))
     essay_html, _ = _escape_paragraphs(essay_clean)
 
+    study_summary = str(study.get("summary", "")).strip()
+    rtbl = study.get("results_table")
+    table_html = ""
+    if isinstance(rtbl, dict) and rtbl.get("columns") and rtbl.get("rows"):
+        t_rows = []
+        ths = "".join(
+            f'<th style="text-align:left;padding:6px 8px;border-bottom:1.5px solid #8a867c;font-size:12px;text-transform:uppercase;color:#6b6860;">{_render_inline_html(str(c))}</th>'
+            for c in rtbl["columns"]
+        )
+        for row in rtbl["rows"]:
+            tds = "".join(
+                f'<td style="padding:6px 8px;border-bottom:1px solid #e2dfd8;font-size:14px;">'
+                + (f'<strong>{_render_inline_html(str(cell))}</strong>' if idx == 0 else _render_inline_html(str(cell)))
+                + "</td>"
+                for idx, cell in enumerate(row)
+            )
+            t_rows.append(f"<tr>{tds}</tr>")
+        cap = (
+            f'<div style="font-size:12px;font-weight:bold;text-transform:uppercase;color:#6b6860;margin-bottom:6px;">{_render_inline_html(str(rtbl.get("caption", "")))}</div>'
+            if rtbl.get("caption")
+            else ""
+        )
+        table_html = (
+            f'<div style="margin:16px 0;">{cap}'
+            f'<table style="width:100%;border-collapse:collapse;"><thead><tr>{ths}</tr></thead>'
+            f'<tbody>{"".join(t_rows)}</tbody></table></div>'
+        )
+
     parts = [
         '<div style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;line-height:1.62;color:#1c1c1a;max-width:600px;margin:0 auto;">',
         f'<div style="color:#6b6860;margin-bottom:4px;">Sunday Study &middot; {html.escape(human_date)} &middot; {html.escape(str(study.get("method_label", "")))}</div>',
-        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 8px 0;color:#111;">{html.escape(str(study.get("title", "")))}</h1>',
+        f'<h1 style="font-size:16px;line-height:1.4;font-weight:bold;margin:0 0 6px 0;color:#111;">{html.escape(str(study.get("title", "")))}</h1>',
+        (
+            f'<div style="font-style:italic;font-size:15px;line-height:1.48;color:#5d5a52;margin:0 0 8px 0;">{_render_inline_html(study_summary)}</div>'
+            if study_summary
+            else ""
+        ),
         f'<div style="font-size:14px;color:#6b6860;margin-bottom:14px;">Revisiting <a href="{html.escape(target_url)}" style="color:#7a4b2a;">{html.escape(str(study.get("target_entry", "")))}: {html.escape(str(study.get("target_title", "")))}</a></div>',
         '<hr style="border:none;border-top:1px solid #d4d0c8;margin:0 0 18px 0;">',
         f'<div style="margin:0 0 18px 0;padding:10px 14px;border-left:2px solid #7a4b2a;background:#f8f7f4;font-size:14px;">'
         f'<div style="color:#6b6860;margin-bottom:4px;"><strong>Method</strong> &middot; Seed {html.escape(str(study.get("seed", "")))}</div>'
-        f'<div>{html.escape(str(study.get("method_summary", "")))}</div>'
+        f'<div>{_render_inline_html(str(study.get("method_summary", "")))}</div>'
         f'</div>',
         essay_html,
+        table_html,
         f'<div style="margin:18px 0 14px 0;padding:10px 14px;border-left:2px solid #8a867c;background:#f8f7f4;">'
         f'<div style="color:#6b6860;margin-bottom:4px;"><strong>Study Verdict</strong> &middot; {html.escape(v_dir)}</div>'
-        f'<div style="font-style:italic;color:#2b2a26;">{html.escape(v_note)}</div>'
+        f'<div style="font-style:italic;color:#2b2a26;">{_render_inline_html(v_note)}</div>'
         f'</div>',
-        f'<p style="font-size:14px;color:#6b6860;">View the SVG figure, interactive parameter table, and peer-review trace on the <a href="{html.escape(study_url)}" style="color:#7a4b2a;">site</a>, or inspect <code>model.py</code> and <code>peer-review.md</code> on <a href="{html.escape(code_url)}" style="color:#7a4b2a;">GitHub</a>.</p>',
+        f'<p style="font-size:14px;color:#6b6860;">View the SVG figure, interactive parameter table, and peer-model review trace on the <a href="{html.escape(study_url)}" style="color:#7a4b2a;">site</a>, or inspect <code>model.py</code> and <code>peer-review.md</code> on <a href="{html.escape(code_url)}" style="color:#7a4b2a;">GitHub</a>.</p>',
         '<hr style="border:none;border-top:1px solid #e2dfd8;margin:22px 0 14px 0;">',
         '<div style="color:#55524b;font-size:14px;">',
-        '<div style="color:#6b6860;margin:0 0 8px 0;"><strong>Notes, Peer Review &amp; Reproducibility</strong>'
+        '<div style="color:#6b6860;margin:0 0 8px 0;"><strong>Notes, Peer-Model Review &amp; Reproducibility</strong>'
         + (f' <span style="font-style:italic;color:#8a867c;">&middot; {html.escape(models_attribution)}</span>' if models_attribution else "")
         + "</div>",
     ]
@@ -412,7 +473,7 @@ def render_study_html(
         rounds = study.get("peer_review_rounds", 1)
         status = study.get("peer_review_status", "pass")
         parts.append(
-            f'<p style="margin:0 0 8px 0;"><strong>Peer review ({rounds} {"round" if rounds == 1 else "rounds"} &middot; {html.escape(str(status))}):</strong> '
+            f'<p style="margin:0 0 8px 0;"><strong>Peer-model review ({rounds} {"round" if rounds == 1 else "rounds"} &middot; {html.escape(str(status))}):</strong> '
             f'{html.escape(str(study["peer_review_note"]))}</p>'
         )
     parts.append("</div></div>")
@@ -447,9 +508,9 @@ def render_study_text(
         f"Code & audit:   {repo_url}/tree/main/meta/sunday-studies/{iso_date}",
         "",
         "---",
-        "NOTES & PEER REVIEW" + (f" · {models_attribution}" if models_attribution else ""),
+        "NOTES & PEER-MODEL REVIEW" + (f" · {models_attribution}" if models_attribution else ""),
         f"Model caveats: {study.get('model_caveats', '')}",
-        f"Peer review ({study.get('peer_review_rounds', 1)} rounds · {study.get('peer_review_status', 'pass')}): {study.get('peer_review_note', '')}",
+        f"Peer-model review ({study.get('peer_review_rounds', 1)} rounds · {study.get('peer_review_status', 'pass')}): {study.get('peer_review_note', '')}",
     ]
     return "\n".join(lines) + "\n"
 

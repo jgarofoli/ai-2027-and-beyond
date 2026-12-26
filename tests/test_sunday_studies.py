@@ -223,6 +223,15 @@ class TestSundayStudies(unittest.TestCase):
                 ]
             ),
             "figure_caption": "False-positive lockouts per true emergency caught across classifier specificity.",
+            "results_table": {
+                "caption": "False lockouts per true emergency by specificity",
+                "columns": ["Specificity", "False lockouts / emergency"],
+                "rows": [
+                    ["94%", "7.8x"],
+                    ["97% (baseline)", "4.0x"],
+                    ["99.5%", "0.7x"],
+                ],
+            },
             "verdict": {
                 "direction": "reinforces",
                 "note": "The model reinforces the blind pricer's skepticism of hard session lockouts at realistic specificity.",
@@ -402,6 +411,20 @@ class TestSundayStudies(unittest.TestCase):
             {"method_family": "decision_threshold", "method_summary": "Summary", "parameters": []},
         )
         self.assertIn("Do NOT run web searches", c_prompt)
+
+    def test_inline_italic_rendering_preserves_math_stars(self) -> None:
+        sys.path.insert(0, str(REPO_ROOT / "book"))
+        import prepare as book_prepare  # noqa: E402
+
+        sample = "Their study in *Science* found baseline gate R* drops to 17x while worst-case R* hits 738x."
+        runs = book_prepare._parse_inline_runs(sample)
+        italic_texts = [r["text"] for r in runs if r["type"] == "italic"]
+        self.assertEqual(italic_texts, ["Science"])
+
+        rendered = notify._render_inline_html(sample)
+        self.assertIn("<em>Science</em>", rendered)
+        self.assertIn("R* drops to 17x while worst-case R* hits 738x.", rendered)
+        self.assertEqual(rendered.count("<em>"), 1)
 
 
 if __name__ == "__main__":

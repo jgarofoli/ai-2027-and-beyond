@@ -1,6 +1,6 @@
 # ai-2027-and-beyond — Sunday Studies Charter
 
-A weekly quantitative companion to the daily chronicle. Every Sunday afternoon, one entry from the past seven days is selected for a formal mathematical stress test—Monte Carlo simulation, Bayesian updating, decision-threshold modeling, survival/hazard analysis, queueing dynamics, or incentive equilibrium—with its method described in plain prose and its runnable code, deterministic SVG figures, and cross-model peer-review trace published openly in the repository.
+A weekly quantitative companion to the daily chronicle. Every Sunday afternoon, one entry from the past seven days is selected for a formal mathematical stress test—Monte Carlo simulation, Bayesian updating, decision-threshold modeling, survival/hazard analysis, queueing dynamics, or incentive equilibrium—with its method described in plain prose and its runnable code, deterministic SVG figures, and peer-model review trace published openly in the repository.
 
 ---
 
@@ -8,7 +8,9 @@ A weekly quantitative companion to the daily chronicle. Every Sunday afternoon, 
 
 - **Dry, economical, institutional prose.** Same voice as `CHARTER.md`: short words, active verbs, zero hype, zero AI-prose tics (*"not X, but Y,"* *"underscores,"* *"quietly rewriting,"* *"landscape,"* *"unprecedented"*), and no obligatory mic-drop aphorisms.
 - **Plain declarative headlines.** State the concrete analytical finding in sentence case (e.g., *"Why false-positive lockouts deter platforms from terminating urgent medical chats"* or *"The liability threshold where clinicians stop overriding AI alerts"*). No puns, riddles, or magazine slogans.
-- **Continuous essay flow (650–850 words, hard bounds 580–920; 5–7 paragraphs).** No inline Markdown headings, no bullet lists, and no `* * *` dividers inside `essay`. Link back to the target weekday entry via `[natural phrase](entry:YYYY-MM-DD)` (never inside parentheses, because the print book appends `(p. N)`).
+- **Continuous essay flow (550–750 words, hard bounds 480–820; 4–6 paragraphs).** No inline Markdown headings, no bullet lists, and no `* * *` dividers inside `essay`. Link back to the target weekday entry via `[natural phrase](entry:YYYY-MM-DD)` (never inside parentheses, because the print book appends `(p. N)`).
+- **Write for the reader, not the referee (no Frankenpapers).** Do not recite `results.json` or dump baseline parameters into parentheticals—inputs already live in the **Method & Model Inputs** table, and exact policy/scenario comparisons live in a compact **Key Results table** (2–6 rows, 2–4 columns) beneath the figure. In prose, quote only a small handful of cleanly rounded headline figures (e.g., *"roughly 17× vs. 82×"* rather than *"17.15× vs. 82.0×"*) and spend your words on the mechanism, intuition, and what flips the takeaway.
+- **Reader-facing naming conventions.** Refer to the target dispatch as *"our [Month Day] entry"* (never *"the daily author"*), the independent pricing pass as *"our independent forecast check"* (never *"the blind pricer"*), and our quantitative model as *"our decision model"* / *"our simulation"* (never bare *"the model"* when AI models are also discussed).
 - **Explain the math in plain English.** Write a separate 2–4 sentence `method_summary` naming the mathematical structure, key equation or decision rule, simulation draws / grid, and which parameters are empirical versus assumed priors—so an intelligent general reader can follow the logic without reading Python.
 
 ---
@@ -19,7 +21,7 @@ A weekly quantitative companion to the daily chronicle. Every Sunday afternoon, 
 2. **Explicit provenance of every parameter.** Tag every input in `parameters` as either:
    - **`empirical`**: anchored to a cited number from the target entry or a verified primary source (`https://` URL + 1-sentence `source_note`), or
    - **`prior`**: an explicit assumption with a wide, honestly defended sensitivity range (`range_or_dist`) rather than a hidden point estimate.
-3. **Structural findings over faux precision.** Do not pretend a stylized model predicts a single exact decimal. Locate a **threshold**, **phase boundary**, **base-rate trap**, or **variance decomposition** (which single parameter drives most of the outcome)—and state clearly what empirical fact would flip the result.
+3. **Structural findings over faux precision (4–6 parameters).** Keep the model lean—4–6 intuitive parameters (hard cap 7)—so a reader can hold the whole mechanism in their head. Do not pretend a stylized model predicts a single exact decimal. Locate a **threshold**, **phase boundary**, **base-rate trap**, or **variance decomposition** (which single parameter drives most of the outcome)—and state clearly what empirical fact would flip the result.
 4. **Adversarial honesty.** Prefer models that can genuinely *challenge*, *narrow*, or *reframe* the weekday entry—especially where the daily author and blind pricer diverged sharply—rather than baking the entry's conclusion into narrow priors.
 5. **Reproducible, self-contained `model.py`.**
    - Prefer **Python standard library only** (`math`, `statistics`, `random`, `json`, `itertools`, `collections`, `dataclasses`, `typing`) with an explicit integer `SEED` so any public reader can run `python3 runner/verify_study.py <date>` with zero third-party installs. (`numpy` and `scipy` are permitted only when genuinely needed and installed.)
@@ -42,10 +44,10 @@ Each study produces **one** figure rendered deterministically by `runner/study_c
 
 ---
 
-## Cross-Model Peer Review & Public Auditability
+## Peer-Model Review & Public Auditability
 
 - **Two-track independent referee (`claude` Opus 5.6 with live web search):**
-  - **Track A (Method, Code & Anti-Mathiness):** Audits `model.py` line-by-line against `method_summary`, checks numerical validity and boundary conditions, and tests whether priors smuggle in the conclusion.
-  - **Track B (Empirical Citations & Prose Fidelity):** Verifies empirical parameters against cited primary URLs and checks every number, quantile, and threshold in `essay`, `method_summary`, `figure_caption`, and `verdict` against `results.json`.
+  - **Track A (Method, Code & Anti-Mathiness):** Audits `model.py` line-by-line against `method_summary`, checks numerical validity and boundary conditions, and tests whether priors smuggle in the conclusion. Block only on genuine bugs, broken empirical calibrations, or smuggled conclusions—do not demand extra nuisance parameters or corner-case sprawl when a lean model already captures the core mechanism.
+  - **Track B (Empirical Citations & Prose Fidelity):** Verifies empirical parameters against cited primary URLs and checks that `results_table`, `figure_caption`, `method_summary`, and `verdict` match `results.json`, and that rounded headline figures in `essay` are faithful to `results.json`—without forcing every sensitivity sweep or two-decimal figure into the essay prose.
 - **Scope-locked revision loop (up to 3 rounds):** Any `critical` or `major` finding triggers a structured author response, preserved pre-revision snapshot (`revisions/round-N/`), deterministic host re-execution of `model.py`, figure regeneration, and re-review. Unresolved `critical` issues after 3 rounds hold publication in `logs/held/sunday-YYYY-MM-DD.json` with an alert email.
 - **Public-repository hygiene:** Never commit secrets, local filesystem paths, raw scraped HTML, or private emails into `meta/sunday-studies/`. Every published study writes `manifest.json` with SHA-256 hashes, `SEED`, Python version, and exact resolved model IDs per role.

@@ -58,8 +58,22 @@ def _site_base_path() -> str:
     return ""
 
 
+def _render_inline_html(text: str) -> str:
+    """Escape prose for HTML and render safe inline *italic* spans without mangling math tokens like R*."""
+    if not text:
+        return ""
+    parts: List[str] = []
+    for run in book_prepare._parse_inline_runs(text):
+        esc = html.escape(run["text"])
+        if run["type"] == "italic":
+            parts.append(f"<em>{esc}</em>")
+        else:
+            parts.append(esc)
+    return "".join(parts)
+
+
 def _render_linked_html(text: str, entry_links: Dict[str, Tuple[str, str]]) -> str:
-    """Render a paragraph with [label](entry:<id>) cross-references as HTML hyperlinks."""
+    """Render a paragraph with [label](entry:<id>) cross-references and inline *italics* as HTML."""
     parts: List[str] = []
     for run in book_prepare._parse_linked_para(text):
         if run["type"] == "ref":
@@ -70,6 +84,8 @@ def _render_linked_html(text: str, entry_links: Dict[str, Tuple[str, str]]) -> s
                 parts.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{label_html}</a>')
             else:
                 parts.append(label_html)
+        elif run["type"] == "italic":
+            parts.append(f"<em>{html.escape(run['text'])}</em>")
         else:
             parts.append(html.escape(run["text"]))
     return "".join(parts)
@@ -188,11 +204,11 @@ def _render_update_body_html(
 
 def _render_para_html(para: str, gloss_target: Dict[str, Any] | None, sec: str, idx: int) -> str:
     if gloss_target and gloss_target["section"] == sec and gloss_target["para_idx"] == idx:
-        before = html.escape(gloss_target["before"])
+        before = _render_inline_html(gloss_target["before"])
         match = html.escape(gloss_target["match"])
-        after = html.escape(gloss_target["after"])
+        after = _render_inline_html(gloss_target["after"])
         return f'{before}{match}<sup class="gloss-mark">*</sup>{after}'
-    return html.escape(para)
+    return _render_inline_html(para)
 
 
 def _render_body_html(e: Dict[str, Any]) -> str:
@@ -328,7 +344,7 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
         {
             "role": "Sunday Studies",
             "model": f"{drafter_label or drafter_cfg} / {ss_critic_label}" if ss_cfg.get("enabled", True) else "Disabled",
-            "notes": "Weekly quantitative stress test: splits bounded empirical parameter research from closed-book model.py authoring in an AST-audited deterministic sandbox with SVG charts; commissioned and two-track peer-reviewed (code/math + citations/prose) across up to three rounds.",
+            "notes": "Weekly quantitative stress test: splits bounded empirical parameter research from closed-book model.py authoring in an AST-audited deterministic sandbox with SVG charts; commissioned and two-track peer-model reviewed (code/math + citations/prose) across up to three rounds.",
         },
         {
             "role": "Monthly Essays",
@@ -367,13 +383,13 @@ def _render_study_body_html(
         '<aside class="study-revisit">'
         f'<div><strong>Revisiting:</strong> {target_anchor}</div>'
         f'<div class="study-revisit-meta">Method: {html.escape(s["method_label"])} &middot; '
-        f'Peer review: {html.escape(s["peer_review"])} ({s["peer_review_rounds"]} '
+        f'Peer-model review: {html.escape(s["peer_review"])} ({s["peer_review_rounds"]} '
         f'{"round" if s["peer_review_rounds"] == 1 else "rounds"}) &middot; '
         f'Seed <code>{s["seed"]}</code></div>'
         '</aside>'
     )
 
-    # Essay paragraphs with linked cross-references
+    # Essay paragraphs with linked cross-references and inline italics
     for raw_p in s["para_runs"]:
         runs_html: List[str] = []
         for run in raw_p:
@@ -385,13 +401,15 @@ def _render_study_body_html(
                     runs_html.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{lbl}</a>')
                 else:
                     runs_html.append(lbl)
+            elif run["type"] == "italic":
+                runs_html.append(f"<em>{html.escape(run['text'])}</em>")
             else:
                 runs_html.append(html.escape(run["text"]))
         parts.append(f"<p>{''.join(runs_html)}</p>")
 
     # Inline deterministic SVG figure
     if s.get("figure_web_svg"):
-        cap = html.escape(s.get("figure_caption", ""))
+        cap = _render_inline_html(s.get("figure_caption", ""))
         parts.append(
             '<figure class="study-figure">'
             f'<div class="study-figure-svg">{s["figure_web_svg"]}</div>'
@@ -399,13 +417,32 @@ def _render_study_body_html(
             + "</figure>"
         )
 
+    # Compact Key Results Table (optional)
+    rtbl = s.get("results_table")
+    if isinstance(rtbl, dict) and rtbl.get("columns") and rtbl.get("rows"):
+        t_parts = ['<section class="study-results-block">']
+        if rtbl.get("caption"):
+            t_parts.append(f'<div class="study-results-caption">{_render_inline_html(rtbl["caption"])}</div>')
+        t_parts.append('<div class="table-wrap"><table class="data-table study-results-table"><thead><tr>')
+        for col in rtbl["columns"]:
+            t_parts.append(f"<th>{_render_inline_html(str(col))}</th>")
+        t_parts.append("</tr></thead><tbody>")
+        for row in rtbl["rows"]:
+            t_parts.append("<tr>")
+            for c_idx, cell in enumerate(row):
+                cell_html = _render_inline_html(str(cell))
+                t_parts.append(f"<td><strong>{cell_html}</strong></td>" if c_idx == 0 else f"<td>{cell_html}</td>")
+            t_parts.append("</tr>")
+        t_parts.append("</tbody></table></div></section>")
+        parts.append("".join(t_parts))
+
     # Study Verdict callout
     if s.get("verdict_note"):
         vdir = html.escape(s.get("verdict_direction", "").upper() or "FINDING")
         parts.append(
             '<aside class="forecast-box study-verdict">'
             f'<div class="forecast-meta">Study Verdict &middot; {vdir}</div>'
-            f'<p class="forecast-claim">{html.escape(s["verdict_note"])}</p>'
+            f'<p class="forecast-claim">{_render_inline_html(s["verdict_note"])}</p>'
             "</aside>"
         )
 
@@ -413,7 +450,7 @@ def _render_study_body_html(
     if s.get("method_summary") or s.get("parameters"):
         m_parts = ['<section class="study-method">', "<h2>Method &amp; Model Inputs</h2>"]
         if s.get("method_summary"):
-            m_parts.append(f'<p>{html.escape(s["method_summary"])}</p>')
+            m_parts.append(f'<p>{_render_inline_html(s["method_summary"])}</p>')
         params = s.get("parameters") or []
         if params:
             m_parts.append(
@@ -459,7 +496,7 @@ def _render_study_body_html(
 
     audit_parts = [
         '<details class="study-audit">',
-        "<summary>Peer Review Trace &amp; Reproducible Code</summary>",
+        "<summary>Peer-Model Review Trace &amp; Reproducible Code</summary>",
         '<div class="study-audit-body">',
         '<p class="study-audit-links">'
         f'Public artifacts: <a href="{html.escape(blob_base + "/model.py")}" rel="noopener"><code>model.py</code></a> &middot; '
@@ -582,11 +619,11 @@ def main() -> None:
             "echo_subject": e["echo_subject"],
             "echo_relation": e["echo_relation"],
             "sources": e["sources"],
-            "historical_note": e["historical_note"],
-            "calibration_note": e["calibration_note"],
+            "historical_note": _render_inline_html(e["historical_note"]),
+            "calibration_note": _render_inline_html(e["calibration_note"]),
             "premortem_label": e["premortem_label"],
-            "premortem_note": e["premortem_note"],
-            "extra_note": e["extra_note"],
+            "premortem_note": _render_inline_html(e["premortem_note"]),
+            "extra_note": _render_inline_html(e["extra_note"]),
             "related_studies": studies_by_target.get(e["date"], []),
             "in_main_feed": True,
         }
@@ -838,8 +875,8 @@ def main() -> None:
             "fact_check": s["peer_review"],
             "peer_review": s["peer_review"],
             "peer_review_rounds": s["peer_review_rounds"],
-            "peer_review_note": s["peer_review_note"],
-            "model_caveats": s["model_caveats"],
+            "peer_review_note": _render_inline_html(s["peer_review_note"]),
+            "model_caveats": _render_inline_html(s["model_caveats"]),
             "sources": s["sources"],
             "in_main_feed": True,
         }

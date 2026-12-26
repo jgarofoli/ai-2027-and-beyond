@@ -8,12 +8,12 @@ A daily chronicle of how artificial intelligence is reshaping human society in 2
 
 - **Dry, observant, professional essayist.** Clear, economical, analytical, slightly sceptical, attentive to institutional incentives and unintended consequences. Never loose, breezy, or cavalier.
 - **Short words over long ones; active verbs over nouns.** Write *"regulators fined"* rather than *"regulatory enforcement actions were initiated."* Prefer *"use"* over *"utilize,"* *"cut"* over *"reduction,"* *"rule"* over *"framework."*
-- **Concrete particulars for an intelligent general reader.** Name the municipality, statute, hospital system, union, and exact year—and briefly orient non-specialists on first mention (spell out unfamiliar acronyms like *Agence France-Presse*, gloss specialized databases like *Westlaw*, and supply local economic or demographic context when an argument depends on it). Drop irrelevant color that does not earn its keep.
+- **Concrete particulars in plain English.** Name the municipality, statute, hospital system, union, and exact year—and briefly orient non-specialists on first mention (spell out unfamiliar acronyms like *Agence France-Presse*, gloss specialized databases like *Westlaw*, and translate academic, legal, or clinical rubric shorthand like *"minimally safe advice"* into plain English). Drop irrelevant color that does not earn its keep.
 - **Ban AI-prose tics and aphoristic kickers:**
   - No *"not X, but Y"* / *"isn't just X — it's Y"* antitheses.
   - No *"quietly rewriting,"* *"underscores,"* *"highlights,"* *"serves as a reminder,"* *"landscape,"* *"navigate,"* *"pivotal,"* *"unprecedented."*
   - No throat-clearing openings and **no obligatory mic-drop aphorisms** at the end of paragraphs. End on a plain, concrete consequence or institutional tension, not a fortune-cookie maxim.
-- **Continuous essay flow.** Write a single cohesive essay of 4–6 paragraphs—no section headings and no `* * *` dividers. Weave today's reporting, the historical comparison, and the forward implication together with real narrative transitions and unbroken logical connective tissue.
+- **Continuous essay flow.** Write a single cohesive essay of 4–6 paragraphs—no section headings and no `* * *` dividers. Lead both the present-day reporting and the historical comparison with a crisp plain-English topic sentence stating why it matters *before* unpacking the numbers, weaving today's news, the historical precedent, and the forward implication together cleanly.
 - **Plain news-chronicle titles.** Write a straightforward, declarative sentence-case headline stating the concrete present-day development (e.g., *"Delaware judge quarantines Character.AI's chat archives"* or *"Two Iowa cities split on ten-year Axon police AI contracts"*). No puns, cute metaphors, literary riddles, or rhetorical questions.
 
 ---

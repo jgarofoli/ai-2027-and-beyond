@@ -138,6 +138,16 @@ a:hover { text-decoration: underline; }
   color: var(--ink);
 }
 
+.entry-standfirst {
+  margin: 0.3rem 0 0.55rem;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  font-style: italic;
+  color: var(--muted);
+  text-align: left;
+  hyphens: none;
+}
+
 .entry-meta {
   font-family: var(--sans);
   font-size: 0.82rem;
@@ -665,6 +675,24 @@ a:hover { text-decoration: underline; }
   margin-top: 1.75rem;
   padding-top: 1.1rem;
   border-top: 1px solid var(--rule);
+}
+
+.study-results-block {
+  margin: 1.4rem 0 1.4rem;
+}
+
+.study-results-caption {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+
+.study-results-table {
+  font-size: 0.88rem;
 }
 
 .study-method h2 {

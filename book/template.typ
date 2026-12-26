@@ -320,7 +320,7 @@ Typeset in Libertinus Serif (10pt) for 6~×~9~in US trade paperback (grayscale).
 
 *#meta.title* is an *AI-generated* daily chronicle of how artificial intelligence is reshaping human society—institutions, law, labor, finance, infrastructure, education, and ordinary domestic life. Each morning at 6:00~a.m. Pacific, an automated editorial workflow operating under a human-written charter researches a concrete recent development, pairs it with a specific historical precedent, contrast, or inversion, and logs a calibrated downstream forecast with explicit odds and a target horizon.
 
-Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Each Sunday afternoon, a separate *Sunday Study* revisits one entry from the past week with a reproducible, peer-reviewed mathematical stress test—backed by deterministic Python code, grayscale vector figures, and public referee traces in the repository. On the final evening of each month, a *closed-book monthly essay* steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
+Every published entry is kept as a *time capsule*: prose and odds are left untouched after publication so predictions can be audited honestly at year’s end. Each Sunday afternoon, a separate *Sunday Study* revisits one entry from the past week with a reproducible, peer-model reviewed mathematical stress test—backed by deterministic Python code, grayscale vector figures, and public referee traces in the repository. On the final evening of each month, a *closed-book monthly essay* steps back from the daily news cycle—without web search—to develop one non-obvious institutional tension across two to four of that month’s entries. Alongside this print volume, the chronicle publishes online with a full-text RSS feed, endnotes, a forecast ledger, a domain index, and a directory of sources.
 
 #v(2pt)
 #text(size: 10pt, tracking: 0.05em, smallcaps("How the Daily Build Works"))
@@ -372,11 +372,27 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   )
 }
 
-#let render-paras(paras, sec, gt, gnote) = {
+#let render-runs(runs) = {
+  for r in runs {
+    if r.type == "italic" {
+      emph(r.text)
+    } else if r.type == "ref" {
+      r.text
+      context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
+    } else {
+      r.text
+    }
+  }
+}
+
+#let render-paras(paras, para-runs, sec, gt, gnote) = {
+  let has-runs = para-runs != none and para-runs.len() == paras.len()
   for (i, p) in paras.enumerate() {
     if i > 0 { parbreak() }
     if gt != none and gt.section == sec and gt.para_idx == i [
-      #gt.before#gt.match#footnote[#emph(gt.match): #gnote]#gt.after
+      #if gt.at("before_runs", default: none) != none [#render-runs(gt.before_runs)] else [#gt.before]#gt.match#footnote[#emph(gt.match): #gnote]#if gt.at("after_runs", default: none) != none [#render-runs(gt.after_runs)] else [#gt.after]
+    ] else if has-runs [
+      #render-runs(para-runs.at(i))
     ] else [
       #p
     ]
@@ -384,12 +400,17 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
 }
 
 #let render-entry(e, is-first: false) = {
-  // Compact, sticky Entry Header: Title first, muted date/model byline below, no extra rules.
+  // Compact, sticky Entry Header: Title first, quiet standfirst, muted date/model byline below.
   // Top spacing collapses naturally when an entry begins at the top of a page.
   let fc-failed = e.fact_check != "" and e.fact_check != "pass" and e.fact_check != "revised"
   block(breakable: false, sticky: true, above: if is-first { 2pt } else { 22pt }, below: 9pt)[
     #metadata(e.date) #label("entry-" + e.date)
     #text(size: 11pt, weight: "bold", fill: ink, e.title)
+    #if e.at("summary", default: "") != "" [
+      #v(2.5pt)
+      #set par(justify: false, leading: 0.48em)
+      #text(size: 8.6pt, style: "italic", fill: ink-muted, e.summary)
+    ]
     #v(2.5pt)
     #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(e.dateline + "  ·  " + e.running_right))
     #if fc-failed [
@@ -399,7 +420,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
 
   if e.is_essay [
     // Continuous Economist-style essay
-    #render-paras(e.essay_paras, "essay", e.gloss_target, e.gloss_note)
+    #render-paras(e.essay_paras, e.at("essay_para_runs", default: none), "essay", e.gloss_target, e.gloss_note)
 
     // Quiet Forecast ledger note at the bottom
     #block(breakable: false, above: 10pt, below: 2pt, inset: (left: 10pt, y: 3.5pt), stroke: (left: 0.75pt + ink-muted))[
@@ -414,9 +435,9 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
     ]
   ] else [
     // Legacy 3-part movement (* * *)
-    #render-paras(e.present_paras, "present", e.gloss_target, e.gloss_note)
+    #render-paras(e.present_paras, e.at("present_para_runs", default: none), "present", e.gloss_target, e.gloss_note)
     #dinkus()
-    #render-paras(e.past_paras, "past", e.gloss_target, e.gloss_note)
+    #render-paras(e.past_paras, e.at("past_para_runs", default: none), "past", e.gloss_target, e.gloss_note)
     #dinkus()
     #block(breakable: false, above: 8.5pt, below: 8.5pt, inset: (left: 10pt, y: 1.5pt), stroke: (left: 0.5pt + rule-color))[
       #set par(leading: 0.55em)
@@ -426,7 +447,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
         #text(size: 9.2pt, style: "italic", fill: ink, e.forecast_claim)#h(5pt)#box(text(size: 8.0pt, fill: ink-muted, "(" + e.forecast_horizon + " · " + str(e.forecast_odds_pct) + "%)"))
       ]
     ]
-    #render-paras(e.future_paras, "future", e.gloss_target, e.gloss_note)
+    #render-paras(e.future_paras, e.at("future_para_runs", default: none), "future", e.gloss_target, e.gloss_note)
   ]
 }
 
@@ -435,19 +456,17 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   #metadata("sec-" + me.id) #label("sec-" + me.id)
   #block(breakable: false, sticky: true, above: 2pt, below: 11pt)[
     #text(size: 11pt, weight: "bold", fill: ink, me.title)
+    #if me.at("summary", default: "") != "" [
+      #v(2.5pt)
+      #set par(justify: false, leading: 0.48em)
+      #text(size: 8.6pt, style: "italic", fill: ink-muted, me.summary)
+    ]
     #v(2.5pt)
     #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps(me.subtitle))
   ]
   #for (i, runs) in me.para_runs.enumerate() {
     if i > 0 { parbreak() }
-    for r in runs {
-      if r.type == "ref" {
-        r.text
-        context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
-      } else {
-        r.text
-      }
-    }
+    render-runs(runs)
   }
   #if me.models_attribution != "" [
     #v(8pt)
@@ -460,6 +479,11 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
   #metadata("sec-" + st.id) #label("sec-" + st.id)
   #block(breakable: false, sticky: true, above: 2pt, below: 10pt)[
     #text(size: 11pt, weight: "bold", fill: ink, st.title)
+    #if st.at("summary", default: "") != "" [
+      #v(2.5pt)
+      #set par(justify: false, leading: 0.48em)
+      #text(size: 8.6pt, style: "italic", fill: ink-muted, st.summary)
+    ]
     #v(2.5pt)
     #text(size: 7.5pt, tracking: 0.07em, fill: ink-muted, smallcaps(
       "Sunday Study · Week " + str(st.week) + " · " + st.method_label
@@ -474,22 +498,36 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
 
   #for (i, runs) in st.para_runs.enumerate() {
     if i > 0 { parbreak() }
-    for r in runs {
-      if r.type == "ref" {
-        r.text
-        context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
-      } else {
-        r.text
-      }
-    }
+    render-runs(runs)
   }
 
   #if st.at("figure_print_rel", default: "") != "" [
     #block(breakable: false, above: 11pt, below: 10pt)[
       #figure(
         image(st.figure_print_rel, width: 98%),
-        caption: text(size: 7.8pt, style: "italic", fill: ink-muted, st.figure_caption),
+        caption: text(size: 7.8pt, style: "italic", fill: ink-muted)[#if st.at("figure_caption_runs", default: none) != none [#render-runs(st.figure_caption_runs)] else [#st.figure_caption]],
         supplement: none,
+      )
+    ]
+  ]
+
+  #if st.at("results_table", default: none) != none [
+    #let rt = st.results_table
+    #block(breakable: false, above: 8pt, below: 10pt)[
+      #if rt.at("caption", default: "") != "" [
+        #text(size: 7.5pt, tracking: 0.06em, fill: ink-muted, smallcaps(rt.caption))
+        #v(3pt)
+      ]
+      #let ncols = rt.columns.len()
+      #table(
+        columns: range(ncols).map(idx => if idx == 0 { 1.35fr } else { 1fr }),
+        stroke: (x, y) => if y == 0 { (bottom: 0.4pt + ink-muted) } else { (bottom: 0.2pt + rule-color) },
+        inset: (x: 3.5pt, y: 3.2pt),
+        align: left,
+        ..rt.columns.map(c => text(size: 7.4pt, weight: "semibold", c)),
+        ..for row in rt.rows {
+          row.enumerate().map(((idx, cell)) => text(size: 7.6pt, weight: if idx == 0 { "semibold" } else { "regular" }, cell))
+        }
       )
     ]
   ]
@@ -499,7 +537,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
       #set par(leading: 0.52em, spacing: 0.3em)
       #text(size: 7.3pt, tracking: 0.08em, fill: ink-muted, smallcaps("Study Verdict · " + st.verdict_direction))
       #linebreak()
-      #text(size: 9.0pt, style: "italic", fill: ink, st.verdict_note)
+      #text(size: 9.0pt, style: "italic", fill: ink)[#if st.at("verdict_note_runs", default: none) != none [#render-runs(st.verdict_note_runs)] else [#st.verdict_note]]
     ]
   ]
 
@@ -671,16 +709,16 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
       ]
     ]
     #if e.historical_note != "" [
-      #block(above: 7pt, below: 7pt)[*Historical note:* #e.historical_note]
+      #block(above: 7pt, below: 7pt)[*Historical note:* #if e.at("historical_note_runs", default: none) != none [#render-runs(e.historical_note_runs)] else [#e.historical_note]]
     ]
     #if e.calibration_note != "" [
-      #block(above: 7pt, below: 7pt)[*Calibration:* #e.calibration_note]
+      #block(above: 7pt, below: 7pt)[*Calibration:* #if e.at("calibration_note_runs", default: none) != none [#render-runs(e.calibration_note_runs)] else [#e.calibration_note]]
     ]
     #if e.at("premortem_note", default: "") != "" [
-      #block(above: 7pt, below: 7pt)[*#e.at("premortem_label", default: "Premortem"):* #e.premortem_note]
+      #block(above: 7pt, below: 7pt)[*#e.at("premortem_label", default: "Premortem"):* #if e.at("premortem_note_runs", default: none) != none [#render-runs(e.premortem_note_runs)] else [#e.premortem_note]]
     ]
     #if e.extra_note != "" [
-      #block(above: 7pt, below: 0pt)[*Aside:* #e.extra_note]
+      #block(above: 7pt, below: 0pt)[*Aside:* #if e.at("extra_note_runs", default: none) != none [#render-runs(e.extra_note_runs)] else [#e.extra_note]]
     ]
   ]
 ]
@@ -688,7 +726,7 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
 #if data.at("studies", default: ()).len() > 0 [
   #v(6pt)
   #block(sticky: true, above: 8pt, below: 8pt)[
-    #text(size: 11pt, tracking: 0.06em, smallcaps("Sunday Studies · Notes, Peer Review & Code"))
+    #text(size: 11pt, tracking: 0.06em, smallcaps("Sunday Studies · Notes, Peer-Model Review & Code"))
     #v(2pt)
     #line(length: 100%, stroke: 0.35pt + ink-muted)
   ]
@@ -731,10 +769,10 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
         ]
       ]
       #if st.model_caveats != "" [
-        #block(above: 6pt, below: 6pt)[*Model caveats:* #st.model_caveats]
+        #block(above: 6pt, below: 6pt)[*Model caveats:* #if st.at("model_caveats_runs", default: none) != none [#render-runs(st.model_caveats_runs)] else [#st.model_caveats]]
       ]
       #if st.peer_review_note != "" [
-        #block(above: 6pt, below: 6pt)[*Peer review (#st.peer_review_rounds #if st.peer_review_rounds == 1 [round] else [rounds] · #st.peer_review):* #st.peer_review_note]
+        #block(above: 6pt, below: 6pt)[*Peer-model review (#st.peer_review_rounds #if st.peer_review_rounds == 1 [round] else [rounds] · #st.peer_review):* #if st.at("peer_review_note_runs", default: none) != none [#render-runs(st.peer_review_note_runs)] else [#st.peer_review_note]]
       ]
       #block(above: 6pt, below: 0pt)[
         *Reproducibility:* Code, deterministic data, and full referee trace archived at #text(font: mono-font, size: 7.2pt, st.meta_dir) (seed #text(font: mono-font, size: 7.2pt, str(st.seed))#if st.at("model_sha256_short", default: "") != "" [, `model.py` SHA-256 #text(font: mono-font, size: 7.2pt, st.model_sha256_short + "…")]).

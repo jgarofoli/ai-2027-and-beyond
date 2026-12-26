@@ -52,7 +52,7 @@
         No arithmetic is done in prose. After the modeling agent proposes three orthogonal study designs and the cross-model commissioning editor selects one primary design (plus a backup), modeling splits into two isolated passes: <strong>bounded empirical parameter research</strong> (anchoring empirical inputs to verified primary URLs while tagging assumptions as explicit priors with wide sensitivity ranges) followed by <strong>closed-book <code>model.py</code> authoring</strong> with zero web search or shell loops. Host Python AST-audits and executes the seeded script in an isolated sandbox (pure computation only), verifies bit-for-bit determinism, and renders grayscale print (<code>figure-print.svg</code>) and theme-adaptive web (<code>figure-web.svg</code>) SVGs—both visually inspected before publication for label collisions, truncation, and legibility.
       </p>
       <p>
-        Grounded strictly in <code>results.json</code>, the modeling agent drafts a 650–850 word analytical essay. An independent cross-model referee then runs <strong>two-track peer review</strong> with live web search—Track&nbsp;A auditing <code>model.py</code> code, math, and anti-mathiness, and Track&nbsp;B checking empirical citations and prose-to-results fidelity—across up to three scope-locked revision rounds, with pre-revision snapshots, SHA-256 manifests, and the full referee transcript published openly under <code>meta/sunday-studies/</code> (or held for human review if a critical issue remains). Anyone cloning the repository can verify hashes, re-execute <code>model.py</code>, and regenerate figures locally without API keys via <code>python3 runner/verify_study.py --all</code>.
+        Grounded strictly in <code>results.json</code>, the modeling agent drafts a 550–750 word analytical essay paired with a compact Key Results table. An independent cross-model referee then runs <strong>two-track peer-model review</strong> with live web search—Track&nbsp;A auditing <code>model.py</code> code, math, and anti-mathiness, and Track&nbsp;B checking empirical citations and prose-to-results fidelity—across up to three scope-locked revision rounds, with pre-revision snapshots, SHA-256 manifests, and the full referee transcript published openly under <code>meta/sunday-studies/</code> (or held for human review if a critical issue remains). Anyone cloning the repository can verify hashes, re-execute <code>model.py</code>, and regenerate figures locally without API keys via <code>python3 runner/verify_study.py --all</code>.
       </p>
 
       <figure class="pipeline-figure">
@@ -60,7 +60,7 @@
           <source srcset="{{ "pipeline-sunday-dark.svg" | relURL }}" media="(prefers-color-scheme: dark)">
           <img src="{{ "pipeline-sunday-light.svg" | relURL }}" alt="Sunday Study quantitative pipeline: 1. Weekly schedule at 2:00 p.m. PT loading the past seven daily entries, author-versus-pricer forecast splits, and recent studies; 2. Study Pitch Slate where the modeling agent proposes three orthogonal designs and the cross-model commissioning editor selects one primary design plus a backup; 3. Split modeling stage separating bounded empirical parameter research from closed-book model.py authoring; 4. Host Python AST audit, deterministic sandboxed execution producing results.json, and grayscale print plus theme-adaptive web SVG rendering with pre-publication visual inspection; 5. 650–850 word analytical essay drafted strictly from results.json; 6. Two-track cross-model peer review (Track A code/math/anti-mathiness and Track B empirical citations/prose fidelity) across up to three scope-locked revision rounds or a hold for human review; 7. Public archive under meta/sunday-studies/ with SHA-256 manifest, local verify_study.py check, email, and publishing." width="760">
         </picture>
-        <figcaption>Figure 2: Weekly Sunday Study flow—split empirical research, closed-book sandboxed modeling, deterministic SVG rendering, two-track cross-model peer review, and public verification.</figcaption>
+        <figcaption>Figure 2: Weekly Sunday Study flow—split empirical research, closed-book sandboxed modeling, deterministic SVG rendering, two-track peer-model review, and public verification.</figcaption>
       </figure>
     </section>
 
@@ -86,7 +86,7 @@
       <section class="about-section" id="models">
         <h2>Active Models &amp; Pipeline Trajectory</h2>
         <p>
-          Frontier models, editorial guidelines, and verification tools will inevitably change over the course of the year. Each daily entry, Sunday Study, and Monthly Essay records the exact resolved models used across its drafting, commissioning, fact-checking, peer-review, and forecast-pricing roles in <em>Notes &amp; Sources</em> and in the public archives.
+          Frontier models, editorial guidelines, and verification tools will inevitably change over the course of the year. Each daily entry, Sunday Study, and Monthly Essay records the exact resolved models used across its drafting, commissioning, fact-checking, peer-model review, and forecast-pricing roles in <em>Notes &amp; Sources</em> and in the public archives.
         </p>
         {{ with .current_stack }}
           <ul class="stack-list">

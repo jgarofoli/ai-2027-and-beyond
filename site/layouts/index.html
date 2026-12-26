@@ -10,6 +10,7 @@
       <article class="entry featured{{ if .Params.is_update }} entry-update{{ end }}">
         <header class="entry-header">
           <h1><a href="{{ .RelPermalink }}">{{ .Title }}</a></h1>
+          {{ with .Params.summary }}<p class="entry-standfirst">{{ . }}</p>{{ end }}
           <div class="entry-meta">
             <span>{{ .Params.dateline }}</span>
             {{ if and .Params.domain_label .Params.domains }}
