@@ -46,6 +46,7 @@ At any time, `./book/build.sh` compiles `entries/YYYY/*.md` into a 6 × 9 inch U
 3. **Norton-style footnote glosses:** Optional `gloss: { term, note }` (0 or 1 per entry, default empty; ≤ 18 words in charter, hard cap 22 words in validator). Stored in frontmatter as `gloss_term` / `gloss_note` when present, injected with `*` at render time in email, Hugo site, and Typst.
 4. **Prompting discipline (subtract as much as you add):** Avoid stacking extra rules onto `CHARTER.md` or `runner/daily.py`. Prefer swapping or trimming existing wording so the model stays sharp rather than box-checking.
 5. **Prompt-injection & secret hygiene:** Never pass `RESEND_*`, `GH_*`, `GITHUB_*`, `ANTHROPIC_*`, `OPENAI_*`, `AWS_*`, or `STRIPE_*` env vars to the LLM subprocess, and never let the LLM write directly to the repository.
+6. **Commit messages explain "what" and "why":** Every git commit must include a concise subject line stating the main **what** of the change, followed by a short body explaining **why** the change was made (the motivation, tradeoff, or failure mode it addresses), not just a restatement of the diff.
 
 ## Common Commands
 
