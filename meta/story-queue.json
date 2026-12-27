@@ -1,4 +1,21 @@
 {
-  "updated_date": "2026-12-26",
-  "items": []
+  "updated_date": "2026-12-27",
+  "items": [
+    {
+      "queued_on": "2026-12-27",
+      "news_date": "2026-12-24",
+      "domain": "law",
+      "news_topic": "amsterdam-court-meta-smart-glasses-sales-ai-training-ban-december-2026",
+      "headline": "Amsterdam court bans Meta AI smart glasses sales in the Netherlands and bars training on bystander recordings",
+      "what_happened": "On December 24, 2026, the Amsterdam District Court issued two preliminary relief rulings (ECLI:NL:RBAMS:2026:12601 and ECLI:NL:RBAMS:2026:12602) in lawsuits brought by Dutch consumer association Consumentenbond and digital-rights foundations Offlimits and The Firewall, ordering Meta to immediately halt sales of its camera-equipped Ray-Ban and Oakley AI smart glasses in the Netherlands. The court also barred Meta from processing photo, video, or audio recordings traceable to Dutch residents to train AI models without a valid GDPR legal basis, rejecting Meta's argument that its built-in LED indicator light adequately protects bystanders. Non-compliance triggers penalties of €100,000 per day starting January 18, 2027, capped at €10 million per order, and Meta announced plans to appeal.",
+      "human_friction": "When camera-equipped AI frames mimic ordinary sunglasses and their recording LED can go unnoticed—or stay off during certain Meta AI vision queries—every cafe, gym, transit car, and street becomes a capture zone where bystanders lose spontaneous public life. The injunction rejects a default that forces embarrassed strangers to police another person's eyewear, shifting legal responsibility back onto the hardware maker and retail counter.",
+      "candidate_historical_angle": "1886-1890, Berlin, New York, and Boston: C. P. Stirn's Concealed Vest Camera (patented July 1886, disguised behind a waistcoat buttonhole with roughly 18,000 units sold by 1890) and handheld \"detective cameras\" stripped bystanders of the visual warning once provided by tripod-mounted wet-plate gear, catalyzing Samuel Warren and Louis Brandeis's December 15, 1890 Harvard Law Review essay \"The Right to Privacy.\"",
+      "primary_urls": [
+        "https://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:RBAMS:2026:12601",
+        "https://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:RBAMS:2026:12602",
+        "https://www.theguardian.com/technology/2026/dec/24/dutch-court-bans-sale-of-meta-smart-glasses-over-personal-privacy-concerns"
+      ],
+      "editor_note": "Penalties start January 18, 2027 and Meta plans to appeal, so the story stays live for days; open the rulings before commissioning."
+    }
+  ]
 }
