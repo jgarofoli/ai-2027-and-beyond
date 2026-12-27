@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "target_entry": "2026-12-25",
+  "target_entry_path": "entries/2026/2026-12-25.md",
+  "method_family": "decision_threshold",
+  "seed": 20261227,
+  "peer_review_status": "revised",
+  "peer_review_rounds": 2,
+  "runtime": {
+    "python_version": "3.9.18",
+    "packages": {},
+    "elapsed_sec": 0.208,
+    "deterministic": true
+  },
+  "models": {
+    "scout_model": "gemini-4-neon-high",
+    "scout_label": "Gemini 4 Neon (high)",
+    "editor_model": "claude-opus-5-6",
+    "editor_label": "Claude Opus 5.6 (medium)",
+    "author_model": "gemini-4-neon-high",
+    "author_label": "Gemini 4 Neon (high)",
+    "reviewer_model": "claude-opus-5-6",
+    "reviewer_label": "Claude Opus 5.6 (medium)"
+  },
+  "sha256": {
+    "model.py": "31c2457405e4b82d645d5cac9f51d44014ccc41f5c8fb5ccee08247484a258d5",
+    "results.json": "b337b3935cfe9ef351078dd283e39db2ced898e139622a19598402f8ee74118c",
+    "figure-print.svg": "0ca12146d19382f3d0bb8f6c45bb5142fca7febf9e3aa943875fd1f3d38ddba1",
+    "figure-web.svg": "1504244a040d40bd64984404cb6ef8c32e0f1d42782119acbf27365070dd3496",
+    "study_md": "d59c13670e13aab4066d626b76b62c9aa73eef4b0a71a2ea2f6dafb83011333e",
+    "target_entry": "3fbbd9a8efc8801615f18b4a44d2110e680bd4b60caa15c375885ae3256c7ce0"
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "sunday_study",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 11.07,
+    "allow_title_polish": true,
+    "original_title": "Why care abandonment caps the case for locking urgent medical AI chats",
+    "original_summary": "Even extreme liability fails to justify dead-end referral screens whenever post-training keeps chatbot capitulation below the extra care abandonment those lockouts cause.",
+    "final_title": "Locking urgent medical AI chats can backfire if patients then skip care",
+    "final_standfirst": "If better training stops chatbots caving in to insistent patients, even enormous legal penalties for bad advice would give companies little reason to cut the conversation off.",
+    "title_changed": true,
+    "selected_id": "A",
+    "rationale": "A adds the training fix and the legal incentive without repeating the headline, while B echoes it and C presumes a known debate; the title changed because \"care abandonment caps the case\" is stiff modelling jargon.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "incentive",
+        "text": "If better training stops chatbots caving in to insistent patients, even enormous legal penalties for bad advice would give companies little reason to cut the conversation off.",
+        "friction_check": "No headline echo: turns to training and legal incentives. Plain words throughout. States the payoff outright. The 'if' keeps the essay's condition, and the million-to-one liability test supports it."
+      },
+      {
+        "id": "B",
+        "angle": "human stakes",
+        "text": "Some reluctant patients shown only a referral notice will close the app and stay at home, leaving them no safer than if a chatbot had talked itself out of good advice.",
+        "friction_check": "Vivid and jargon-free, but it repeats the headline's point about skipped care. 'No safer' also overstates: the essay says harm is comparable, and only where drop-off matches or exceeds caving."
+      },
+      {
+        "id": "C",
+        "angle": "surprising turn",
+        "text": "False alarms among the worried but healthy turn out to be the weaker objection; what matters more is whether chatbots can be trained to stand by sound advice under pressure.",
+        "friction_check": "No echo and faithful to the essay's turn, but 'the weaker objection' assumes a debate the reader has not yet met, and the contrast edges towards a 'not X, but Y' construction."
+      }
+    ]
+  }
+}

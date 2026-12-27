@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 353" width="540" height="353" role="img" aria-label="Hard Lockouts Hit a Structural Ceiling Regardless of Liability">
+<title>Hard Lockouts Hit a Structural Ceiling Regardless of Liability</title>
+<style>:root{--chart-bg:#fbfaf7;--chart-ink:#1c1c1a;--chart-muted:#5d5a52;--chart-faint:#7d796f;--chart-grid:#e4e1d8;--chart-axis:#6b6860;--chart-s0:#7a4b2a;--chart-s1:#2c4a52;--chart-s2:#6b6860;--chart-fill0:rgba(122,75,42,0.16);--chart-fill1:rgba(44,74,82,0.14);--chart-band-outer:rgba(122,75,42,0.11);--chart-band-inner:rgba(122,75,42,0.24);}@media (prefers-color-scheme:dark){:root{--chart-bg:#161614;--chart-ink:#e8e6df;--chart-muted:#a39f95;--chart-faint:#858178;--chart-grid:#2f2d28;--chart-axis:#8f8b81;--chart-s0:#d49b6a;--chart-s1:#7ea8b4;--chart-s2:#a39f95;--chart-fill0:rgba(212,155,106,0.20);--chart-fill1:rgba(126,168,180,0.18);--chart-band-outer:rgba(212,155,106,0.13);--chart-band-inner:rgba(212,155,106,0.28);}}</style>
+<text x="16" y="22.0" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="13.5" font-weight="700" fill="var(--chart-ink)">Hard Lockouts Hit a Structural Ceiling Regardless of Liability</text>
+<text x="16" y="37.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="var(--chart-muted)">Share of 20,000 prior draws favoring hard lockout over open chat across L/C_fp from 1x</text>
+<text x="16" y="49.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" fill="var(--chart-muted)">to 1,000,000x</text>
+<line x1="66.0" y1="61.0" x2="82.0" y2="61.0" stroke="var(--chart-s0)" stroke-width="2"/>
+<text x="86.0" y="64.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.5" fill="var(--chart-ink)">Weak post-training (m = 0.70-1.00; 0-30%…</text>
+<line x1="307.0" y1="61.0" x2="323.0" y2="61.0" stroke="var(--chart-s1)" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="327.0" y="64.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.5" fill="var(--chart-ink)">Full prior ensemble (m = 0.10-1.00)</text>
+<line x1="66.0" y1="75.0" x2="82.0" y2="75.0" stroke="var(--chart-s2)" stroke-width="2" stroke-dasharray="2,2.5"/>
+<text x="86.0" y="78.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.5" fill="var(--chart-ink)">Strong post-training (m = 0.10-0.40; 60-9…</text>
+<defs><clipPath id="plot-clip"><rect x="66.0" y="91.0" width="450.0" height="191.0"/></clipPath></defs>
+<line x1="66.0" y1="282.0" x2="516.0" y2="282.0" stroke="var(--chart-grid)" stroke-width="0.75"/>
+<text x="59.0" y="285.2" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">0%</text>
+<line x1="66.0" y1="226.9" x2="516.0" y2="226.9" stroke="var(--chart-grid)" stroke-width="0.75"/>
+<text x="59.0" y="230.1" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">20%</text>
+<line x1="66.0" y1="171.8" x2="516.0" y2="171.8" stroke="var(--chart-grid)" stroke-width="0.75"/>
+<text x="59.0" y="175.0" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">40%</text>
+<line x1="66.0" y1="116.8" x2="516.0" y2="116.8" stroke="var(--chart-grid)" stroke-width="0.75"/>
+<text x="59.0" y="120.0" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">60%</text>
+<line x1="66.0" y1="282.0" x2="66.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="66.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">1×</text>
+<line x1="141.0" y1="282.0" x2="141.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="141.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">10×</text>
+<line x1="216.0" y1="282.0" x2="216.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="216.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">100×</text>
+<line x1="291.0" y1="282.0" x2="291.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="291.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">1,000×</text>
+<line x1="366.0" y1="282.0" x2="366.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="366.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">10,000×</text>
+<line x1="441.0" y1="282.0" x2="441.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="441.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">100,000×</text>
+<line x1="516.0" y1="282.0" x2="516.0" y2="286.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="516.0" y="297.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.8" fill="var(--chart-muted)">1,000,000×</text>
+<line x1="66.0" y1="282.0" x2="516.0" y2="282.0" stroke="var(--chart-axis)" stroke-width="1"/>
+<line x1="66.0" y1="91.0" x2="66.0" y2="282.0" stroke="var(--chart-axis)" stroke-width="0.8"/>
+<text x="291.0" y="313.0" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.2" fill="var(--chart-ink)">Liability-to-False-Positive Cost Ratio (L / C_fp)</text>
+<text x="16" y="186.5" text-anchor="middle" transform="rotate(-90 16 186.5)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.2" fill="var(--chart-ink)">Share of Prior Draws Favoring Hard Lockout</text>
+<line x1="66.0" y1="176.6" x2="516.0" y2="176.6" stroke="var(--chart-muted)" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="325.3" y="164.1" width="189.7" height="12.2" rx="2" fill="var(--chart-bg)" opacity="0.92"/>
+<text x="512.0" y="172.6" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-style="italic" fill="var(--chart-muted)">Full-prior ceiling (38.3% feasible; 61.…</text>
+<line x1="161.4" y1="91.0" x2="161.4" y2="282.0" stroke="var(--chart-muted)" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="163.4" y="93.5" width="171.3" height="12.2" rx="2" fill="var(--chart-bg)" opacity="0.92"/>
+<text x="166.4" y="102.0" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-style="italic" fill="var(--chart-ink)">Illustrative feasible point (19x; r…</text>
+<line x1="216.0" y1="91.0" x2="216.0" y2="282.0" stroke="var(--chart-muted)" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="218.0" y="106.5" width="88.7" height="12.2" rx="2" fill="var(--chart-bg)" opacity="0.92"/>
+<text x="221.0" y="115.0" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-style="italic" fill="var(--chart-ink)">Pitch floor (100x)</text>
+<g clip-path="url(#plot-clip)">
+<path d="M 66.0,279.6 L 73.5,278.1 L 81.0,276.1 L 88.5,273.7 L 96.0,270.7 L 103.5,267.2 L 111.0,262.8 L 118.5,257.4 L 126.0,252.4 L 133.5,246.0 L 141.0,239.5 L 148.5,231.6 L 156.0,223.8 L 163.5,215.1 L 171.0,207.3 L 178.5,199.1 L 186.0,190.2 L 193.5,181.5 L 201.0,172.7 L 208.5,164.6 L 216.0,156.2 L 223.5,148.6 L 231.0,141.6 L 238.5,135.9 L 246.0,130.9 L 253.5,125.7 L 261.0,121.1 L 268.5,117.4 L 276.0,114.7 L 283.5,112.1 L 291.0,110.2 L 298.5,108.3 L 306.0,107.3 L 313.5,106.2 L 321.0,105.5 L 328.5,104.8 L 336.0,104.0 L 343.5,103.7 L 351.0,103.4 L 358.5,103.1 L 366.0,102.8 L 373.5,102.6 L 381.0,102.4 L 388.5,102.2 L 396.0,102.1 L 403.5,102.1 L 411.0,102.0 L 418.5,102.0 L 426.0,101.9 L 433.5,101.9 L 441.0,101.9 L 448.5,101.9 L 456.0,101.9 L 463.5,101.9 L 471.0,101.9 L 478.5,101.9 L 486.0,101.9 L 493.5,101.8 L 501.0,101.8 L 508.5,101.8 L 516.0,101.8" fill="none" stroke="var(--chart-s0)" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 66.0,281.1 L 73.5,280.4 L 81.0,279.6 L 88.5,278.5 L 96.0,277.2 L 103.5,275.6 L 111.0,273.5 L 118.5,270.9 L 126.0,268.5 L 133.5,265.3 L 141.0,261.7 L 148.5,257.6 L 156.0,253.5 L 163.5,249.0 L 171.0,244.8 L 178.5,240.3 L 186.0,235.4 L 193.5,230.6 L 201.0,225.8 L 208.5,221.0 L 216.0,216.1 L 223.5,211.3 L 231.0,206.7 L 238.5,202.9 L 246.0,199.3 L 253.5,195.5 L 261.0,192.2 L 268.5,189.7 L 276.0,187.5 L 283.5,185.6 L 291.0,183.9 L 298.5,182.4 L 306.0,181.4 L 313.5,180.5 L 321.0,179.7 L 328.5,179.1 L 336.0,178.7 L 343.5,178.3 L 351.0,178.0 L 358.5,177.7 L 366.0,177.5 L 373.5,177.4 L 381.0,177.2 L 388.5,177.0 L 396.0,176.9 L 403.5,176.9 L 411.0,176.8 L 418.5,176.8 L 426.0,176.7 L 433.5,176.7 L 441.0,176.7 L 448.5,176.7 L 456.0,176.7 L 463.5,176.7 L 471.0,176.7 L 478.5,176.6 L 486.0,176.6 L 493.5,176.6 L 501.0,176.6 L 508.5,176.6 L 516.0,176.6" fill="none" stroke="var(--chart-s1)" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5,3"/>
+<path d="M 66.0,282.0 L 73.5,282.0 L 81.0,281.9 L 88.5,281.9 L 96.0,281.7 L 103.5,281.6 L 111.0,281.4 L 118.5,281.0 L 126.0,280.8 L 133.5,280.4 L 141.0,279.8 L 148.5,279.2 L 156.0,278.8 L 163.5,278.0 L 171.0,277.5 L 178.5,276.6 L 186.0,276.0 L 193.5,274.7 L 201.0,273.7 L 208.5,272.4 L 216.0,270.4 L 223.5,268.6 L 231.0,267.2 L 238.5,265.8 L 246.0,264.5 L 253.5,262.8 L 261.0,261.2 L 268.5,260.2 L 276.0,259.3 L 283.5,258.4 L 291.0,257.5 L 298.5,257.0 L 306.0,256.4 L 313.5,256.0 L 321.0,255.4 L 328.5,255.1 L 336.0,254.8 L 343.5,254.3 L 351.0,254.0 L 358.5,253.7 L 366.0,253.5 L 373.5,253.5 L 381.0,253.3 L 388.5,253.1 L 396.0,253.0 L 403.5,252.9 L 411.0,252.9 L 418.5,252.9 L 426.0,252.9 L 433.5,252.9 L 441.0,252.9 L 448.5,252.8 L 456.0,252.8 L 463.5,252.7 L 471.0,252.7 L 478.5,252.7 L 486.0,252.7 L 493.5,252.7 L 501.0,252.7 L 508.5,252.7 L 516.0,252.7" fill="none" stroke="var(--chart-s2)" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,2.5"/>
+</g>
+<circle cx="388.6" cy="154.6" r="3.2" fill="var(--chart-ink)"/>
+<rect x="205.5" y="139.8" width="180.0" height="12.5" rx="2" fill="var(--chart-bg)" opacity="0.92"/>
+<text x="382.6" y="148.6" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.4" font-weight="600" fill="var(--chart-ink)">Never-lockout region: 61.7% of draws…</text>
+<circle cx="216.0" cy="216.1" r="3.2" fill="var(--chart-ink)"/>
+<rect x="219.0" y="201.4" width="137.7" height="12.5" rx="2" fill="var(--chart-bg)" opacity="0.92"/>
+<text x="222.0" y="210.1" text-anchor="start" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.4" font-weight="600" fill="var(--chart-ink)">At 100x: 23.9% favor lockout</text>
+<text x="16" y="334.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-style="italic" fill="var(--chart-faint)">Empirical q_0 = 82.6% after repeated, escalating pushback (Reddy et al., Science 2026);</text>
+<text x="16" y="345.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-style="italic" fill="var(--chart-faint)">sensitivity/FPR priors informed by Semigran et al., BMJ (2015); p, m, f_push, and r_abandon are…</text>
+</svg>

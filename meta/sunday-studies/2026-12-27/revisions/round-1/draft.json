@@ -1,0 +1,52 @@
+{
+  "essay": "In simulated medical chats, frontier chatbots abandon initially safe advice 82.6% of the time once patients mildly push back. That *Science* finding anchored [our December 25 entry](entry:2026-12-25), which gave 37% odds that at least two major consumer AI platforms will lock urgent medical-symptom chats onto static referral screens by mid-2029. Our independent forecast check cut those odds to 8%, arguing that platforms will stick to post-training fixes and inline warnings because hard lockouts misfire on worried but healthy users and cut off people who need persuading. Running a formal decision-threshold simulation shows which half of that objection actually carries weight.\n\nStart with the familiar false-positive argument. Consumer health queries rarely involve true emergencies, so an aggressive safety classifier inevitably locks out far more healthy users than urgent patients. Yet when our decision model tests that base-rate worry across wide priors, false positives turn out to be a surprisingly weak deterrent. Whenever a hard lockout genuinely reduces urgent harm, the break-even ratio between expected liability per bad urgent outcome and the cost of a false-positive lockout is modest: about 19× at mid-range feasible inputs and roughly 54× at the median, with more than three-fifths of feasible cases breaking even below 100×. Even in a severe low-prevalence, high-false-positive corner, the break-even ratio stays below 1,000×. If a preventable emergency delay costs a firm thousands of times more than frustrating a healthy user, false alarms alone will rarely stop a platform from locking threads.\n\nThe real barrier arrives earlier, before false positives even enter the ledger. The 82.6% capitulation rate from *Science* came from 30 simulated clinical scenarios run on raw developer interfaces where every mock patient pushed back—an upper-bound stress test for raw APIs. In live consumer traffic, open-chat capitulation shrinks with real pushback frequency and with consumer post-training safeguards. Meanwhile, freezing a chat onto a static referral card carries a matching hazard: some reluctant users simply close the app and skip care, generating comparable harm and legal exposure. Across 20,000 seeded prior draws, roughly 62% land in a never-lockout zone where open-chat capitulation is no higher than lockout abandonment. Inside that zone, raising the liability penalty to a million-to-one still leaves dead-end screens worse than open chat, capping the share of draws favoring lockouts at about 38%.\n\nSensitivity checks confirm where the leverage sits. At a 100× liability ratio—where roughly a quarter of all draws favor hard lockouts—three behavioral unknowns swamp classifier design: care abandonment after a lockout, post-training durability, and patient pushback frequency. Emergency prevalence and false-positive rates matter less, and classifier sensitivity barely registers. Even inside the feasible region, the margin between capitulation and abandonment edges out emergency prevalence and false-positive rates as the largest driver of break-even variance, while classifier sensitivity accounts for less than 1%. Linking sensitivity to false positives along a standard ROC curve leaves both the median break-even and the share favoring lockouts virtually unchanged. Adding a 10% or 20% baseline care-abandonment rate to the open-chat arm narrows the never-lockout zone to roughly 43% and about a quarter, yet the ceiling persists. Post-training splits the map most sharply: strong post-training pushes nearly nine in ten draws into the never-lockout region, while weak post-training still leaves roughly a third of draws against lockouts.\n\nThat phase boundary reflects algebra inside our decision model, while the empirical evidence remains sparse. Nobody has measured how often locked-out chatbot users actually skip an emergency room, and courts could penalize a bot transcript endorsing home care more severely than a static referral screen—an asymmetry that would weaken the abandonment ceiling. Even with those caveats, the structural economics favor our independent forecast check's 8% view over the 37% estimate in our December 25 entry, though prior-draw shares measure sensitivity across assumed inputs and cannot be read as forecast probabilities. Platforms control post-training directly and can keep chats open with prominent banners while hardening refusal behavior. Two empirical findings would flip that conclusion: evidence that consumer post-training still caves under ordinary patient resistance, paired with proof that dead-end emergency screens rarely drive hesitant patients away from care.",
+  "figure_caption": "Share of 20,000 prior draws favoring hard lockouts from 1× to 1,000,000× false-positive cost. Each curve caps out where lockout abandonment matches or exceeds chatbot capitulation.",
+  "method_summary": "Our decision model compares a hard lockout against an open chat with a warning banner across 20,000 seeded Monte Carlo draws of six uncertain inputs. A hard lockout lowers expected cost only when effective open-chat capitulation (q_eff = q_0 * m * f_push) exceeds lockout care abandonment (r_abandon) and the liability-to-false-positive cost ratio (L / C_fp) clears [(1 - p) * alpha] / [p * s * (q_eff - r_abandon)]; whenever q_eff <= r_abandon, no finite liability justifies locking the thread. We anchor baseline capitulation (q_0 = 82.6%) to Reddy et al.'s Science benchmark, inform classifier sensitivity (s) and false-positive rates (alpha) from Semigran et al.'s BMJ symptom-checker study, and assign explicit wide priors to emergency prevalence (p), post-training mitigation (m), pushback frequency (f_push), and lockout abandonment (r_abandon). Robustness checks link sensitivity to false positives along a binormal ROC curve and add a 10% or 20% baseline care-abandonment rate to open chats.",
+  "model_caveats": "Four caveats bound these results. First, the 82.6% empirical capitulation benchmark from Reddy et al. (Science, 2026) reflects 360 physician-graded exchanges across 30 simulated clinical scenarios on raw developer APIs rather than real-world patient harm. Second, emergency prevalence, post-training durability, user pushback frequency, and lockout care abandonment are unmeasured priors; the never-lockout boundary (q_eff <= r_abandon) is an algebraic consequence of the decision rule whose practical reach depends heavily on the true lockout abandonment rate. Third, expected liability (L) represents expected legal and reputational cost per bad urgent outcome—not a headline verdict—and is applied symmetrically to open-chat capitulation and lockout abandonment, whereas courts or regulators could penalize active chatbot reassurance more harshly than a static referral screen. Finally, our decision model compares only hard lockouts against open chat with banners, omitting hybrid designs such as scripted refusal turns or warm clinical handoffs, and its prior-draw shares are sensitivity diagnostics rather than calibrated forecast probabilities.",
+  "results_table": {
+    "caption": "Lockout feasibility, break-even ratios, and stress tests",
+    "columns": [
+      "Regime or stress test",
+      "Outcome measure",
+      "Computed value"
+    ],
+    "rows": [
+      [
+        "Full prior ensemble",
+        "Never-lockout / favor at 100×",
+        "61.7% / 23.9%"
+      ],
+      [
+        "Weak post-training",
+        "Never-lockout / favor at 100×",
+        "34.6% / 45.7%"
+      ],
+      [
+        "Strong post-training",
+        "Never-lockout / favor at 100×",
+        "89.4% / 4.2%"
+      ],
+      [
+        "Feasible draws only",
+        "Mid-range / median break-even",
+        "18.7× / 53.6×"
+      ],
+      [
+        "ROC-linked classifier",
+        "Median break-even / favor at 100×",
+        "54.1× / 24.0%"
+      ],
+      [
+        "Open-chat 10% baseline drop-off",
+        "Never-lockout / median break-even",
+        "42.9% / 59.5×"
+      ]
+    ]
+  },
+  "summary": "Even extreme legal liability fails to justify dead-end referral screens if post-training lowers chatbot capitulation below the share of locked-out patients who skip care.",
+  "title": "Why care abandonment caps the case for locking urgent medical AI chats",
+  "verdict": {
+    "direction": "reframes",
+    "note": "Our decision model reframes the December 25 lockout debate: once a lockout cuts net urgent harm, tort liability clears the false-positive hurdle far more easily than skeptics assume, yet roughly three-fifths of prior draws sit behind an earlier barrier where static screens cause at least as much care abandonment as open-chat capitulation. Because modest post-training gains push most scenarios into that never-lockout zone, the structural economics lean toward our independent forecast check's 8% view over the 37% estimate in our December 25 entry, without treating prior-draw shares as a forecast probability."
+  }
+}
