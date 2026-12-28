@@ -1,6 +1,21 @@
 {
-  "updated_date": "2026-12-27",
+  "updated_date": "2026-12-28",
   "items": [
+    {
+      "queued_on": "2026-12-28",
+      "news_date": "2026-12-27",
+      "domain": "education",
+      "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
+      "headline": "Italy's university regulator proposes criminal-liability self-certifications policing AI use in professorship applications",
+      "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the former National Scientific Qualification (ASN) review for associate and full professorships. Alongside high quantitative publication percentile thresholds (including the 75th percentile for full professorships and 90th for tenure-track roles), the framework requires candidates to file formal self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must attest that every counted publication underwent COPE-compliant peer review, was authored under their full personal responsibility, and confined any AI assistance strictly to research support (such as data analysis or bibliography) and language revision.",
+      "human_friction": "Rather than trusting unreliable AI text detectors, Italian academic bureaucracy is moving generative-AI enforcement into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Researchers applying for career advancement must now draw a legally perilous line inside everyday lab and writing workflows—certifying retroactively where permitted \"research support\" or \"language revision\" ends and prohibited machine authorship begins, while local hiring committees inherit the burden of auditing unverifiable claims.",
+      "candidate_historical_angle": "1876, Berlin and Prussia, Germany: historian Theodor Mommsen's Preußische Jahrbücher essays (\"Die deutschen Pseudodoktoren\" and \"Die Promotionsreform\") exposed smaller German \"angle universities\" (such as Jena and Rostock) awarding doctorates in absentia on paid or plagiarized manuscripts, pushing Prussian and imperial authorities to replace paper-only credentialing with mandatory live oral defenses and personal scholarly attestation—an inversion of Italy's shift away from collegial national review toward numerical thresholds backed by sworn paperwork.",
+      "primary_urls": [
+        "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+        "https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+      ],
+      "editor_note": "Sworn, criminally liable AI declarations for would-be Italian professors will stay fresh for days; obtain the text of ANVUR Resolution 267 before running."
+    },
     {
       "queued_on": "2026-12-27",
       "news_date": "2026-12-24",

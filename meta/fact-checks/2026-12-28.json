@@ -1,0 +1,379 @@
+{
+  "timestamp_utc": "2026-12-28T14:24:26.269910+00:00",
+  "date": "2026-12-28",
+  "title": "AI-assisted cyberattacks prompt calls for Chinese firms to suspend automated bank payment links",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 101.22,
+      "url_checks": [
+        "HTTP 404 (dead link): https://www.businesstimes.com.sg/international/banking-finance/ai-powered-hack-hits-over-50-chinese-payment-firms-report",
+        "HTTP 200: https://siliconangle.com/2026/12/27/more-than-50-chinese-payment-firms-targeted-by-hackers-using-ai-tools/",
+        "HTTP 200: https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps",
+        "ERR (timeout): https://www.washingtonpost.com/archive/politics/1978/11/07/consultant-arrested-in-bank-theft/04a6c0de-e2e7-49cd-959c-6b3a0166299b/",
+        "HTTP 404 (dead link): https://csrc.nist.gov/pubs/fips/113/upd1/final"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "The core 2026 story and the Rifkin theft check out. Fixes needed: two dead source URLs; vendor advice written as nationwide action; all 50+ firms' breaches pinned to Christmas Eve, though Caixin dates only some of the latest attacks to that night; an unsupported account of how Rifkin changed US bank practice; and an uncited \"roughly half the time\" base rate. The Washington Post and Business Times pages could not be read.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Business Times URL for 'AI-powered hack hits over 50 Chinese payment firms: report'",
+            "evidence_source": "https://www.businesstimes.com.sg/international/banking-finance/ai-powered-hack-hits-over-50-chinese-payment-firms-report",
+            "finding": "The supplied liveness check returned HTTP 404. My fetch tool is blocked from this domain, so I could not recheck it or find a corrected address. The underlying story is carried by other outlets.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Replace with Caixin Global, which opened (partly paywalled): https://www.caixinglobal.com/2026-12-28/hackers-use-ai-to-breach-accounts-at-more-than-50-chinese-payment-providers-102519639.html. Update title, publisher, date and 'Used for' text."
+          },
+          {
+            "location": "sources",
+            "claim": "FIPS PUB 113 URL: https://csrc.nist.gov/pubs/fips/113/upd1/final",
+            "evidence_source": "https://csrc.nist.gov/pubs/fips/113/final",
+            "finding": "The cited URL returns HTTP 404, confirmed by my fetch. The live NIST page omits 'upd1' and confirms the title Computer Data Authentication and the May 30, 1985 date.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Change the URL to https://csrc.nist.gov/pubs/fips/113/final."
+          },
+          {
+            "location": "essay",
+            "claim": "Corporate treasurers across mainland China put payment servers under a night curfew (also title: firms forced to suspend links; summary: treasuries revived night curfews)",
+            "evidence_source": "https://m.21jingji.com/article/20261228/herald/ba4b279c14b2a28dc94a293c7f472c78.html",
+            "finding": "Sources document advice, not adoption. Kingdee recommended turning off direct-connect payments at night and on holidays, and Yonyou advised unplugging U-Keys outside business hours. I found no report that treasurers nationwide complied.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Recast as advice: 'Just before year-end, software vendors told Chinese corporate treasurers to put payment links under a night curfew.' Change the title to 'prompt calls to suspend' and the summary to 'treasuries were urged to revive'."
+          },
+          {
+            "location": "essay",
+            "claim": "Christmas Eve cyberattacks hit settlement links at more than 50 third-party payment firms (repeated in summary)",
+            "evidence_source": "https://www.caixinglobal.com/2026-12-28/hackers-use-ai-to-breach-accounts-at-more-than-50-chinese-payment-providers-102519639.html",
+            "finding": "Caixin says only that 'some of the latest attacks occurred on Thursday night' (December 24). SiliconANGLE and 21jingji likewise call December 24 the most recent attack or wave. The 50+ total is not a one-night count.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write: 'After AI-assisted attacks, the latest on Christmas Eve, hit settlement accounts linked to more than 50 third-party payment firms...' Make the same change in the summary."
+          },
+          {
+            "location": "essay",
+            "claim": "Rifkin's heist prompted American banks to lock wire rooms, ban posted codes, and require telephone callbacks and dual sign-offs; callbacks slowed wires as volumes surged",
+            "evidence_source": "https://en.wikipedia.org/wiki/Stanley_Mark_Rifkin",
+            "finding": "No cited source is described as covering this. Two targeted searches and the accounts I could open (Wikipedia, TIME, UPI, social-engineer.org) describe the theft but no industry-wide reforms or callback delays caused by it.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Cite a period source for the reforms, or cut the causal claim. Safe version: 'The theft exposed how weak a spoken daily code was as proof of identity.'"
+          },
+          {
+            "location": "essay",
+            "claim": "X9.9, 1984 Treasury rules and 1985 federal standards let large banks automate message checks while leaving callbacks mainly to smaller firms",
+            "evidence_source": "https://nvlpubs.nist.gov/nistpubs/Legacy/FIPS/fipspub113.pdf",
+            "finding": "FIPS 113 supports the chronology: it lists X9.9-1982 and an August 16, 1984 Treasury policy. I found no support for the large-bank/small-firm split, which is the precedent on which the forecast rests.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Keep the dates and drop the split, or label it as inference: 'The standards gave banks a way to automate message checks; larger institutions probably had most to gain.'"
+          },
+          {
+            "location": "endnotes",
+            "claim": "Large banks and treasuries have historically restored round-the-clock automation within three to four years roughly half the time",
+            "evidence_source": "No supporting source in the draft's cited list",
+            "finding": "This is worded as a measured historical frequency, but the draft gives no dataset, sample or list of cases. None of the material I opened supports it.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Name the cases behind the rate, or present it as judgment: 'We put the odds slightly below even, because...' without claiming a historical frequency."
+          },
+          {
+            "location": "essay",
+            "claim": "Caixin and Yicai reported that intruders used AI tools to speed flaw-hunting and code changes",
+            "evidence_source": "https://www.yicai.com/news/103509435.html",
+            "finding": "The detail comes from Qi An Xin's Li Jihui in Yicai: AI aided vulnerability scanning, code generation and attack scripts. SiliconANGLE says Caixin did not identify the tools. Changing the victims' system code is reported separately.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write: 'Caixin reported that intruders used AI tools; Qi An Xin, a Chinese security firm, told Yicai that AI sped up flaw-hunting and attack-code writing while humans steered the breaches.'"
+          },
+          {
+            "location": "essay",
+            "claim": "Moving $2 billion to $4 billion daily",
+            "evidence_source": "https://content.time.com/time/subscriber/article/0,33009,948323-1,00.html",
+            "finding": "TIME (November 20, 1978) gives about 1,500 transfers a day totaling up to $4 billion. I could not corroborate the $2 billion lower bound; the Washington Post page was unreadable.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Use 'Moving up to $4 billion a day', or confirm that the Washington Post article gives the lower bound."
+          },
+          {
+            "location": "endnotes",
+            "claim": "Arrested again in February 1979 in a sting over a plotted $50 million transfer at Union Bank",
+            "evidence_source": "Search-result extract for: Rifkin 1979 arrested again Union Bank $50 million; https://www.social-engineer.org/wiki/archives/Hackers/hackers-Mark-Rifkin-Social-Engineer-furtherInfo.htm",
+            "finding": "The February 13, 1979 arrest while on bail and the Union Bank target are corroborated. A search extract gives the proposed transfer as between $1 million and $50 million, so $50 million is the upper bound. No cited source is listed for this episode.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write 'a plotted transfer of up to $50 million', and note that the charges in the second case were dropped (UPI, May 12, 1982)."
+          },
+          {
+            "location": "sources",
+            "claim": "Yicai Global article dated 2026-12-27",
+            "evidence_source": "https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps",
+            "finding": "The fetched page is dated December 28, not December 27. The URL works and the article supports the loss range, the server-shutdown notice and the Qi An Xin comments.",
+            "category": "citation_error",
+            "severity": "minor",
+            "suggested_fix": "Change the source date to 2026-12-28."
+          },
+          {
+            "location": "sources",
+            "claim": "Washington Post, 'Consultant Arrested in Bank Theft', 1978-11-07",
+            "evidence_source": "https://www.washingtonpost.com/archive/politics/1978/11/07/consultant-arrested-in-bank-theft/04a6c0de-e2e7-49cd-959c-6b3a0166299b/",
+            "finding": "The page returned HTTP 403 to me and timed out in the liveness check. TIME and Wikipedia corroborate the $10.2 million, the bank, the diamonds and the November arrest. I did not verify the Carlsbad location.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No essay change needed. Check the article by hand for Carlsbad, or add the readable TIME article from November 20, 1978 as a backup source."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 190.41
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 38.36,
+      "url_checks": [
+        "HTTP 200: https://www.caixinglobal.com/2026-12-28/hackers-use-ai-to-breach-accounts-at-more-than-50-chinese-payment-providers-102519639.html",
+        "HTTP 200: https://siliconangle.com/2026/12/27/more-than-50-chinese-payment-firms-targeted-by-hackers-using-ai-tools/",
+        "HTTP 200: https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps",
+        "HTTP 200: https://content.time.com/time/subscriber/article/0,33009,948323-1,00.html",
+        "HTTP 200: https://csrc.nist.gov/pubs/fips/113/final"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "All seven prior critical issues are resolved. The Business Times link is gone, the FIPS 113 URL loads with the right title and date, curfews are framed as advice, Christmas Eve is only the latest wave, and the unsupported Rifkin reform, large/small-bank split and \"half the time\" claims are removed or hedged. Search coverage confirms the night and holiday shutdown advice. No edit introduced a critical error; three minor notes remain.",
+        "issues": [
+          {
+            "location": "summary",
+            "claim": "treasuries were urged to revive night curfews",
+            "evidence_source": "https://m.21jingji.com/article/20261228/herald/ba4b279c14b2a28dc94a293c7f472c78.html (seen via search summary)",
+            "finding": "Coverage supports advice to close direct-connect payments at night and on holidays. Nothing I found says treasuries had such curfews before, so \"revive\" implies an unsupported precedent.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Change \"revive night curfews\" to \"adopt night curfews\"."
+          },
+          {
+            "location": "endnotes",
+            "claim": "Major payment-rail breaches rarely keep large commercial transfers restricted to business hours for long",
+            "evidence_source": "Draft calibration note; none of the five cited sources is described as covering this",
+            "finding": "The false-precision frequency (\"roughly half the time\") is gone, which resolves the prior critical issue. The replacement is still a historical generalization with no named cases, though it reads as qualitative judgment.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Mark it as judgment, e.g. \"We judge that major payment-rail breaches rarely keep...\"."
+          },
+          {
+            "location": "sources",
+            "claim": "Caixin Global article used for the 50+ providers, December 24 timing, losses and vendor advisories",
+            "evidence_source": "https://www.caixinglobal.com/2026-12-28/hackers-use-ai-to-breach-accounts-at-more-than-50-chinese-payment-providers-102519639.html",
+            "finding": "The article is paywalled. The visible text supports the 50+ nonbank providers, \"some of the latest attacks occurred on Thursday night\" and several million yuan lost at one company. SiliconANGLE corroborates the vendor advisories.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change needed; logged for transparency."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 333.6,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 8.84,
+    "active_queue_seen": 1,
+    "pitches": [
+      {
+        "candidate_historical_angle": "October 25, 1978, Los Angeles, California: computer consultant Stanley Mark Rifkin walked into Security Pacific National Bank's D-level wire room, memorized the daily Fedwire authorization code taped near a desk, and phoned in a $10.2 million transfer using the bank's own legitimate protocol—a breach that went undetected for eight days and forced U.S. banks to replace frictionless single-channel wire orders with multi-party callbacks and dual-control verification.",
+        "domain": "finance",
+        "headline": "AI-assisted hackers breach payment links at over 50 Chinese firms, forcing corporate treasuries to shut down automated bank pipes",
+        "human_friction": "Corporate treasury teams built around zero-touch \"straight-through processing\" are suddenly reverting to manual workarounds—physically unplugging accounting servers after dark, imposing daytime curfews on disbursements, and routing new vendor payouts through secondary human online-banking approvals. When AI tools can rapidly patch corporate software to forge valid-looking payment instructions, speed itself becomes an institutional liability and clerical friction returns as the last reliable firewall.",
+        "id": "A",
+        "news_date": "2026-12-27",
+        "news_topic": "china-kingdee-yonyou-erp-ai-payment-hacks-december-2026",
+        "primary_urls": [
+          "https://www.businesstimes.com.sg/international/banking-finance/ai-powered-hack-hits-over-50-chinese-payment-firms-report",
+          "https://siliconangle.com/2026/12/27/more-than-50-chinese-payment-firms-targeted-by-hackers-using-ai-tools/",
+          "https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps"
+        ],
+        "what_happened": "Overnight on Christmas Eve (December 24, 2026), hackers using AI tools exploited enterprise resource planning (ERP) and office automation software—chiefly platforms from Kingdee International Software Group and Yonyou Network Technology—to target settlement links across more than 50 third-party payment institutions and corporate accounts in mainland China, causing losses ranging from several million to tens of millions of yuan. By manipulating front-end server tokens and altering internal software code inside \"bank-enterprise direct connections,\" attackers transmitted unauthorized transfers that banks initially processed as legitimate corporate commands. On December 25–27, Kingdee and Yonyou issued emergency advisories urging corporate clients to shut down automated direct-connect payout servers, restrict overnight transfers, impose payee whitelists, and require manual secondary banking approvals alongside warnings linked to the People's Bank of China.",
+        "url_checks": [
+          "HTTP 404 (dead link): https://www.businesstimes.com.sg/international/banking-finance/ai-powered-hack-hits-over-50-chinese-payment-firms-report",
+          "HTTP 200: https://siliconangle.com/2026/12/27/more-than-50-chinese-payment-firms-targeted-by-hackers-using-ai-tools/",
+          "HTTP 200: https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps"
+        ],
+        "fresh_reachable_urls": [
+          "https://siliconangle.com/2026/12/27/more-than-50-chinese-payment-firms-targeted-by-hackers-using-ai-tools/",
+          "https://www.yicaiglobal.com/news/ai-assisted-cyberattacks-hit-chinas-payment-sector-exposing-corporate-security-gaps"
+        ],
+        "live_url_count": 2,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1876, Berlin and Prussia, Germany: historian Theodor Mommsen's Preußische Jahrbücher essays (\"Die deutschen Pseudodoktoren\" and \"Die Promotionsreform\") exposed smaller German \"angle universities\" (such as Jena and Rostock) awarding doctorates in absentia on paid or plagiarized manuscripts, pushing Prussian and imperial authorities to replace paper-only credentialing with mandatory live oral defenses and personal scholarly attestation—an inversion of Italy's shift away from collegial national review toward numerical thresholds backed by sworn paperwork.",
+        "domain": "education",
+        "headline": "Italy's university regulator proposes criminal-liability self-certifications policing AI use in professorship applications",
+        "human_friction": "Rather than trusting unreliable AI text detectors, Italian academic bureaucracy is moving generative-AI enforcement into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Researchers applying for career advancement must now draw a legally perilous line inside everyday lab and writing workflows—certifying retroactively where permitted \"research support\" or \"language revision\" ends and prohibited machine authorship begins, while local hiring committees inherit the burden of auditing unverifiable claims.",
+        "id": "B",
+        "news_date": "2026-12-27",
+        "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
+        "primary_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the former National Scientific Qualification (ASN) review for associate and full professorships. Alongside high quantitative publication percentile thresholds (including the 75th percentile for full professorships and 90th for tenure-track roles), the framework requires candidates to file formal self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must attest that every counted publication underwent COPE-compliant peer review, was authored under their full personal responsibility, and confined any AI assistance strictly to research support (such as data analysis or bibliography) and language revision.",
+        "url_checks": [
+          "HTTP 200: https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "HTTP 404 (dead link): https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "August 27, 1894, Washington, D.C.: President Grover Cleveland refused to sign or veto Congress's heavily amended Wilson-Gorman Tariff Act—publicly condemning the trade bill in a letter as \"party perfidy and party dishonor\"—yet allowed it to become law automatically under Article I, Section 7, leaving federal customs officers to collect duties under a statutory trade regime their own chief executive openly disavowed.",
+        "domain": "governance",
+        "headline": "Trump lets bipartisan AI chip-tracking and cloud-export bill become law without his signature while denouncing it",
+        "human_friction": "Commerce Department licensing officers, chipmakers, cloud providers, and allied governments in the Netherlands and Japan are being handed strict statutory compliance deadlines—including chip anti-diversion tracking, remote cloud-compute licensing, and 150-day allied alignment triggers—under a law the sitting president has publicly declared unnecessary and harmful to trade. That constitutional limbo creates a quiet enforcement vacuum in which regulated firms and customs officials cannot tell whether executive agencies will treat the statute as a hard mandate or slow-walk its rulemaking.",
+        "id": "C",
+        "news_date": "2026-12-27",
+        "news_topic": "trump-unsigned-export-controls-modernization-act-s6088-december-2026",
+        "primary_urls": [
+          "https://www.theguardian.com/us-news/2026/dec/27/trump-says-he-will-not-veto-bill-to-toughen-controls-on-ai-chip-exports",
+          "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-will-become-law-without-him",
+          "https://www.congress.gov/bill/119th-congress/senate-bill/6088"
+        ],
+        "what_happened": "On December 27, 2026, President Donald Trump announced on social media that he would neither sign nor veto the bipartisan Export Controls Modernization Act of 2026 (S. 6088), allowing the legislation to become law automatically without his signature after it cleared the Senate by unanimous consent on December 20 and the House 331–0 on December 21. Trump publicly criticized the bill as \"misguided,\" \"not necessary,\" and damaging to U.S.–China relations and American farm exports, reversing earlier signals that he might reluctantly sign it. Administered by the Commerce Department's Bureau of Industry and Security, S. 6088 codifies strict AI-chip export licensing with 15-day congressional advance notice, mandates anti-diversion location-verification mechanisms on covered data-center chips, extends licensing to remote cloud compute access for countries of concern, sets a 150-day deadline for allied chipmaking-equipment alignment, and doubles civil penalties to up to four times transaction value.",
+        "url_checks": [
+          "HTTP 404 (dead link): https://www.theguardian.com/us-news/2026/dec/27/trump-says-he-will-not-veto-bill-to-toughen-controls-on-ai-chip-exports",
+          "HTTP 404 (dead link): https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-will-become-law-without-him",
+          "HTTP 403 (access-blocked/paywall): https://www.congress.gov/bill/119th-congress/senate-bill/6088"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.congress.gov/bill/119th-congress/senate-bill/6088"
+        ],
+        "live_url_count": 0,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "Best friction on the slate: treasurers switching off payment servers at night and restoring human approvals. Two live reports (SiliconANGLE, Yicai), a non-US setting and a fresh domain. Weak spots: a dead Business Times link, loose loss figures, and an AI role that needs attribution rather than assertion."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_and_queue",
+        "critique": "A sharp institutional patch: criminal-liability affidavits standing in for AI detectors. Non-US and durable, since hiring rounds lie ahead. But only one live source, the critical blog ROARS; the ANVUR resolution itself must be found. The attestation theme also sits close to the 24 December IACR entry."
+      },
+      {
+        "id": "C",
+        "verdict": "reject",
+        "critique": "Consequential, and the Cleveland 1894 parallel is excellent, but this is Washington policy rhetoric with friction still hypothetical. No supplied link opened: two 404s and a 403. It would also deepen the ledger's US tilt, and the 'enforcement vacuum' is conjecture until rulemaking begins."
+      }
+    ],
+    "primary_pitch_id": "A",
+    "backup_pitch_id": "B",
+    "queued_runner_up_id": "B",
+    "queue_note": "Sworn, criminally liable AI declarations for would-be Italian professors will stay fresh for days; obtain the text of ANVUR Resolution 267 before running.",
+    "commissioning_brief": "Lead with the corporate treasurer imposing a night curfew on payments; attribute the AI role and losses carefully. Test Rifkin's 1978 wire fraud as the parallel, verifying the callback reforms. Avoid forecasting a lasting return of human approval or more paperwork: ask whether convenience quietly restores the automated pipes, with big firms first to let machines vet payments while small ones keep the curfew.",
+    "drafted_pitch_id": "A",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "AI-assisted cyberattacks force Chinese firms to suspend automated bank payment links",
+    "length_mode": "one_page",
+    "essay": "Just before year-end, corporate treasurers across mainland China put payment servers under a night curfew. After Christmas Eve cyberattacks hit settlement links at more than 50 third-party payment firms, software vendors and banks urged finance teams to shut automated payout pipes after dark, cap transfers, and route new suppliers through manual bank sign-offs. *Caixin* and *Yicai* reported that intruders used artificial-intelligence tools to speed flaw-hunting and code changes, though Qi An Xin, a Chinese security firm, noted humans still steered the breaches. At least one firm lost several million yuan, and a Kingdee insider told *Yicai* several large clients lost millions to tens of millions.\n\nThe hackers bypassed core bank systems, infiltrating accounting and office-automation suites—chiefly from Kingdee International Software Group and Yonyou Network Technology—linked via \"bank-enterprise direct connections\" that send payouts straight to banks without manual logins. By altering corporate code, intruders sent transfers banks initially cleared as genuine orders. By December 25, Yonyou and Kingdee had issued urgent advisories, alongside warnings tied to the People's Bank of China, advising clients to halt direct-connect servers, curb overnight transfers, and add secondary approvals.\n\nAutomated settlement has stumbled over valid-looking forged orders before, and banks seldom stay manual for long. On October 25, 1978, computer consultant Stanley Mark Rifkin entered the wire room at Security Pacific National Bank in Los Angeles, memorized the daily code posted inside, and phoned in a $10.2 million Federal Reserve Fedwire transfer posing as an officer. Moving $2 billion to $4 billion daily, the bank learned of the theft eight days later from the Federal Bureau of Investigation.\n\nRifkin's heist prompted American banks to lock wire rooms, ban posted codes, and require telephone callbacks and dual sign-offs. Yet callbacks slowed wholesale wires as volumes surged. In 1982 the American National Standards Institute issued ANSI X9.9, followed by 1984 U.S. Treasury rules and 1985 federal cryptographic authentication standards letting large banks automate message checks while leaving callbacks mainly to smaller firms.\n\nChinese treasuries face the same pull. Unplugging servers overnight stalls supplier payouts and refunds, so convenience will restore automated pipes unevenly: big firms and banks can deploy automated anomaly screening round the clock, while smaller businesses keep transfer caps and curfews until software vendors build those checks in.",
+    "future": {
+      "claim": "By end of 2029, major banks will let large firms run AI-vetted 24-hour automated payouts while restricting small businesses to daytime windows or manual new-payee checks.",
+      "horizon": "By end of 2029",
+      "odds_pct": 42
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "After major payment-rail breaches, large banks and corporate treasuries have historically restored round-the-clock automation through cryptographic or algorithmic screening within three to four years roughly half the time, while slower manual checks linger longer on smaller accounts. The main threat to a lasting split by end of 2029 is that instant-payment networks such as FedNow, SEPA Instant, and China's internet banking system—paired with cloud accounting vendors bundling cheap anomaly models—extend automated 24-hour vetting to small businesses as well. An early indicator through 2027 will be whether major Chinese and Western commercial banks make overnight payout limits or manual new-payee holds permanent terms on small-business accounts while restoring unrestricted host-to-host pipes for enterprise clients.",
+      "extra_note": "",
+      "historical_note": "In the 1978 Los Angeles heist, Rifkin routed the stolen funds through Irving Trust Company in New York to Wozchod Handels Bank in Zurich, bought roughly $8.1 million in Soviet diamonds from state export agency Russalmaz, and was turned in by his former lawyer Paul O'Brien. While free on bail in February 1979, federal agents arrested him again in a sting over a plotted $50 million transfer at Union Bank before he received an eight-year federal sentence. The federal Data Authentication Algorithm issued in May 1985 as National Bureau of Standards FIPS 113 aligned directly with ANSI X9.9's wholesale message-authentication code."
+    }
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 42,
+    "pricer_odds_pct": 17,
+    "combined_odds_pct": 28,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 25,
+    "elapsed_sec": 6.83,
+    "reference_class": "Forecasts of a specific two-tier banking control regime emerging at several major banks within three years. Partial tiering by client size is common, but explicit combined product-and-restriction predictions of this type come true roughly 10-20% of the time.",
+    "base_rate_pct": 15,
+    "inside_view_factors": "Up: large clients already get API/host-to-host payouts, banks are adding AI fraud scoring, and small firms often face payee checks and lower caps. Down: instant-payment rules push 24/7 access for all, payee verification is automated and universal, daytime windows are commercially unattractive, and the claim joins several conditions.",
+    "upside_case": "Banks already grant large corporates bespoke payment connections and risk limits, so AI screening becomes a premium privilege while smaller clients inherit blunt default controls.",
+    "premortem": "Instant-payment rules and competition for small-business accounts push banks to offer round-the-clock transfers to everyone, with automated payee verification and risk-based holds applied by transaction rather than by company size.",
+    "ambiguity_flag": "Unclear which banks or countries count, how many are needed, what \"AI-vetted\" requires, and whether default payee checks or opt-in limits for small firms qualify as \"restricting\"."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.39,
+    "allow_title_polish": true,
+    "original_title": "AI-assisted cyberattacks prompt calls for Chinese firms to suspend automated bank payment links",
+    "original_summary": "After AI-assisted breaches hit accounts linked to over 50 Chinese payment firms, treasuries were urged to revive night curfews—friction big firms will rush to automate away.",
+    "final_title": "AI-assisted cyberattacks prompt calls for Chinese firms to suspend automated bank payment links",
+    "final_standfirst": "Intruders tampered with companies' accounting software, so banks cleared forged transfers as genuine and some victims reportedly lost millions of yuan.",
+    "title_changed": false,
+    "selected_id": "A",
+    "rationale": "A explains at first read why the payment links are dangerous and what they cost, whereas B needs the curfew explained and C detours through 1978; the headline is clear and stays verbatim.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "mechanism",
+        "text": "Intruders tampered with companies' accounting software, so banks cleared forged transfers as genuine and some victims reportedly lost millions of yuan.",
+        "friction_check": "No headline echo beyond the word banks. Plain terms throughout. States how the theft worked and its cost. Losses match the Yicai and Kingdee insider accounts; 'reportedly' covers sourcing."
+      },
+      {
+        "id": "B",
+        "angle": "uneven consequence",
+        "text": "Unplugging servers overnight stalls supplier payouts and refunds, a cost that big firms can escape with round-the-clock screening while smaller ones stay under curfew.",
+        "friction_check": "Adds the human stake and who pays. 'Curfew' is slightly unexplained before paragraph 1, and 'unplugging servers' leans on the headline. Facts match the final paragraph, though it is a forecast."
+      },
+      {
+        "id": "C",
+        "angle": "historical turn",
+        "text": "A $10.2 million theft by telephone in 1978 helped push American banks towards coded message checks, which let them automate safely; smaller Chinese firms may wait longer for theirs.",
+        "friction_check": "Surprising, but 'coded message checks' needs a second read, 'safely' overreaches the text, and the jump from 1978 to China is abrupt. Buries the present-day stakes."
+      }
+    ]
+  }
+}
