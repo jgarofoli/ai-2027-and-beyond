@@ -68,9 +68,14 @@ summary: "One crisp sentence for the archive index and /about/ trajectory log."
 - Do not fabricate metrics, benchmarks, or model behavior not grounded in git
   history, the ledger, or the user's notes.
 
-### 3. Verify & Present Before Publishing
-1. Run `./site/build.sh` to verify `site/prepare.py` parses the frontmatter
-   cleanly and Hugo builds without errors.
+### 3. Sync Static `/about/` & Print Book Descriptions (When Pipeline Roles or Stages Change)
+Adding an update post automatically appends it to the **Pipeline Trajectory** log on `/about/`, but static architecture descriptions do **not** update on their own. Whenever an update adds, removes, or materially redefines a pipeline stage or model role, also check and update if needed:
+- `site/prepare.py` (`_build_current_stack()` — active model/role list rendered on `/about/`)
+- `site/layouts/_default/about.html` (static prose describing the daily, Sunday, and monthly pipelines)
+- `book/template.typ` (*About This Chronicle* front-matter prose)
+
+### 4. Verify & Present Before Publishing
+1. Run `./site/build.sh` (and `./book/build.sh` if `book/template.typ` was updated) to verify `site/prepare.py` parses the frontmatter cleanly and Hugo/Typst build without errors.
 2. Show the user the file path, structured `changes` block, and prose draft.
 3. **Wait for the user's confirmation** before committing and pushing to
    `origin/main` (unless the user explicitly asked to commit/push right away).

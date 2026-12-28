@@ -298,6 +298,8 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             break
 
     md_cfg = cfg.get("morning_desk", {}) or {}
+    fe_cfg = cfg.get("forecast_editor", {}) or {}
+    se_cfg = cfg.get("sub_editor", {}) or {}
     ss_cfg = cfg.get("sunday_study", {}) or {}
     me_cfg = cfg.get("monthly_essay", {}) or {}
 
@@ -313,6 +315,12 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
 
     md_label = _resolve_critic_label(
         str(md_cfg.get("editor_model", "")), str(md_cfg.get("editor_effort", ""))
+    )
+    fe_label = _resolve_critic_label(
+        str(fe_cfg.get("model", "")), str(fe_cfg.get("effort", ""))
+    )
+    se_label = _resolve_critic_label(
+        str(se_cfg.get("model", "")), str(se_cfg.get("effort", ""))
     )
     ss_editor_label = _resolve_critic_label(
         str(ss_cfg.get("editor_model", "")), str(ss_cfg.get("editor_effort", ""))
@@ -351,9 +359,19 @@ def _build_current_stack(calendar_entries: List[Dict[str, Any]]) -> List[Dict[st
             "notes": "Cross-model audit with live web search across the essay body, footnote gloss, and endnotes, looping up to three scope-locked revision rounds or holding publication for human review.",
         },
         {
+            "role": "Forecast Editor",
+            "model": fe_label if fe_cfg.get("enabled", True) else "Disabled",
+            "notes": "Gate-first closed-book triage ensuring each priced forecast is an active-voice, single-clause everyday shift (triggering closed-book author recalibration only when reframed) alongside an unpriced Further out second-order ripple.",
+        },
+        {
             "role": "Blind Forecast Pricing",
             "model": fp_label or "Disabled",
             "notes": "Independent outside-view pricing pass with live web search—essay and author odds hidden—combined with the author’s estimate in log-odds.",
+        },
+        {
+            "role": "Sub-Editor (Standfirsts)",
+            "model": se_label if se_cfg.get("enabled", True) else "Disabled",
+            "notes": "Closed-book post-verification deck editor crafting non-echoing, jargon-free standfirsts (and optional headline polish) across daily entries, Sunday Studies, and Monthly Essays.",
         },
         {
             "role": "Sunday Studies",

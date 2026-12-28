@@ -179,9 +179,9 @@ AUTHOR_RECAL_SCHEMA: Dict[str, Any] = {
         },
         "calibration_note": {
             "type": "string",
-            "minLength": 20,
-            "maxLength": 550,
-            "description": "Flowing 2-3 sentence Economist prose weighing outside-view base rate, strongest failure reason, and one early observable signal. No raw URLs, no rubric labels, no fabricated survey percentages.",
+            "minLength": 40,
+            "maxLength": 900,
+            "description": "Flowing 2-3 tight sentences (60-100 words) of dry Economist prose weighing outside-view base rate, strongest failure reason, and one early observable signal. No raw URLs, no rubric labels, no fabricated survey percentages.",
         },
     },
 }
@@ -593,8 +593,11 @@ def validate_author_recalibration(
     if not isinstance(odds, int) or not (5 <= odds <= 95):
         errors.append(f"odds_pct must be int in [5, 95], got {odds!r}")
     note = str(res.get("calibration_note") or "").strip()
-    if len(note) < 20 or len(note) > 550:
-        errors.append(f"calibration_note length {len(note)} outside [20, 550]")
+    wc_note = _word_count(note)
+    if wc_note < 15 or wc_note > 130:
+        errors.append(f"calibration_note word count {wc_note} outside [15, 130]")
+    if len(note) > 950:
+        errors.append(f"calibration_note length {len(note)} exceeds 950 chars")
     if RAW_URL_RE.search(note) or STRUCTURAL_MD_RE.search(note):
         errors.append("calibration_note contains raw URL or disallowed markdown")
     if RUBRIC_LABEL_RE.search(note):
@@ -646,7 +649,7 @@ Do NOT run web searches, create files, or run shell commands. Work strictly from
 
 YOUR TASK:
 1. Price the revised forecast claim (`odds_pct`, integer 5-95) independently from an outside-view base rate before inside-view adjustment{rut_line}.
-2. Write a fresh `calibration_note` (2-3 sentences of dry Economist prose) matching THIS revised claim:
+2. Write a fresh `calibration_note` (2-3 tight sentences, **60-100 words**, hard cap 125 words) of dry Economist prose matching THIS revised claim:
    - Weigh the outside-view reference class as qualitative judgment (do NOT invent unverified historical percentages or survey figures—only cite statistics already present in the locked essay or verified source notes below).
    - State the strongest reason the claim could fail by `{new_horizon}`.
    - Name one concrete early observable signal to watch over the next year.
@@ -667,46 +670,60 @@ Claim: {new_claim.strip()}
 
 Return ONLY the JSON object matching the schema.
 """
+    total_elapsed = 0.0
     with tempfile.TemporaryDirectory(prefix="ai2027-recal-") as tmpdir:
         schema_path = Path(tmpdir) / "author-recal-schema.json"
         schema_path.write_text(json.dumps(AUTHOR_RECAL_SCHEMA, indent=2), encoding="utf-8")
-        cmd = [
-            agy_bin,
-            "--model", model,
-            "--sandbox",
-            "--mode", "auto",
-            "--output-format", "json",
-            "--json-schema", str(schema_path),
-            "--disable-slash-commands",
-            "--print-timeout", timeout_str,
-            "-p", prompt,
-        ]
-        t0 = time.monotonic()
-        proc = subprocess.run(
-            cmd,
-            cwd=tmpdir,
-            env=_sanitized_env(),
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        elapsed = round(time.monotonic() - t0, 2)
-        if proc.returncode != 0:
-            raise RuntimeError(f"agy author-recal rc={proc.returncode}: {(proc.stderr or proc.stdout)[:300]}")
+        cur_prompt = prompt
+        last_err = ""
+        for attempt in (1, 2):
+            cmd = [
+                agy_bin,
+                "--model", model,
+                "--sandbox",
+                "--mode", "auto",
+                "--output-format", "json",
+                "--json-schema", str(schema_path),
+                "--disable-slash-commands",
+                "--print-timeout", timeout_str,
+                "-p", cur_prompt,
+            ]
+            t0 = time.monotonic()
+            proc = subprocess.run(
+                cmd,
+                cwd=tmpdir,
+                env=_sanitized_env(),
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            total_elapsed = round(total_elapsed + (time.monotonic() - t0), 2)
+            if proc.returncode != 0:
+                raise RuntimeError(f"agy author-recal rc={proc.returncode}: {(proc.stderr or proc.stdout)[:300]}")
 
-        res = _extract_agy_json(proc.stdout)
-        errs = validate_author_recalibration(
-            res,
-            essay=essay,
-            sources_txt=sources_txt,
-            claim=new_claim,
-            horizon=new_horizon,
-        )
-        if errs:
-            raise ValueError("; ".join(errs))
+            res = _extract_agy_json(proc.stdout)
+            errs = validate_author_recalibration(
+                res,
+                essay=essay,
+                sources_txt=sources_txt,
+                claim=new_claim,
+                horizon=new_horizon,
+            )
+            if not errs:
+                return int(res["odds_pct"]), str(res["calibration_note"]).strip(), total_elapsed
 
-        return int(res["odds_pct"]), str(res["calibration_note"]).strip(), elapsed
+            last_err = "; ".join(errs)
+            if attempt == 1:
+                log.info("Author recalibration attempt 1 failed (%s); running 1 quick trim/repair retry...", last_err)
+                cur_prompt = (
+                    prompt
+                    + "\n\n=== YOUR PREVIOUS RECALIBRATION FAILED VALIDATION (FIX IN PLACE) ===\n"
+                    + f"Error: {last_err}\n"
+                    + f"Previous JSON: {json.dumps(res, ensure_ascii=False)}\n"
+                    + "Tighten `calibration_note` to 2-3 crisp sentences (60-100 words) with zero unverified statistics and return ONLY the corrected JSON."
+                )
+        raise ValueError(last_err)
 
 
 # ---------------------------------------------------------------------------
