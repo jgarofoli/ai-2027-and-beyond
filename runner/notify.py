@@ -117,12 +117,21 @@ def render_html(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
     if is_essay:
         essay_html, marked = _escape_paragraphs(str(entry["essay"]), gloss_term)
         claim_html, _ = _inject_gloss_html(future["claim"], "" if marked else gloss_term)
+        ripple_raw = str(future.get("ripple", "")).strip()
+        ripple_html = (
+            f'<div style="margin-top:8px;padding-top:7px;border-top:1px solid #e6e3dc;font-size:14.5px;line-height:1.5;color:#4a4842;">'
+            f'<span style="font-style:normal;font-weight:bold;color:#6b6860;">Further out:</span> '
+            f'{_render_inline_html(ripple_raw)}</div>'
+            if ripple_raw
+            else ""
+        )
         parts.extend([
             essay_html,
             f'<div style="margin:18px 0 4px 0;padding:10px 14px;border-left:2px solid #8a867c;background:#f8f7f4;">'
             f'<div style="color:#6b6860;margin-bottom:4px;">'
             f'<strong>Forecast</strong> &middot; {html.escape(future_meta)}</div>'
             f'<div style="font-style:italic;color:#2b2a26;">{claim_html}</div>'
+            f'{ripple_html}'
             f'</div>',
         ])
     else:
@@ -228,6 +237,9 @@ def render_text(iso_date: str, entry: Dict[str, Any], cfg: Dict[str, Any], model
             "",
             f"FORECAST ({future['horizon']} · {future['odds_pct']}%): {c_text}",
         ])
+        ripple_raw = str(future.get("ripple", "")).strip()
+        if ripple_raw:
+            lines.append(f"FURTHER OUT: {ripple_raw}")
     else:
         past = entry["past"]
         p_text, marked = _inject_gloss_text(present["text"].strip(), gloss_term)

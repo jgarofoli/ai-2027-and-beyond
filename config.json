@@ -22,6 +22,12 @@
     "effort": "medium",
     "max_rounds": 3
   },
+  "forecast_editor": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium"
+  },
   "forecast_pricing": {
     "enabled": true,
     "provider": "claude",

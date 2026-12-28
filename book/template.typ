@@ -432,6 +432,10 @@ To counter narrative lock-in on the forecast ledger, each forecast box states a 
       ] else [
         #text(size: 9.0pt, style: "italic", fill: ink, e.forecast_claim)
       ]
+      #if e.at("forecast_ripple", default: "") != "" [
+        #v(3pt)
+        #text(size: 7.2pt, tracking: 0.06em, fill: ink-muted, smallcaps("Further out: "))#text(size: 8.6pt, fill: ink-muted, e.forecast_ripple)
+      ]
     ]
   ] else [
     // Legacy 3-part movement (* * *)

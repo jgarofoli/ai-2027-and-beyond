@@ -221,10 +221,17 @@ def _render_body_html(e: Dict[str, Any]) -> str:
         for i, p in enumerate(e["essay_paras"]):
             parts.append(f"<p>{_render_para_html(p, gt, 'essay', i)}</p>")
         claim_html = _render_para_html(e["forecast_claim"], gt, "future_claim", 0)
+        ripple_txt = str(e.get("forecast_ripple", "")).strip()
+        ripple_html = (
+            f'<p class="forecast-ripple"><span class="forecast-ripple-label">Further out:</span> {_render_inline_html(ripple_txt)}</p>'
+            if ripple_txt
+            else ""
+        )
         parts.append(
             '<aside class="forecast-box">'
             f'<div class="forecast-meta">Forecast &middot; {html.escape(e["forecast_horizon"])} &middot; {e["forecast_odds_pct"]}%</div>'
             f'<p class="forecast-claim">{claim_html}</p>'
+            f"{ripple_html}"
             "</aside>"
         )
     else:
@@ -235,10 +242,17 @@ def _render_body_html(e: Dict[str, Any]) -> str:
             parts.append(f"<p>{_render_para_html(p, gt, 'past', i)}</p>")
         parts.append('<div class="dinkus" aria-hidden="true">* * *</div>')
         claim_html = _render_para_html(e["forecast_claim"], gt, "future_claim", 0)
+        ripple_txt = str(e.get("forecast_ripple", "")).strip()
+        ripple_html = (
+            f'<p class="forecast-ripple"><span class="forecast-ripple-label">Further out:</span> {_render_inline_html(ripple_txt)}</p>'
+            if ripple_txt
+            else ""
+        )
         parts.append(
             '<aside class="forecast-box">'
             f'<div class="forecast-meta">Forecast &middot; {html.escape(e["forecast_horizon"])} &middot; {e["forecast_odds_pct"]}%</div>'
             f'<p class="forecast-claim">{claim_html}</p>'
+            f"{ripple_html}"
             "</aside>"
         )
         for i, p in enumerate(e["future_paras"]):

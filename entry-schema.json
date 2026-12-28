@@ -122,13 +122,13 @@
     "future": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["claim", "horizon", "odds_pct"],
+      "required": ["claim", "horizon", "odds_pct", "ripple"],
       "properties": {
         "claim": {
           "type": "string",
           "minLength": 15,
           "maxLength": 240,
-          "description": "Single crisp sentence (15-28 words) predicting a concrete, observable behavioral, commercial, or workplace shift affecting ordinary people (never 'X states pass a law' or internal single-lab/academic-committee rules), specific enough that a year of new market, legal, survey, or capability evidence will visibly move its odds."
+          "description": "Single crisp, active-voice, single-clause sentence (15-28 words) predicting a concrete, observable shift ordinary people directly encounter—either extending a quiet emerging friction or stating a large-scale shift plainly (never back-office IT/B2B plumbing, 'X states pass a law', or two-part 'A while B' splits)."
         },
         "horizon": {
           "type": "string",
@@ -141,7 +141,13 @@
           "type": "integer",
           "minimum": 5,
           "maximum": 95,
-          "description": "Calibrated probability (5-95%) anchored on an outside-view base rate before inside-view adjustment; use granular integers rather than defaulting to multiples of 5."
+          "description": "Calibrated probability (5-95%) for `claim` anchored on an outside-view base rate before inside-view adjustment; price each claim on its own merits across the full range rather than clustering on a single default integer."
+        },
+        "ripple": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 240,
+          "description": "One crisp, unpriced active-voice sentence (15-28 words) tracing a riskier, weirder, or longer-horizon second-order ripple in everyday norms, trust, or habits—visibly connected to today's story and distinct from `claim`."
         }
       }
     },

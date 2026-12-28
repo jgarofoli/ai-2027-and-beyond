@@ -35,6 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from runner.forecast_editor import recalibrate_author_forecast, run_forecast_editor
 from runner.notify import load_config, send_alert_email, send_daily_email
 from runner.standfirst import run_sub_editor
 
@@ -260,17 +261,43 @@ def _fetch_candidate_leads(iso_date: str, cfg: Dict[str, Any]) -> str:
 
 
 def _forecast_calibration_summary(prior_entries: List[Dict[str, Any]], window: int = 20) -> str:
-    """Summarize recent forecast odds and horizons from the ledger to curb silent clustering."""
+    """Summarize recent author forecast odds and horizons from the ledger to curb silent clustering."""
     recent = [
         r for r in prior_entries[-window:]
-        if isinstance(r.get("forecast_odds_pct"), int)
+        if isinstance(r.get("forecast_author_odds_pct"), int) or isinstance(r.get("forecast_odds_pct"), int)
     ]
     if len(recent) < 5:
         return ""
-    odds = [int(r["forecast_odds_pct"]) for r in recent]
-    mean_odds = round(sum(odds) / len(odds))
-    lo, hi = min(odds), max(odds)
-    band_60s = sum(1 for x in odds if 60 <= x <= 69)
+    author_odds = [
+        int(r["forecast_author_odds_pct"])
+        if isinstance(r.get("forecast_author_odds_pct"), int)
+        else int(r["forecast_odds_pct"])
+        for r in recent
+    ]
+    mean_odds = round(sum(author_odds) / len(author_odds))
+    lo, hi = min(author_odds), max(author_odds)
+
+    # Detect clustering in the last 10 author estimates (exact-integer rut OR dominant 10-point band)
+    tail_odds = author_odds[-10:]
+    exact_counts: Dict[int, int] = {}
+    band_counts: Dict[int, int] = {}
+    for x in tail_odds:
+        exact_counts[x] = exact_counts.get(x, 0) + 1
+        b = (x // 10) * 10
+        band_counts[b] = band_counts.get(b, 0) + 1
+
+    rut_val, rut_cnt = max(exact_counts.items(), key=lambda kv: kv[1])
+    top_band, top_band_cnt = max(band_counts.items(), key=lambda kv: kv[1])
+    cluster_notes: List[str] = []
+    if rut_cnt >= 3:
+        cluster_notes.append(
+            f"author repeated {rut_val}% in {rut_cnt}/{len(tail_odds)} recent entries — break that default"
+        )
+    elif top_band_cnt >= max(4, (len(tail_odds) + 1) // 2):
+        cluster_notes.append(
+            f"{top_band_cnt}/{len(tail_odds)} recent author odds fell in {top_band}–{top_band + 9}%"
+        )
+    cluster_str = f"; {'; '.join(cluster_notes)}" if cluster_notes else ""
 
     horizon_counts: Dict[str, int] = {}
     for r in recent:
@@ -280,9 +307,9 @@ def _forecast_calibration_summary(prior_entries: List[Dict[str, Any]], window: i
         horizon_counts[yr] = horizon_counts.get(yr, 0) + 1
     h_str = ", ".join(f"{k}: {v}" for k, v in sorted(horizon_counts.items()))
     return (
-        f"- Forecast ledger check (last {len(recent)} entries): odds mean {mean_odds}% (range {lo}–{hi}%, "
-        f"{band_60s}/{len(recent)} in 60–69%); horizon years [{h_str}]. "
-        f"Price from an outside-view base rate and set an explicit boundary ('By end of YYYY' / 'By mid-YYYY') on each claim's natural clock.\n"
+        f"- Forecast ledger check (last {len(recent)} entries): author odds mean {mean_odds}% (range {lo}–{hi}%{cluster_str}); "
+        f"horizon years [{h_str}]. "
+        f"Price from an outside-view base rate across the full range and set an explicit boundary ('By end of YYYY' / 'By mid-YYYY') on each claim's natural clock.\n"
     )
 
 
@@ -682,7 +709,7 @@ Your only task is to research today's news via web search and return a single va
 - Entry date: {human_date} ({iso_date})
 - Length mode: Default `one_page` ({one['target_min']}-{one['target_max']} words; hard bounds {one['min_total']}-{one['max_total']}); `two_page` ({two['target_min']}-{two['target_max']} words; hard bounds {two['min_total']}-{two['max_total']}) only when complex mechanics genuinely require it.
 {domain_constraint_line}
-{forecast_ledger_note}- Prior forecasts on the ledger (vary your behavioral mechanism—avoid repeating the same class-marker or audit-trail trope, and keep your worldview aware of prior bets):
+{forecast_ledger_note}- Prior forecasts on the ledger (vary the everyday actor and mechanism—avoid back-office B2B plumbing, compound "A while B" splits, or repeating recent tropes):
 {recent_forecasts}
 
 - Do NOT repeat any previously covered news story unless a substantial new ruling, enacted law, empirical study, or major reversal has broken (if revisiting, use a distinct `news_topic` slug and new sources):
@@ -837,6 +864,7 @@ def validate_entry(
     past_text = str(entry["past"].get("text", "")).strip()
     future_text = str(entry["future"].get("text", "")).strip()
     future_claim = str(entry["future"]["claim"]).strip()
+    future_ripple = str(entry["future"].get("ripple", "")).strip()
 
     gloss = entry.get("gloss") or {}
     gloss_term = str(gloss.get("term", "")).strip()
@@ -849,6 +877,7 @@ def validate_entry(
         present_text,
         past_text,
         future_claim,
+        future_ripple,
         future_text,
         gloss_term,
         gloss_note,
@@ -1110,6 +1139,8 @@ def render_markdown(
         f"forecast_horizon: {_yaml_quote(future['horizon'])}",
         f"forecast_odds_pct: {future['odds_pct']}",
     ]
+    if str(future.get("ripple", "")).strip():
+        lines.append(f"forecast_ripple: {_yaml_quote(str(future['ripple']).strip())}")
     if forecast_pricing:
         if isinstance(forecast_pricing.get("author_odds_pct"), int):
             lines.append(f"forecast_odds_author: {forecast_pricing['author_odds_pct']}")
@@ -1266,6 +1297,8 @@ def _update_ledger(
         "model": model_id,
         "model_label": model_label,
     }
+    if str(entry["future"].get("ripple", "")).strip():
+        row["forecast_ripple"] = str(entry["future"]["ripple"]).strip()
     if fact_check_model:
         row["fact_check_model"] = fact_check_model
     if fact_check_model_label:
@@ -1554,6 +1587,7 @@ ESSAY:
 
 FORECAST ({entry['future']['horizon']}, {entry['future']['odds_pct']}%):
 {entry['future']['claim']}
+{f"FURTHER OUT (unpriced ripple): {entry['future'].get('ripple', '').strip()}" if str(entry['future'].get('ripple', '')).strip() else ""}
 
 GLOSS:
 {gloss_txt}
@@ -1955,7 +1989,7 @@ DAILY_COMMISSION_SCHEMA: Dict[str, Any] = {
             "type": "string",
             "minLength": 35,
             "maxLength": 460,
-            "description": "1-3 sentences of concrete direction for the writer: the sharpest human/institutional angle to foreground, historical parallel guidance, and any recent forecast cliché to avoid.",
+            "description": "1-3 sentences of concrete direction for the writer: the sharpest everyday human angle to foreground, historical parallel guidance, and what ordinary people (customers, workers, patients, households, or small-shop owners) will encounter downstream.",
         },
     },
 }
@@ -2009,7 +2043,7 @@ HARD ELIGIBILITY RULE:
 EDITORIAL SELECTION CRITERIA:
 1. **Revealing human & institutional friction ("states of exception"):** Prefer concrete ad-hoc patches where ordinary institutions, workplaces, courts, unions, insurers, schools, municipal budgets, or households collide with jagged AI—including local and non-US stories—over generic big-tech announcements or policy rhetoric.
 2. **Sourcing strength:** Prefer pitches backed by HTTP 200 primary documents (court dockets, published studies, agency orders, union filings) or corroborated reporting over thin single-outlet blurbs.
-3. **Portfolio & worldview variety against the last 15 entries:** Break streaks of the same domain, US-only lens, or forecast cliché. If recent forecasts leaned heavily on "affluent buyers pay for human presence" or "audit trails inflate defensive paperwork," steer `commissioning_brief` to test an opposite or fresher mechanism (where elites adopt automation first, convenience wins quietly, or improving models overrun today's workaround).
+3. **Portfolio & worldview variety against the last 15 entries:** Break streaks of the same domain, US-only lens, or forecast cliché. In `commissioning_brief`, always translate institutional or back-office stories down to what ordinary people—customers, workers, patients, students, households, or small-shop owners—actually experience downstream, never prescribing B2B admin policies or two-part "A while B" splits. Vary mechanisms honestly across convenience winning quietly, elites adopting automation first, or capability jumps overrunning today's workaround.
 4. **High bar for `queue_runner_up_id`:** Leave `queue_runner_up_id` empty (`""`) unless an unpicked viable pitch is genuinely strong, well-sourced, and durable enough to still read sharply 1-3 days from now.
 
 === RECENT 15 ENTRIES ON THE LEDGER ===
@@ -2365,6 +2399,7 @@ def main() -> int:
     ap.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing entry for this date.")
     ap.add_argument("--no-morning-desk", action="store_true", help="Skip the Morning Scout & Opus Commissioning desk and draft in a single pass.")
     ap.add_argument("--no-fact-check", action="store_true", help="Skip the cross-model Claude fact-check pass.")
+    ap.add_argument("--no-forecast-editor", action="store_true", help="Skip the post-verification Forecast Editor framing pass.")
     ap.add_argument("--no-forecast-pricing", action="store_true", help="Skip the blind cross-model forecast pricing pass.")
     ap.add_argument("--no-sub-editor", action="store_true", help="Skip the post-verification Claude Sub-Editor standfirst/headline pass.")
     ap.add_argument("--max-fc-rounds", type=int, help="Override max fact-check rounds (default from config.json, 3).")
@@ -2470,6 +2505,7 @@ def main() -> int:
             print(f"Morning desk : {'enabled' if md_enabled else 'disabled'} ({md_cfg})")
             print(f"Story queue  : {len(active_queue)} active runner-up lead(s)")
             print(f"Fact-check   : {cfg.get('fact_check', {})}")
+            print(f"Forecast ed  : {cfg.get('forecast_editor', {})}")
             print(f"Pricing      : {cfg.get('forecast_pricing', {})}")
             print(f"Ledger rows  : {len(ledger)}")
             if md_enabled:
@@ -2817,6 +2853,81 @@ def main() -> int:
             encoding="utf-8",
         )
 
+    # Post-verification Forecast Editor pass (everyday-person single-clause framing BEFORE blind pricing)
+    forecast_editor_record: Optional[Dict[str, Any]] = None
+    fe_cfg = cfg.get("forecast_editor") or {}
+    if bool(fe_cfg.get("enabled", True)) and not args.no_forecast_editor and not args.from_file:
+        prior_fc_lines = "\n".join(
+            f"- {r.get('date')} ({r.get('domain')}, {r.get('forecast_horizon')}): {r.get('forecast_claim')}"
+            for r in [x for x in ledger if x.get("date") != iso_date][-10:]
+            if r.get("forecast_claim")
+        )
+        orig_fc_claim = str(entry["future"]["claim"]).strip()
+        orig_fc_horizon = str(entry["future"]["horizon"]).strip()
+        orig_fc_ripple = str(entry["future"].get("ripple", "")).strip()
+        orig_fc_odds = int(entry["future"]["odds_pct"])
+        orig_cal_note = str(entry["endnotes"].get("calibration_note", "")).strip()
+
+        fe_claim, fe_horizon, fe_changed, forecast_editor_record = run_forecast_editor(
+            iso_date=iso_date,
+            domain=entry["domain"],
+            title=entry["title"],
+            essay=entry["essay"],
+            orig_claim=orig_fc_claim,
+            orig_horizon=orig_fc_horizon,
+            orig_ripple=orig_fc_ripple,
+            cfg=cfg,
+            recent_forecasts=prior_fc_lines,
+        )
+        if fe_changed:
+            prior_rows_for_rut = [x for x in ledger if x.get("date") != iso_date]
+            rut_summary = _forecast_calibration_summary(prior_rows_for_rut)
+            rut_hint = "avoid defaulting to a repeated integer" if "repeated" in rut_summary else ""
+            try:
+                new_odds, new_cal_note, recal_sec = recalibrate_author_forecast(
+                    iso_date=iso_date,
+                    title=entry["title"],
+                    essay=entry["essay"],
+                    sources=entry["present"].get("sources", []),
+                    new_claim=fe_claim,
+                    new_horizon=fe_horizon,
+                    agy_bin=agy_bin,
+                    model=model,
+                    rut_hint=rut_hint,
+                )
+                entry["future"]["claim"] = fe_claim
+                entry["future"]["horizon"] = fe_horizon
+                entry["future"]["odds_pct"] = new_odds
+                entry["endnotes"]["calibration_note"] = new_cal_note
+                forecast_editor_record["author_recalibration"] = {
+                    "status": "applied",
+                    "model": author_model_recorded,
+                    "original_odds_pct": orig_fc_odds,
+                    "recalibrated_odds_pct": new_odds,
+                    "elapsed_sec": recal_sec,
+                }
+                log.info(
+                    "Author recalibrated reframed forecast for %s in %.1fs: %d%% -> %d%%",
+                    iso_date, recal_sec, orig_fc_odds, new_odds,
+                )
+            except Exception as exc:
+                log.warning(
+                    "Author recalibration failed for %s (%s); keeping original forecast & calibration_note.",
+                    iso_date, exc,
+                )
+                forecast_editor_record["status"] = "recalibration_fallback"
+                forecast_editor_record["claim_changed"] = False
+                forecast_editor_record["final_claim"] = orig_fc_claim
+                forecast_editor_record["final_horizon"] = orig_fc_horizon
+                forecast_editor_record["author_recalibration"] = {
+                    "status": "failed",
+                    "error": str(exc)[:400],
+                }
+                entry["future"]["claim"] = orig_fc_claim
+                entry["future"]["horizon"] = orig_fc_horizon
+                entry["future"]["odds_pct"] = orig_fc_odds
+                entry["endnotes"]["calibration_note"] = orig_cal_note
+
     # Blind cross-model forecast pricing pass (independent superforecaster ensemble)
     fp_cfg = cfg.get("forecast_pricing", {})
     fp_enabled = bool(fp_cfg.get("enabled", False)) and not args.no_forecast_pricing and not args.from_file
@@ -2883,14 +2994,16 @@ def main() -> int:
         entry["title"] = final_title
         entry["summary"] = final_standfirst
 
-    # Persist morning_desk, forecast_pricing, and/or sub_editor inside fc_out_dir/YYYY-MM-DD.json
-    if forecast_pricing or sub_editor_record or (morning_desk_record and audit_record is None):
+    # Persist morning_desk, forecast_editor, forecast_pricing, and/or sub_editor inside fc_out_dir/YYYY-MM-DD.json
+    if forecast_editor_record or forecast_pricing or sub_editor_record or (morning_desk_record and audit_record is None):
         fc_out_dir.mkdir(parents=True, exist_ok=True)
         fc_file = fc_out_dir / f"{iso_date}.json"
         if audit_record is not None:
             audit_record["title"] = entry["title"]
             if morning_desk_record:
                 audit_record["morning_desk"] = morning_desk_record
+            if forecast_editor_record:
+                audit_record["forecast_editor"] = forecast_editor_record
             if forecast_pricing:
                 audit_record["forecast_pricing"] = forecast_pricing
             if sub_editor_record:
@@ -2901,6 +3014,8 @@ def main() -> int:
             existing_audit["title"] = entry["title"]
             if morning_desk_record:
                 existing_audit["morning_desk"] = morning_desk_record
+            if forecast_editor_record:
+                existing_audit["forecast_editor"] = forecast_editor_record
             if forecast_pricing:
                 existing_audit["forecast_pricing"] = forecast_pricing
             if sub_editor_record:
@@ -2915,6 +3030,8 @@ def main() -> int:
             }
             if morning_desk_record:
                 minimal_record["morning_desk"] = morning_desk_record
+            if forecast_editor_record:
+                minimal_record["forecast_editor"] = forecast_editor_record
             if forecast_pricing:
                 minimal_record["forecast_pricing"] = forecast_pricing
             if sub_editor_record:

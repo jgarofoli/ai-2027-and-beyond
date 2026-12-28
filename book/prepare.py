@@ -171,6 +171,7 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
     past_paras = _paras(sections.get("past", ""))
     future_paras = _paras(sections.get("future", ""))
     forecast_claim = _smart_quotes(str(fm.get("forecast_claim", "")))
+    forecast_ripple = _smart_quotes(str(fm.get("forecast_ripple", "")).strip())
 
     gloss_term = _smart_quotes(str(fm.get("gloss_term", "")).strip())
     gloss_note = _smart_quotes(str(fm.get("gloss_note", "")).strip())
@@ -244,6 +245,7 @@ def _parse_entry_md(path: Path, is_bakeoff: bool = False) -> Dict[str, Any]:
         "echo_subject": str(fm.get("echo_subject", "")),
         "echo_relation": str(fm.get("echo_relation", "")),
         "forecast_claim": forecast_claim,
+        "forecast_ripple": forecast_ripple,
         "forecast_horizon": str(fm.get("forecast_horizon", "")),
         "forecast_odds_pct": int(fm.get("forecast_odds_pct", 50)),
         "forecast_odds_author": int(fm["forecast_odds_author"]) if fm.get("forecast_odds_author") is not None else None,
