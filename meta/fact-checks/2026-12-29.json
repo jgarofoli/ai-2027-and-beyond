@@ -1,0 +1,369 @@
+{
+  "timestamp_utc": "2026-12-29T14:16:59.801905+00:00",
+  "date": "2026-12-29",
+  "title": "California regulators propose $2.5 million fine against Waymo over unaccompanied minor rides",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 96.92,
+      "url_checks": [
+        "HTTP 200: https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+        "HTTP 200: https://www.latimes.com/business/story/2026-12-23/waymo-could-face-2-5-million-penalty-for-transporting-minors",
+        "HTTP 404 (dead link): https://www.kqed.org/news/12025708/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors",
+        "HTTP 403 (access-blocked/paywall): https://www.nysenate.gov/legislation/laws/GCT/18-B",
+        "HTTP 200: https://www.archives.nyc/blog/2023/4/7/theatre-matron-permits"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "The core Waymo facts hold: $2.5M, 387 = 355 + 32, riders aged 14 and 16, Feb 4 vote. Three critical errors: the KQED link is dead (a live URL exists), the $2 fee cap applies to the matron's license rather than the theater's, and the forecast's \"within three years\" base rate has no source. Minor: an unverified \"take me in\" quote, 1936 vs 1937 dating, 37 vs 35 cubic feet, LaGuardia's role and understated teen-account reach. LA Times was unreadable.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "KQED source URL: https://www.kqed.org/news/12025708/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors",
+            "evidence_source": "https://www.kqed.org/news/12115616/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors",
+            "finding": "The cited URL returns 404 because its article ID is wrong. The live KQED story, dated Dec 23, 2026, has ID 12115616. It confirms the quote \"imposes an infeasible standard unsupported by the Commission's own rules\" and that Waymo will seek a hearing.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Replace the URL with https://www.kqed.org/news/12115616/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors and set the date to 2026-12-23."
+          },
+          {
+            "location": "endnotes",
+            "claim": "General City Law Section 18-b's two-dollar cap on theater license fees (repeated in the source note as \"a $2 license fee cap\")",
+            "evidence_source": "https://codes.findlaw.com/ny/general-city-law/gct-sect-18-b/ ; https://time.com/archive/6769426/cinema-minor-matters/",
+            "finding": "The statute says the matron \"shall be licensed by such a city\" and \"the license fee, not exceeding two dollars,\" is paid by the theatre. The cap covers the matron's license. TIME (July 20, 1936) reports that theaters paid $10 to admit unaccompanied children.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Change to \"Section 18-b's two-dollar cap on the matron's license fee, payable by the theater\" and correct the source note to match."
+          },
+          {
+            "location": "endnotes",
+            "claim": "State utility commissions that publish a staff blueprint for a service already operating in several other states usually authorize a commercial rollout within three years, putting a natural baseline near two-thirds.",
+            "evidence_source": "No supporting source among those cited or found; checked https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+            "finding": "This is a quantitative base rate stated as fact, with no sample, dataset or source. None of the sources reviewed supports a three-year norm or a two-thirds rate.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Present it as judgment: \"We start near two-thirds because CPUC staff filed a proposal on December 9, 2026 to allow riders from age 14, and Waymo already runs teen accounts in other states.\" Drop the claim about what commissions usually do."
+          },
+          {
+            "location": "essay",
+            "claim": "Youngsters begged adult strangers to \"take me in\" past the cashier, \"a proxy habit child-welfare groups warned invited worse dangers.\"",
+            "evidence_source": "https://www.archives.nyc/blog/2023/4/7/theatre-matron-permits",
+            "finding": "The practice is documented, but the quoted words were not found. The archive quotes a January 1935 Bronx County SPCC report that children \"ask patrons to buy tickets for them and take them in.\" The \"has its evils\" remark there is from theater-owner Harry Brandt, not a child-welfare group.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Drop the \"take me in\" quotation. Use the 1935 Bronx SPCC wording, or Brandt's January 1936 line that the law \"makes a beggar of a child who has money to pay his way in,\" with attribution."
+          },
+          {
+            "location": "essay",
+            "claim": "In 1936, New York State and Mayor Fiorello LaGuardia ended the impasse under General City Law Section 18-b.",
+            "evidence_source": "https://www.archives.nyc/blog/2023/4/7/theatre-matron-permits ; https://time.com/archive/6769426/cinema-minor-matters/",
+            "finding": "The cited archive post dates the state legislation to 1937. TIME (July 20, 1936) and the 1936 matron licenses support 1936. The sources read show LaGuardia receiving reports and later praising the law, but none shows that he enacted it.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write \"In 1936, New York City lifted the ban under a state law that let cities license theaters,\" cite TIME for the date, and limit LaGuardia's role to praising the law."
+          },
+          {
+            "location": "endnotes",
+            "claim": "Thirty-seven cubic feet of matron permit applications survive in the New York City Municipal Archives.",
+            "evidence_source": "https://www.archives.nyc/blog/2023/4/7/theatre-matron-permits ; https://dorisarchive.blob.core.windows.net/finding-aids/FindingAidsPDFs/REC0049_TheatreMatrons_FA_final.pdf",
+            "finding": "The cited blog post says \"35 cubic feet.\" A search excerpt of the Municipal Archives finding aid gives 37 cubic feet, but I could not read that PDF directly and the draft does not cite it.",
+            "category": "citation_error",
+            "severity": "minor",
+            "suggested_fix": "Use 35 cubic feet to match the cited post, or keep 37 and cite the finding aid."
+          },
+          {
+            "location": "essay",
+            "claim": "Parent-linked rides for 14-to-17-year-olds, \"similar to teen accounts Waymo already runs in Phoenix.\"",
+            "evidence_source": "https://www.kqed.org/news/12115616/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors",
+            "finding": "KQED lists teen accounts for ages 13-17 in eight metros: Phoenix, Nashville, San Antonio, Dallas, Houston, Tampa, Orlando and Miami. Naming only Phoenix understates their reach and sits awkwardly with the endnote's \"several other states.\"",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Change to \"similar to the teen accounts Waymo already runs in eight metro areas outside California, including Phoenix.\""
+          },
+          {
+            "location": "essay",
+            "claim": "Blanket bans on unaccompanied youth rarely survive family convenience for long.",
+            "evidence_source": "https://scholarship.law.unc.edu/cgi/viewcontent.cgi?article=5780&context=nclr ; https://time.com/archive/6769426/cinema-minor-matters/",
+            "finding": "This generalization rests on one example that cuts against it: by the essay's own dates, the New York ban lasted from 1909 to 1936, or 27 years. It is editorial inference stated as a historical pattern.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Narrow it to the case: \"New York's ban on unaccompanied children at the movies lasted 27 years before the city traded it for supervision.\""
+          },
+          {
+            "location": "sources",
+            "claim": "LA Times article used for the 355/32 breakdown and the absence of California teen accounts.",
+            "evidence_source": "https://www.latimes.com/business/story/2026-12-23/waymo-could-face-2-5-million-penalty-for-transporting-minors",
+            "finding": "The URL returned HTTP 200 in the liveness check, but my fetch tool could not open it, so its text was not read. The CPUC release confirms the 355/32 split, and KQED confirms that Waymo prohibits unaccompanied minors in California.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change to the text is needed. The CPUC release and the corrected KQED link already support both facts."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 94.72
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 17.48,
+      "url_checks": [
+        "HTTP 200: https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+        "HTTP 200: https://www.kqed.org/news/12115616/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors",
+        "HTTP 403 (access-blocked/paywall): https://www.nysenate.gov/legislation/laws/GCT/18-B",
+        "HTTP 200: https://time.com/archive/6769426/cinema-minor-matters/",
+        "HTTP 200: https://www.archives.nyc/blog/2023/4/7/theatre-matron-permits"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "All three prior critical issues are resolved. The KQED URL (ID 12115616) is live and supports the quote, the hearing request and the eight metro areas. The text of General City Law § 18-b confirms the $2 cap is on the matron's license fee, paid by the theatre. The unsupported three-year/two-thirds base rate is gone, replaced by an explicit judgment. No new critical errors found; one minor wording imprecision is logged.",
+        "issues": [
+          {
+            "location": "endnotes",
+            "claim": "its 2024 decision conditioning Uber's teen service on TrustLine fingerprint checks delayed statewide availability",
+            "evidence_source": "https://techcrunch.com/2024/12/05/uber-will-need-to-fingerprint-drivers-in-california-to-transport-teens ; https://benedelman.org/pdf/uber-teen-california-20dec2024.pdf",
+            "finding": "Based on search-result summaries, not opened pages: Uber launched teen accounts in California in February 2024, then told users it had to suspend teen rides statewide after the December 2024 CPUC decision (D.24-12-004). \"Delayed\" understates an interruption of a live service. The TrustLine condition itself is corroborated.",
+            "category": "contradicted",
+            "severity": "minor",
+            "suggested_fix": "Optional: replace \"delayed statewide availability\" with \"led Uber to suspend teen rides statewide\"."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 226.13,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 8.45,
+    "active_queue_seen": 2,
+    "pitches": [
+      {
+        "candidate_historical_angle": "1909–1936, New York City: New York City's January 9, 1909 municipal ordinance (and N.Y. Penal Law § 484) barred unaccompanied children under 16 from entering motion-picture nickelodeons without an adult guardian, creating persistent enforcement friction for working families until Mayor Fiorello LaGuardia's mid-1930s compromise authorized designated children's sections supervised by health-department-licensed theater matrons—showing how bans on unaccompanied youth in new urban spaces often break down until institutions decide who bears the burden of in-person guardianship.",
+        "domain": "physical-world",
+        "headline": "California regulators propose $2.5 million fine against Waymo over 387 unaccompanied-minor rides",
+        "human_friction": "Removing the human driver from a taxi also removes the informal street-level gatekeeper who glanced in the rearview mirror and turned away a fourteen-year-old traveling alone. Busy parents quietly treat driverless cabs as frictionless teen shuttles while teenagers slip past birthday checkboxes, leaving a sealed cabin where regulators demand strict age enforcement and Waymo protests that policing who actually climbs into the back seat is infeasible without turning everyday rides into invasive ID checks.",
+        "id": "A",
+        "news_date": "2026-12-22",
+        "news_topic": "cpuc-waymo-25m-unaccompanied-minors-fine-december-2026",
+        "primary_urls": [
+          "https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+          "https://www.latimes.com/business/story/2026-12-23/waymo-could-face-2-5-million-penalty-for-transporting-minors",
+          "https://www.kqed.org/news/12025708/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors"
+        ],
+        "what_happened": "On December 22, 2026, the California Public Utilities Commission's Consumer Protection and Enforcement Division issued a proposed Administrative Enforcement Order fining Waymo $2.5 million for 387 alleged violations of state charter-party rules prohibiting driverless transport of unaccompanied passengers under 18 between August 1, 2023, and July 31, 2025. Triggered by a June 2025 Santa Monica shooting that injured two unaccompanied riders aged 14 and 16 inside a Waymo vehicle, the tally comprises 355 trips booked via accounts opened by minors and 32 additional instances of transporting unaccompanied minors. Waymo announced it will contest the penalty ahead of the Commission's February 4, 2027 voting meeting, calling the enforcement standard \"infeasible\" under existing rules.",
+        "url_checks": [
+          "HTTP 200: https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+          "HTTP 200: https://www.latimes.com/business/story/2026-12-23/waymo-could-face-2-5-million-penalty-for-transporting-minors",
+          "HTTP 404 (dead link): https://www.kqed.org/news/12025708/waymo-to-fight-2-5-million-fine-for-allegedly-transporting-unaccompanied-minors"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-staff-issue-proposal-penalizing-waymo-millions-for-violations",
+          "https://www.latimes.com/business/story/2026-12-23/waymo-could-face-2-5-million-penalty-for-transporting-minors"
+        ],
+        "live_url_count": 2,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1987, Ako, Hyogo Prefecture, Japan: During Japan's mid-1980s zaitech (financial engineering) boom, traditional magnesium-oxide and ceramics manufacturer Tateho Chemical Industries offset thinning industrial margins by channeling roughly ¥100 billion into speculative Japanese Government Bond futures—losing approximately ¥20 billion ($141 million) in September 1987, wiping out its net worth, and forcing a rescue led by Taiyo Kobe Bank when a non-core asset bet overwhelmed a legacy factory balance sheet.",
+        "domain": "infrastructure",
+        "headline": "China's AI data center boom draws traditional non-tech manufacturers into heavy debt despite idle compute capacity",
+        "human_friction": "When core markets for toys, herbal medicines, MSG, or municipal sanitation stagnate, corporate boards chase state-favored AI compute leases as a financial lifeline—mortgaging brick-and-mortar factories to buy server racks they lack the technical niche to operate. Local workers, suppliers, and lenders at ordinary provincial manufacturers are left absorbing balance-sheet distress and canceled hardware contracts from a national compute glut where nearly two-thirds of existing capacity sits unused.",
+        "id": "B",
+        "news_date": "2026-12-28",
+        "news_topic": "china-non-tech-companies-debt-ai-data-centers-december-2026",
+        "primary_urls": [
+          "https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/"
+        ],
+        "what_happened": "A December 28, 2026 Rest of World investigation documented dozens of non-technology Chinese companies—including toy manufacturers, traditional Chinese medicine firms, MSG producers, and sanitation operators—borrowing heavily through loans and financial leases to buy AI servers and rent out computing power. Toy maker Goldlok Holdings signed multi-year computing deals worth roughly 6.8 billion yuan (about $1 billion), projected to lift its liability-to-asset ratio from around 42% to 80%, while loss-making Shaanxi Kanghui Pharmaceutical pivoted into billion-yuan server plans that pushed its liability ratio to roughly 78%. The debt-driven buildout collides with U.S. chip export restrictions and severe domestic overcapacity, with China Academy of Information and Communications Technology (CAICT) figures showing only 36.8% of available AI computing capacity utilized in 2025 as several non-tech entrants cancel server contracts.",
+        "url_checks": [
+          "HTTP 200: https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/"
+        ],
+        "fresh_reachable_urls": [
+          "https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1876–1880s, Prussia and German university faculties (Göttingen, Heidelberg, and Leipzig): Classical historian Theodor Mommsen's 1876 Preußische Jahrbücher campaign against German Doktorfabriken (\"degree mills\") and Promotion in absentia spurred universities to abolish absentee doctorates, enforce mandatory thesis publication (Publikationszwang), and rely on formal statutory authorship oaths (eidesstattliche Erklärung)—illustrating how academic bureaucracies turn to legally punishable self-declarations whenever externalized scholarship outstrips a committee's ability to verify who actually wrote a paper.",
+        "domain": "education",
+        "headline": "Italy's university regulator proposes criminally liable self-certifications policing AI use in professorship bids",
+        "human_friction": "Unable to rely on brittle AI text detectors, Italian academic bureaucracy is shifting generative-AI enforcement into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Researchers applying for promotion must retroactively draw a legally hazardous line inside everyday lab and drafting routines—vouching where permitted \"research support\" or \"language revision\" stopped and prohibited machine authorship began, while local hiring committees inherit the burden of auditing private writing histories they cannot independently verify.",
+        "id": "C",
+        "news_date": "2026-12-27",
+        "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
+        "primary_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the centralized National Scientific Qualification (ASN) system for associate and full professorships. Alongside strict publication-continuity and percentile thresholds—requiring consistent publishing in 4 of 6 years for associate and 7 of 10 years for full professor, with benchmarks reaching the 75th and 90th percentiles—the framework moves vetting to candidate self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must formally attest that every counted publication underwent COPE-compliant peer review, was authored under their full personal responsibility, and confined any AI assistance strictly to research support and language revision.",
+        "url_checks": [
+          "HTTP 200: https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "HTTP 404 (dead link): https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "Best human friction on the slate: parents, teenagers and an empty driver's seat. Sourced to the regulator's own release plus LA Times reporting. The fine is proposed and contested, with a vote on February 4, so say so. US-set, but physical-world is absent from the last 15 entries, and the nickelodeon parallel is about who does the guarding."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_only",
+        "critique": "Vivid non-US story with striking figures: a toy maker's $1bn compute bet and 36.8% utilisation. But it rests on a single outlet, the friction is mostly balance-sheet distress, and harm to workers is asserted more than shown. It would also follow yesterday's China finance entry and two recent data-centre and grid pieces."
+      },
+      {
+        "id": "C",
+        "verdict": "backup_and_queue",
+        "critique": "A true state of exception: a sworn declaration replaces unreliable AI detection. Non-US, in a domain missing from the ledger, with an apt Prussian parallel. Weaknesses: one live source, an Italian policy forum, and a dead second link. The writer must find the ANVUR text and confirm the criminal-liability wording and that the criteria are still proposals."
+      }
+    ],
+    "primary_pitch_id": "A",
+    "backup_pitch_id": "C",
+    "queued_runner_up_id": "C",
+    "queue_note": "Italy's sworn AI declarations for would-be professors are non-US, durable and fresh in domain; locate the primary ANVUR resolution before running.",
+    "commissioning_brief": "Open on a parent who books a driverless cab for a 14-year-old because no one is free to drive. Use the 1909 nickelodeon ban and the later theater matrons to ask who does the guarding once the driver is gone. Show what families will meet: ID or face checks at the car door, stranded teens, paid teen accounts. Call the fine proposed and contested.",
+    "drafted_pitch_id": "A",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "California regulators propose $2.5 million fine against Waymo over unaccompanied minor rides",
+    "length_mode": "one_page",
+    "essay": "A working parent stuck across town taps a phone to send a driverless cab for a 14-year-old because nobody is free to drive. In California, that shortcut breaks state passenger rules, and on December 22, 2026, the Consumer Protection and Enforcement Division of the California Public Utilities Commission proposed a $2.5 million fine against Waymo. Prompted by a June 2025 shooting in Santa Monica that wounded two unaccompanied riders aged 14 and 16 inside a Waymo car, staff cited 387 alleged violations between August 2023 and July 2025: 355 trips on accounts opened by minors and 32 additional unaccompanied rides. Regulators faulted Waymo's \"predominantly reactive\" age checks. Waymo is contesting the proposed order before a February 4, 2027 vote, calling the standard \"infeasible\" under existing rules.\n\nBlanket bans on unaccompanied youth rarely survive family convenience for long. In 1909, New York codified Section 484 of its Penal Law to make admitting children under 16 to moving-picture nickelodeons without a parent or guardian a misdemeanor. Barred at the box office, youngsters lingered outside begging adult strangers to \"take me in\" past the cashier before slipping away inside the dark hall—a proxy habit child-welfare groups warned invited worse dangers. In 1936, New York State and Mayor Fiorello LaGuardia ended the impasse under General City Law Section 18-b, letting cinemas admit children aged eight to 15 outside school hours into roped-off main-floor sections supervised by matrons licensed by the Department of Health.\n\nCinemas solved the guarding problem by putting a licensed human back in the room; driverless cabs exist to remove the driver. Without someone glancing in the rearview mirror to refuse a teenager at the curb, policing the cabin falls to sensors and software. Waymo already pairs interior cameras with automated models to flag suspected minors, prompting remote agents to call into the car mid-ride to check a passenger's age.\n\nCalifornia regulators are weighing a separate proposal to allow parent-linked rides for 14-to-17-year-olds, similar to teen accounts Waymo already runs in Phoenix. Either way, families face sharper friction: ID or facial age checks at signup or the car door, teens stranded on the curb when a trip cancels, and paid teen accounts that turn casual errands into tracked commercial rides.",
+    "future": {
+      "claim": "By end of 2029, at least one commercial robotaxi service will carry unaccompanied California teenagers legally through parent-linked accounts with live trip tracking.",
+      "horizon": "By end of 2029",
+      "odds_pct": 62,
+      "ripple": "Short or youthful-looking adults will routinely carry photo ID inside driverless cabs to settle mid-ride intercom challenges triggered by automated cabin cameras."
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "State utility commissions that publish a staff blueprint for a passenger service already operating in several other states usually authorize a commercial rollout within three years, putting a natural baseline near two-thirds. California's Public Utilities Commission moves more slowly on youth transport—its 2024 decision conditioning Uber's teen service on TrustLine fingerprint checks delayed statewide availability—and another violent incident or crash involving an unaccompanied minor could freeze rulemaking proceeding R.25-08-013 indefinitely. Watch the commission's February 4, 2027 vote on the Waymo enforcement order and whether commissioners set a firm 2027 schedule for a proposed decision on teen rides.",
+      "extra_note": "",
+      "historical_note": "New York's licensed theater matrons faced their first severe test on September 13, 1936, when fire broke out at the Eagle Moving Picture Theater on Manhattan's Third Avenue. Health Department-licensed matron Mary McCord led 400 children safely from the segregated section to the street, earning a City Hall commendation from Mayor LaGuardia on December 23, 1936. Thirty-seven cubic feet of matron permit applications—complete with Board of Health physical exams and passport photographs—survive in the New York City Municipal Archives, alongside General City Law Section 18-b's two-dollar cap on theater license fees."
+    }
+  },
+  "forecast_editor": {
+    "status": "applied",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 9.08,
+    "author_draft_passes": false,
+    "gate_audit": "Fails gate 1: the actor is \"at least one commercial robotaxi service\", with teenagers as passive cargo and parents, the essay's opening figures, missing. Single-clause structure, scope, horizon and essay bridge all pass.",
+    "original_claim": "By end of 2029, at least one commercial robotaxi service will carry unaccompanied California teenagers legally through parent-linked accounts with live trip tracking.",
+    "original_horizon": "By end of 2029",
+    "final_claim": "By end of 2029, California parents will legally send unaccompanied 14-to-17-year-olds across town in driverless cabs booked through parent-linked accounts with live trip tracking.",
+    "final_horizon": "By end of 2029",
+    "claim_changed": true,
+    "rationale": "B keeps the author's bet and deadline but makes parents the actors, returning to the essay's opening scene and naming the exact age band regulators are weighing.",
+    "rewrite_candidates": [
+      {
+        "id": "B",
+        "angle": "working parent",
+        "claim": "By end of 2029, California parents will legally send unaccompanied 14-to-17-year-olds across town in driverless cabs booked through parent-linked accounts with live trip tracking.",
+        "horizon": "By end of 2029",
+        "audit_check": "Parents act directly in one clause; the age band and parent-linked accounts come straight from the California proposal in the essay, and legality makes it checkable."
+      },
+      {
+        "id": "C",
+        "angle": "teenager at the car door",
+        "claim": "By end of 2029, California teenagers will routinely have to pass an ID or facial age check before a driverless cab will carry them alone.",
+        "horizon": "By end of 2029",
+        "audit_check": "Teenagers hit the friction directly and the bridge to the essay's age checks is clear, but \"routinely\" is harder to price and the theme sits closer to the ripple's ID checks."
+      }
+    ],
+    "author_recalibration": {
+      "status": "applied",
+      "model": "gemini-4-neon-high",
+      "original_odds_pct": 62,
+      "recalibrated_odds_pct": 64,
+      "elapsed_sec": 40.82
+    }
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 64,
+    "pricer_odds_pct": 86,
+    "combined_odds_pct": 77,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 22,
+    "elapsed_sec": 20.92,
+    "reference_class": "US state regulators finalising staff-backed permissive rules for services already live elsewhere (Uber teen accounts in California, CPUC's 2018-2023 AV deployment steps, Waymo teen accounts in other metros): roughly 70-80% reach service within three years, often late.",
+    "base_rate_pct": 74,
+    "inside_view_factors": "Up: CPUC staff's December 2026 proposal sets age 14, parental consent and linked accounts; Waymo runs the product in eight metros; parents show demand; three-year runway. Down: contested $2.5m penalty, gig-union and local-agency opposition, slow dockets, separate approval after the rule, tail risk of a serious incident or legislative block.",
+    "upside_case": "California's own regulatory staff have already drafted the rule, and Waymo runs the matching teen product in eight other metro areas, leaving three years to complete a mostly procedural path.",
+    "premortem": "A grave incident involving a teenager, amplified by organised drivers and wary local agencies, prompts commissioners or legislators to stall the rule. Company-by-company approvals then slip beyond 2029.",
+    "ambiguity_flag": "No minimum scale is stated; score YES if any commercial driverless service in California legally carries unaccompanied 14-to-17-year-olds via parent-linked accounts with live tracking."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.5,
+    "allow_title_polish": true,
+    "original_title": "California regulators propose $2.5 million fine against Waymo over unaccompanied minor rides",
+    "original_summary": "Removing the driver also removed the informal gatekeeper who turned teenagers away, pushing robotaxi firms and families toward cabin checks or supervised teen tiers.",
+    "final_title": "California regulators propose $2.5 million fine against Waymo over unaccompanied minor rides",
+    "final_standfirst": "With no driver at the curb to turn a teenager away, the job of checking ages falls to cameras, software and remote staff who call into the car mid-ride.",
+    "title_changed": false,
+    "selected_id": "A",
+    "rationale": "A explains in one plain image why the violations happen and what replaces the driver, while B strays beyond the locked text and C needs the essay's history to land; the headline is already clear.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "mechanism",
+        "text": "With no driver at the curb to turn a teenager away, the job of checking ages falls to cameras, software and remote staff who call into the car mid-ride.",
+        "friction_check": "No headline echo: opens on the missing driver. Plain words throughout. States the mechanism outright. Curb refusal, cameras, software and mid-ride calls are all in the essay."
+      },
+      {
+        "id": "B",
+        "angle": "family stakes",
+        "text": "Parents who send a driverless cab for a busy evening's pick-up face ID or facial age checks, stranded teens and paid accounts that track every errand.",
+        "friction_check": "Concrete stakes, but 'busy evening' is not in the locked text and 'track every errand' overstates it. Reads as a list and omits why the problem arises."
+      },
+      {
+        "id": "C",
+        "angle": "historical turn",
+        "text": "New York's cinemas ended a 27-year ban on lone children by hiring licensed matrons to watch them, a remedy unavailable to cabs built to run without a human.",
+        "friction_check": "Surprising and states what the precedent did, but 'matrons' may slow a reader and the jump from cabs to cinemas is abrupt under this headline. 'Hiring' by cinemas is an inference."
+      }
+    ]
+  }
+}
