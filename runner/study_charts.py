@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import html
 import math
+import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 WIDTH = 540
@@ -95,6 +96,109 @@ def _web_style_block() -> str:
 
 def _esc(val: Any) -> str:
     return html.escape(str(val), quote=True)
+
+
+_SVG_GREEK = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε",
+    "zeta": "ζ", "eta": "η", "theta": "θ", "kappa": "κ", "lambda": "λ",
+    "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "rho": "ρ", "sigma": "σ",
+    "tau": "τ", "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Delta": "Δ", "Sigma": "Σ", "Omega": "Ω",
+}
+
+_SVG_MATH_TOKEN_RE = re.compile(
+    r"(?<!\\)\$([^\n$]+?)\$"
+    r"|(?<![A-Za-z0-9_])([A-Za-z])_([A-Za-z0-9]+)\b"
+    r"|(?<![A-Za-z0-9_])([A-Z])\*(?![A-Za-z0-9_])"
+    r"|(?<![A-Za-z0-9_\\])(" + "|".join(sorted(_SVG_GREEK.keys(), key=len, reverse=True)) + r")(?![A-Za-z0-9_])"
+    r"|(<=|>=|!=)"
+    r"|(\d+(?:,\d+)*(?:\.\d+)?)x\b"
+)
+
+
+def _svg_sub(txt: str) -> str:
+    return f'<tspan font-size="72%" dy="2.2">{html.escape(txt)}</tspan><tspan dy="-2.2">&#8203;</tspan>'
+
+
+def _svg_sup(txt: str) -> str:
+    return f'<tspan font-size="72%" dy="-2.6">{html.escape(txt)}</tspan><tspan dy="2.6">&#8203;</tspan>'
+
+
+def _latex_inline_to_svg(tex: str) -> str:
+    """Convert a simple LaTeX math span to SVG <tspan> markup."""
+    s = tex.strip()
+    s = re.sub(r"\\(?:text|mathrm|textrm)\{([^{}]*)\}", r"\1", s)
+    s = s.replace(r"\le", "≤").replace(r"\leq", "≤")
+    s = s.replace(r"\ge", "≥").replace(r"\geq", "≥")
+    s = s.replace(r"\ne", "≠").replace(r"\neq", "≠")
+    s = s.replace(r"\approx", "≈").replace(r"\times", "×").replace(r"\cdot", "·")
+    s = s.replace(r"\,", " ").replace(r"\;", " ").replace(r"\%", "%")
+    for name, ch in _SVG_GREEK.items():
+        s = re.sub(rf"\\{name}\b", ch, s)
+    # Convert braced and simple sub/superscripts
+    parts: List[str] = []
+    pos = 0
+    for m in re.finditer(r"([A-Za-z])_(?:\{([^{}]+)\}|([A-Za-z0-9]+))|([A-Za-z])\^(?:\{([^{}]+)\}|([A-Za-z0-9*]+))", s):
+        if m.start() > pos:
+            parts.append(html.escape(s[pos:m.start()]))
+        if m.group(1):
+            sub = m.group(2) if m.group(2) is not None else m.group(3)
+            parts.append(f'<tspan font-style="italic">{html.escape(m.group(1))}</tspan>{_svg_sub(sub)}')
+        else:
+            sup = m.group(5) if m.group(5) is not None else m.group(6)
+            parts.append(f'<tspan font-style="italic">{html.escape(m.group(4))}</tspan>{_svg_sup(sup)}')
+        pos = m.end()
+    if pos < len(s):
+        parts.append(html.escape(s[pos:]))
+    return "".join(parts)
+
+
+def _esc_math(val: Any) -> str:
+    """Escape text for SVG while formatting LaTeX ($...$) and bare math tokens (q_0, L/C_fp, <=, alpha) cleanly."""
+    s = str(val)
+    if not s:
+        return ""
+    parts: List[str] = []
+    pos = 0
+    for m in _SVG_MATH_TOKEN_RE.finditer(s):
+        if m.start() > pos:
+            parts.append(html.escape(s[pos:m.start()]))
+        if m.group(1) is not None:
+            parts.append(_latex_inline_to_svg(m.group(1)))
+        elif m.group(2) is not None:
+            var, sub = m.group(2), m.group(3)
+            parts.append(f'<tspan font-style="italic">{html.escape(var)}</tspan>{_svg_sub(sub)}')
+        elif m.group(4) is not None:
+            parts.append(f'<tspan font-style="italic">{html.escape(m.group(4))}</tspan>{_svg_sup("*")}')
+        elif m.group(5) is not None:
+            parts.append(_SVG_GREEK[m.group(5)])
+        elif m.group(6) is not None:
+            parts.append({"<=": "≤", ">=": "≥", "!=": "≠"}[m.group(6)])
+        elif m.group(7) is not None:
+            parts.append(f"{html.escape(m.group(7))}×")
+        pos = m.end()
+    if pos < len(s):
+        parts.append(html.escape(s[pos:]))
+    return "".join(parts)
+
+
+def _point_to_seg_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    dx, dy = x2 - x1, y2 - y1
+    l2 = dx * dx + dy * dy
+    if l2 <= 1e-9:
+        return math.hypot(px - x1, py - y1)
+    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+def _min_dist_to_polylines(px: float, py: float, polylines: List[List[Tuple[float, float]]]) -> float:
+    best = float("inf")
+    for poly in polylines:
+        for i in range(len(poly) - 1):
+            d = _point_to_seg_dist(px, py, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1])
+            if d < best:
+                best = d
+    return best
 
 
 def _nice_ticks(vmin: float, vmax: float, count: int = 5) -> List[float]:
@@ -394,7 +498,7 @@ def _svg_header(
     tok = _theme_tokens(theme)
     title_lines = _wrap_lines(str(spec.get("title", "")), max_chars=66, max_lines=2)
     subtitle_lines = _wrap_lines(str(spec.get("subtitle", "")), max_chars=88, max_lines=2)
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
 
     header_extra = max(0, len(title_lines) - 1) * 16 + max(0, len(subtitle_lines) - 1) * 12
     footer_extra = max(0, len(note_lines) - 1) * 11
@@ -424,20 +528,20 @@ def _svg_header(
         cur_y += 15.0 if idx == 0 else 12.0
         parts.append(
             f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_sans"]}" font-size="9.5" '
-            f'fill="{tok["muted"]}">{_esc(line)}</text>'
+            f'fill="{tok["muted"]}">{_esc_math(line)}</text>'
         )
 
     return parts, tok, h, cur_y
 
 
 def _svg_footer(parts: List[str], spec: Dict[str, Any], tok: Dict[str, str], h: int) -> str:
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
     if note_lines:
         start_y = h - 8.0 - (len(note_lines) - 1) * 11.0
         for idx, line in enumerate(note_lines):
             parts.append(
                 f'<text x="16" y="{start_y + idx * 11.0:.1f}" font-family="{tok["font_sans"]}" '
-                f'font-size="8.2" font-style="italic" fill="{tok["faint"]}">{_esc(line)}</text>'
+                f'font-size="8.2" font-style="italic" fill="{tok["faint"]}">{_esc_math(line)}</text>'
             )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -533,13 +637,13 @@ def _draw_xy_axes(
     if x_label:
         parts.append(
             f'<text x="{(PLOT_LEFT + PLOT_RIGHT) / 2:.1f}" y="{bottom + 31:.1f}" text-anchor="middle" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc(_truncate(x_label, 58))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc_math(_truncate(x_label, 58))}</text>'
         )
     if y_label:
         cy = (top + bottom) / 2
         parts.append(
             f'<text x="16" y="{cy:.1f}" text-anchor="middle" transform="rotate(-90 16 {cy:.1f})" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc(_truncate(y_label, 42))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc_math(_truncate(y_label, 42))}</text>'
         )
 
 
@@ -572,7 +676,7 @@ def _draw_ref_lines(
                 parts.append(
                     f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                     f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
-                    f'fill="{tok["muted"]}">{_esc(lbl)}</text>'
+                    f'fill="{tok["muted"]}">{_esc_math(lbl)}</text>'
                 )
     for vl in spec.get("vlines") or []:
         xv = float(vl["x"])
@@ -591,7 +695,7 @@ def _draw_ref_lines(
                 parts.append(
                     f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                     f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
-                    f'fill="{tok["ink"]}">{_esc(lbl)}</text>'
+                    f'fill="{tok["ink"]}">{_esc_math(lbl)}</text>'
                 )
 
 
@@ -631,7 +735,7 @@ def _draw_legend(
             )
             parts.append(
                 f'<text x="{x + 20:.1f}" y="{y:.1f}" font-family="{tok["font_sans"]}" '
-                f'font-size="8.5" fill="{tok["ink"]}">{_esc(short)}</text>'
+                f'font-size="8.5" fill="{tok["ink"]}">{_esc_math(short)}</text>'
             )
     return y
 
@@ -687,7 +791,7 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
     else:
         top = max(PLOT_TOP, hdr_y + 14.0)
 
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
     bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
 
     _plot_clip_def(parts, top, bottom)
@@ -713,6 +817,7 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
         parts, spec, tok, xmin, xmax, ymin, ymax, placer, x_log=x_log, y_log=y_log, top=top, bottom=bottom
     )
 
+    plotted_polylines: List[List[Tuple[float, float]]] = []
     parts.append('<g clip-path="url(#plot-clip)">')
     for idx, s in enumerate(series):
         color, dash = styles[idx % len(styles)]
@@ -724,6 +829,7 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
             if step and i > 0:
                 coords.append((px, coords[-1][1]))
             coords.append((px, py))
+        plotted_polylines.append(coords)
         d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
         dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
         parts.append(
@@ -739,14 +845,23 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
             continue
         ax = _map_x(ax_val, xmin, xmax, x_log=x_log)
         ay = _map_y(ay_val, ymin, ymax, top=top, bottom=bottom, y_log=y_log)
-        parts.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.2" fill="{tok["ink"]}"/>')
-        lbl = _truncate(str(ann.get("label", "")), 38)
+        explicit_dot = ann.get("dot")
+        on_curve = _min_dist_to_polylines(ax, ay, plotted_polylines) <= 7.0
+        draw_dot = (explicit_dot is True) or (explicit_dot is not False and on_curve)
+        if draw_dot:
+            parts.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.2" fill="{tok["ink"]}"/>')
+        lbl = _truncate(str(ann.get("label", "")), 58)
         if lbl:
-            anchor = "end" if ax > PLOT_RIGHT - 130 else "start"
-            pref_x = ax - 6.0 if anchor == "end" else ax + 6.0
-            pref_y = ay - 6.0
+            if draw_dot:
+                anchor = "end" if ax > PLOT_RIGHT - 130 else "start"
+                pref_x = ax - 6.0 if anchor == "end" else ax + 6.0
+                pref_y = ay - 6.0
+            else:
+                anchor = "end" if ax > PLOT_RIGHT - 130 else "middle"
+                pref_x = ax
+                pref_y = ay
             lx, ly, anc = placer.place(pref_x, pref_y, lbl, anchor=anchor, font_size=8.4)
-            if math.hypot(lx - ax, ly - ay) > 14.0:
+            if draw_dot and math.hypot(lx - ax, ly - ay) > 14.0:
                 end_x = lx + 2.0 if anc == "end" else lx - 2.0
                 parts.append(
                     f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{end_x:.1f}" y2="{ly - 2.5:.1f}" '
@@ -756,7 +871,7 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
             parts.append(
                 f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
                 f'font-family="{tok["font_sans"]}" font-size="8.4" font-weight="600" '
-                f'fill="{tok["ink"]}">{_esc(lbl)}</text>'
+                f'fill="{tok["ink"]}">{_esc_math(lbl)}</text>'
             )
 
     return _svg_footer(parts, spec, tok, h)
@@ -786,7 +901,7 @@ def _render_density_chart(spec: Dict[str, Any], theme: str) -> str:
     else:
         top = max(PLOT_TOP, hdr_y + 14.0)
 
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
     bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
     fills = [tok["fill0"], tok["fill1"], tok["fill1"]]
 
@@ -866,7 +981,7 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
     left = 172.0
     right = 508.0
     top = max(58.0, hdr_y + 20.0)
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
     bottom = float(h - 54 - max(0, len(note_lines) - 1) * 11)
 
     # Vertical grid & x ticks
@@ -916,7 +1031,7 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
 
         parts.append(
             f'<text x="{left - 8:.1f}" y="{cy + 3.2:.1f}" text-anchor="end" '
-            f'font-family="{tok["font_sans"]}" font-size="8.8" fill="{tok["ink"]}">{_esc(_truncate(b["label"], 26))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="8.8" fill="{tok["ink"]}">{_esc_math(_truncate(b["label"], 26))}</text>'
         )
 
         lo_txt = _fmt_num(min(lo, hi), x_fmt)
@@ -945,7 +1060,7 @@ def _render_tornado_chart(spec: Dict[str, Any], theme: str) -> str:
     if x_label:
         parts.append(
             f'<text x="{(left + right) / 2:.1f}" y="{bottom + 30:.1f}" text-anchor="middle" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc(_truncate(x_label, 52))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc_math(_truncate(x_label, 52))}</text>'
         )
 
     return _svg_footer(parts, spec, tok, h)
@@ -986,7 +1101,7 @@ def _render_fan_chart(spec: Dict[str, Any], theme: str) -> str:
         start_y=hdr_y + 15.0,
     )
     top = leg_bottom + 13.0
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=96, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
     bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
 
     _plot_clip_def(parts, top, bottom)
