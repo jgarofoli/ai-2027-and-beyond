@@ -21,6 +21,7 @@ DATA_DIR = SITE_DIR / "data"
 sys.path.insert(0, str(REPO_ROOT / "book"))
 sys.path.insert(0, str(REPO_ROOT / "runner"))
 import daily as daily_runner  # reuse exact model label formatter
+import math_utils
 import prepare as book_prepare  # reuse exact parser, smart quotes, and sources directory builder
 
 
@@ -58,37 +59,51 @@ def _site_base_path() -> str:
     return ""
 
 
-def _render_inline_html(text: str) -> str:
-    """Escape prose for HTML and render safe inline *italic* spans without mangling math tokens like R*."""
-    if not text:
-        return ""
-    parts: List[str] = []
-    for run in book_prepare._parse_inline_runs(text):
-        esc = html.escape(run["text"])
-        if run["type"] == "italic":
-            parts.append(f"<em>{esc}</em>")
-        else:
-            parts.append(esc)
-    return "".join(parts)
+def _render_math_html(tex: str, display: bool = False) -> str:
+    """Render LaTeX math with KaTeX data-tex hook and clean HTML/Unicode fallback (for RSS & no-JS)."""
+    fallback = math_utils.latex_to_html_fallback(tex)
+    tag = "div" if display else "span"
+    cls = "math-display" if display else "math-inline"
+    return f'<{tag} class="{cls}" data-tex="{html.escape(tex, quote=True)}"><span class="math-fallback">{fallback}</span></{tag}>'
 
 
-def _render_linked_html(text: str, entry_links: Dict[str, Tuple[str, str]]) -> str:
-    """Render a paragraph with [label](entry:<id>) cross-references and inline *italics* as HTML."""
+def _render_runs_html(
+    runs: List[Dict[str, str]],
+    entry_links: Dict[str, Tuple[str, str]] | None = None,
+) -> str:
+    """Render pre-parsed inline runs (text, italic, math, display_math, ref) to HTML."""
     parts: List[str] = []
-    for run in book_prepare._parse_linked_para(text):
-        if run["type"] == "ref":
+    for run in runs:
+        rtype = run.get("type", "text")
+        if rtype == "math":
+            parts.append(_render_math_html(run["tex"], display=False))
+        elif rtype == "display_math":
+            parts.append(_render_math_html(run["tex"], display=True))
+        elif rtype == "ref":
             label_html = html.escape(run["text"])
             target = run["target"]
-            if target in entry_links:
+            if entry_links and target in entry_links:
                 href, title = entry_links[target]
                 parts.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{label_html}</a>')
             else:
                 parts.append(label_html)
-        elif run["type"] == "italic":
+        elif rtype == "italic":
             parts.append(f"<em>{html.escape(run['text'])}</em>")
         else:
             parts.append(html.escape(run["text"]))
     return "".join(parts)
+
+
+def _render_inline_html(text: str) -> str:
+    """Escape prose for HTML and render safe inline *italic* and LaTeX math spans."""
+    if not text:
+        return ""
+    return _render_runs_html(book_prepare._parse_inline_runs(text))
+
+
+def _render_linked_html(text: str, entry_links: Dict[str, Tuple[str, str]]) -> str:
+    """Render a paragraph with [label](entry:<id>) cross-references, *italics*, and LaTeX math as HTML."""
+    return _render_runs_html(book_prepare._parse_linked_para(text), entry_links=entry_links)
 
 
 INLINE_TOKEN_RE = re.compile(
@@ -421,27 +436,13 @@ def _render_study_body_html(
         '</aside>'
     )
 
-    # Essay paragraphs with linked cross-references and inline italics
+    # Essay paragraphs with linked cross-references, inline italics, and math
     for raw_p in s["para_runs"]:
-        runs_html: List[str] = []
-        for run in raw_p:
-            if run["type"] == "ref":
-                lbl = html.escape(run["text"])
-                tgt = run["target"]
-                if tgt in entry_links:
-                    href, title = entry_links[tgt]
-                    runs_html.append(f'<a href="{html.escape(href)}" title="{html.escape(title)}">{lbl}</a>')
-                else:
-                    runs_html.append(lbl)
-            elif run["type"] == "italic":
-                runs_html.append(f"<em>{html.escape(run['text'])}</em>")
-            else:
-                runs_html.append(html.escape(run["text"]))
-        parts.append(f"<p>{''.join(runs_html)}</p>")
+        parts.append(f"<p>{_render_runs_html(raw_p, entry_links=entry_links)}</p>")
 
     # Inline deterministic SVG figure
     if s.get("figure_web_svg"):
-        cap = _render_inline_html(s.get("figure_caption", ""))
+        cap = _render_runs_html(s["figure_caption_runs"]) if s.get("figure_caption_runs") else _render_inline_html(s.get("figure_caption", ""))
         parts.append(
             '<figure class="study-figure">'
             f'<div class="study-figure-svg">{s["figure_web_svg"]}</div>'
@@ -454,16 +455,20 @@ def _render_study_body_html(
     if isinstance(rtbl, dict) and rtbl.get("columns") and rtbl.get("rows"):
         t_parts = ['<section class="study-results-block">']
         if rtbl.get("caption"):
-            t_parts.append(f'<div class="study-results-caption">{_render_inline_html(rtbl["caption"])}</div>')
+            cap_html = _render_runs_html(rtbl["caption_runs"]) if rtbl.get("caption_runs") else _render_inline_html(rtbl["caption"])
+            t_parts.append(f'<div class="study-results-caption">{cap_html}</div>')
         t_parts.append('<div class="table-wrap"><table class="data-table study-results-table"><thead><tr>')
+        col_runs = rtbl.get("column_runs")
         for c_idx, col in enumerate(rtbl["columns"]):
             cls = ' class="num"' if c_idx > 0 else ""
-            t_parts.append(f"<th{cls}>{_render_inline_html(str(col))}</th>")
+            col_html = _render_runs_html(col_runs[c_idx]) if col_runs else _render_inline_html(str(col))
+            t_parts.append(f"<th{cls}>{col_html}</th>")
         t_parts.append("</tr></thead><tbody>")
-        for row in rtbl["rows"]:
+        row_runs = rtbl.get("row_runs")
+        for r_idx, row in enumerate(rtbl["rows"]):
             t_parts.append("<tr>")
             for c_idx, cell in enumerate(row):
-                cell_html = _render_inline_html(str(cell))
+                cell_html = _render_runs_html(row_runs[r_idx][c_idx]) if row_runs else _render_inline_html(str(cell))
                 if c_idx == 0:
                     t_parts.append(f"<td><strong>{cell_html}</strong></td>")
                 else:
@@ -475,10 +480,11 @@ def _render_study_body_html(
     # Study Verdict callout
     if s.get("verdict_note"):
         vdir = html.escape(s.get("verdict_direction", "").upper() or "FINDING")
+        v_html = _render_runs_html(s["verdict_note_runs"]) if s.get("verdict_note_runs") else _render_inline_html(s["verdict_note"])
         parts.append(
             '<aside class="forecast-box study-verdict">'
             f'<div class="forecast-meta">Study Verdict &middot; {vdir}</div>'
-            f'<p class="forecast-claim">{_render_inline_html(s["verdict_note"])}</p>'
+            f'<p class="forecast-claim">{v_html}</p>'
             "</aside>"
         )
 
@@ -486,24 +492,27 @@ def _render_study_body_html(
     if s.get("method_summary") or s.get("parameters"):
         m_parts = ['<section class="study-method">', "<h2>Method &amp; Model Inputs</h2>"]
         if s.get("method_summary"):
-            m_parts.append(f'<p>{_render_inline_html(s["method_summary"])}</p>')
+            m_html = _render_runs_html(s["method_summary_runs"]) if s.get("method_summary_runs") else _render_inline_html(s["method_summary"])
+            m_parts.append(f"<p>{m_html}</p>")
         params = s.get("parameters") or []
         if params:
             m_parts.append('<dl class="study-params-list">')
             for p in params:
                 kind = str(p.get("kind", "prior")).lower()
                 badge_cls = "kind-empirical" if kind == "empirical" else "kind-prior"
-                sym = f' <code>{html.escape(p["symbol"])}</code>' if p.get("symbol") else ""
-                val_str = _render_inline_html(p.get("value_or_dist", ""))
+                sym_tex = p.get("symbol_tex") or math_utils.normalize_symbol_to_latex(p.get("symbol", ""))
+                sym = f' <span class="study-param-symbol">({_render_math_html(sym_tex, display=False)})</span>' if sym_tex else ""
+                val_str = _render_runs_html(p["value_or_dist_runs"]) if p.get("value_or_dist_runs") else _render_inline_html(p.get("value_or_dist", ""))
                 units_html = f' <span class="study-units">({html.escape(p["units"])})</span>' if p.get("units") else ""
                 src_lbl = html.escape(p.get("source_label") or ("Primary source" if kind == "empirical" else "Model prior"))
                 if p.get("source_url"):
                     src_html = f'<a href="{html.escape(p["source_url"])}" rel="noopener">{src_lbl}</a>'
                 else:
                     src_html = src_lbl
+                note_inner = _render_runs_html(p["source_note_runs"]) if p.get("source_note_runs") else _render_inline_html(p.get("source_note", ""))
                 note_html = (
-                    f'<p class="study-param-note">{_render_inline_html(p["source_note"])}</p>'
-                    if p.get("source_note")
+                    f'<p class="study-param-note">{note_inner}</p>'
+                    if note_inner
                     else ""
                 )
                 m_parts.append(
@@ -629,6 +638,10 @@ def main() -> None:
     for e in calendar_entries:
         entry_links[e["date"]] = (f"{base_path}/entries/{e['date']}/", e["title"])
         body_html = _render_body_html(e)
+        hist_html = _render_inline_html(e["historical_note"])
+        cal_html = _render_inline_html(e["calibration_note"])
+        pm_html = _render_inline_html(e["premortem_note"])
+        extra_html = _render_inline_html(e["extra_note"])
         fm = {
             "title": e["title"],
             "date": f"{e['date']}T06:00:00-08:00",
@@ -641,6 +654,7 @@ def main() -> None:
             "short_date": e["short_date"],
             "day_of_year": e["day_of_year"],
             "is_essay": e["is_essay"],
+            "has_math": "data-tex=" in (body_html + hist_html + cal_html + pm_html + extra_html),
             "length_mode": e["length_mode"],
             "word_count": e["word_count"],
             "model_label": e["model_label"],
@@ -657,11 +671,11 @@ def main() -> None:
             "echo_subject": e["echo_subject"],
             "echo_relation": e["echo_relation"],
             "sources": e["sources"],
-            "historical_note": _render_inline_html(e["historical_note"]),
-            "calibration_note": _render_inline_html(e["calibration_note"]),
+            "historical_note": hist_html,
+            "calibration_note": cal_html,
             "premortem_label": e["premortem_label"],
-            "premortem_note": _render_inline_html(e["premortem_note"]),
-            "extra_note": _render_inline_html(e["extra_note"]),
+            "premortem_note": pm_html,
+            "extra_note": extra_html,
             "related_studies": studies_by_target.get(e["date"], []),
             "in_main_feed": True,
         }
@@ -799,6 +813,7 @@ def main() -> None:
                 for p in re.split(r"\n\s*\n", sbody)
                 if p.strip()
             ]
+            body_joined = "\n".join(paras)
             page_fm: Dict[str, Any] = {
                 "title": book_prepare._smart_quotes(str(sfm.get("title", f"{ym} Monthly Essay"))),
                 "date": f"{pub_date}T18:{minute_offset:02d}:00-08:00",
@@ -809,6 +824,7 @@ def main() -> None:
                 "domain_label": "Monthly Essay",
                 "summary": book_prepare._smart_quotes(str(sfm.get("summary", ""))),
                 "is_monthly_essay": True,
+                "has_math": "data-tex=" in body_joined,
                 "model_label": str(sfm.get("model_label", "")),
                 "models_attribution": _format_monthly_attribution(sfm),
                 "authorship_label": "AI-generated",
@@ -819,7 +835,7 @@ def main() -> None:
             _write_hugo_page(
                 CONTENT_DIR / "entries" / f"{slug}.md",
                 page_fm,
-                "\n".join(paras),
+                body_joined,
             )
             monthly_count += 1
 
@@ -892,6 +908,8 @@ def main() -> None:
     for s in sunday_studies:
         slug = f"{s['date']}-study"
         body_html = _render_study_body_html(s, entry_links, repo_url=repo_url)
+        peer_review_html = _render_runs_html(s["peer_review_note_runs"]) if s.get("peer_review_note_runs") else _render_inline_html(s["peer_review_note"])
+        caveats_html = _render_runs_html(s["model_caveats_runs"]) if s.get("model_caveats_runs") else _render_inline_html(s["model_caveats"])
         fm = {
             "title": s["title"],
             "date": f"{s['date']}T14:00:00-08:00",
@@ -903,6 +921,7 @@ def main() -> None:
             "domains": [s["domain_slug"]] if s.get("domain_slug") else [],
             "summary": s["summary"],
             "is_sunday_study": True,
+            "has_math": "data-tex=" in (body_html + peer_review_html + caveats_html),
             "target_entry": s["target_entry"],
             "target_title": s["target_title"],
             "method_label": s["method_label"],
@@ -913,8 +932,8 @@ def main() -> None:
             "fact_check": s["peer_review"],
             "peer_review": s["peer_review"],
             "peer_review_rounds": s["peer_review_rounds"],
-            "peer_review_note": _render_inline_html(s["peer_review_note"]),
-            "model_caveats": _render_inline_html(s["model_caveats"]),
+            "peer_review_note": peer_review_html,
+            "model_caveats": caveats_html,
             "sources": s["sources"],
             "in_main_feed": True,
         }

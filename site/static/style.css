@@ -758,6 +758,43 @@ a:hover { text-decoration: underline; }
   margin-bottom: 0.25rem;
 }
 
+.study-param-symbol {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 0.25rem;
+}
+
+.math-inline {
+  white-space: nowrap;
+}
+
+.math-display {
+  display: block;
+  margin: 0.9rem 0;
+  padding: 0.15rem 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.math-fallback {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+}
+
+.katex {
+  font-size: 1.05em;
+}
+
+.study-method .katex,
+.study-param-note .katex,
+.endnotes .katex {
+  font-size: 1.03em;
+}
+
+.katex-display {
+  margin: 0 !important;
+}
+
 .study-param-src {
   font-family: var(--sans);
   font-size: 0.8rem;

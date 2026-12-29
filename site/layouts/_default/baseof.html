@@ -8,6 +8,20 @@
   <meta name="description" content="{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
   <link rel="stylesheet" href="{{ "style.css" | relURL }}">
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }} (RSS)" href="{{ "index.xml" | absURL }}">
+  {{- $hasMath := .Params.has_math -}}
+  {{- if and (not $hasMath) .IsHome -}}
+    {{- $entries := where .Site.RegularPages "Section" "entries" -}}
+    {{- if gt (len $entries) 0 -}}
+      {{- $latestDay := (index $entries 0).Params.pub_day -}}
+      {{- range (where $entries "Params.pub_day" $latestDay) -}}
+        {{- if .Params.has_math -}}{{- $hasMath = true -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $hasMath }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
+  {{- end }}
   <script type="module" blocking="render" src="https://cdn.jsdelivr.net/npm/justif@0.10.0/dist/auto.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -40,5 +54,23 @@
       <p>{{ .Site.Title }} &middot; AI-generated chronicle curated by {{ .Site.Params.author }} &middot; <a href="{{ "about/" | relURL }}">How it’s made</a> &middot; <a href="{{ "index.xml" | relURL }}">Full-text RSS</a></p>
     </div>
   </footer>
+  {{- if $hasMath }}
+  <script>
+    (function () {
+      if (typeof katex === "undefined") return;
+      document.querySelectorAll(".math-inline[data-tex], .math-display[data-tex]").forEach(function (el) {
+        var tex = el.getAttribute("data-tex");
+        if (!tex) return;
+        try {
+          katex.render(tex, el, {
+            displayMode: el.classList.contains("math-display"),
+            throwOnError: false,
+            strict: false
+          });
+        } catch (e) {}
+      });
+    })();
+  </script>
+  {{- end }}
 </body>
 </html>

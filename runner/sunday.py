@@ -234,7 +234,7 @@ PARAMETER_ITEM_SCHEMA: Dict[str, Any] = {
     ],
     "properties": {
         "name": {"type": "string", "minLength": 3, "maxLength": 90},
-        "symbol": {"type": "string", "minLength": 1, "maxLength": 24},
+        "symbol": {"type": "string", "minLength": 1, "maxLength": 40},
         "kind": {"type": "string", "enum": ["empirical", "prior"]},
         "value_or_dist": {"type": "string", "minLength": 1, "maxLength": 120},
         "units": {"type": "string", "maxLength": 40},
@@ -970,7 +970,7 @@ Work strictly closed-book from the target entry, parameters, and deterministic `
 - `figure_caption`: 1-2 crisp plain-English sentences (≤ 200 chars) explaining what the chart shows—never a parameter dump.
 - **Write for an intelligent human reader, not a referee:** Do NOT list baseline assumptions in an em-dash parenthetical (readers already see the Method & Model Inputs table), and do NOT recite rows of two-decimal numbers in prose (`results_table` holds the exact figures). In `essay`, quote only a handful of cleanly rounded headline numbers (e.g., "about 17x vs. 82x", "roughly a third") and focus on the intuition, mechanism, and takeaway.
 - **Reader-facing terms:** Say "our {dt.date.fromisoformat(target_entry['date']).strftime('%B %-d')} entry" (never "the daily author"), "our independent forecast check" (never "the blind pricer"), and "our decision model" / "our simulation" (never bare "the model" when AI models are also mentioned).
-- `method_summary`: crisp 2-4 sentence plain-English description of the model structure, key equation/rule, and empirical-vs.-prior inputs.
+- `method_summary`: crisp 2-4 sentence plain-English description of the model structure, key equation/rule, and empirical-vs.-prior inputs. Format all mathematical symbols and equations in `method_summary`, `model_caveats`, and parameter `source_note` using standard LaTeX (`$...$` inline, e.g., `$q_{\text{eff}} \le r_{\text{abandon}}$`, `$\alpha$`, `$\frac{a}{b}$`)—never raw ASCII code like `q_eff <= r_abandon` or `q_0 * m`. Keep `essay` prose equation-free.
 - `verdict`: honest 2-sentence assessment (`reinforces`, `narrows`, `challenges`, or `reframes`) of the weekday entry's argument and/or forecast odds.
 
 === COMMISSIONING BRIEF ===

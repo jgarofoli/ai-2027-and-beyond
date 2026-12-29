@@ -376,6 +376,10 @@ To counter narrative lock-in on the forecast ledger, each forecast box pairs one
   for r in runs {
     if r.type == "italic" {
       emph(r.text)
+    } else if r.type == "math" {
+      eval(r.typst, mode: "math")
+    } else if r.type == "display_math" {
+      math.equation(block: true, eval(r.typst, mode: "math"))
     } else if r.type == "ref" {
       r.text
       context link(label("entry-" + r.target), text(size: 8.6pt, fill: ink-muted, "\u{00a0}(p.\u{00a0}" + entry-page(r.target) + ")"))
@@ -519,18 +523,20 @@ To counter narrative lock-in on the forecast ledger, each forecast box pairs one
     #let rt = st.results_table
     #block(breakable: false, above: 8pt, below: 10pt)[
       #if rt.at("caption", default: "") != "" [
-        #text(size: 8.0pt, weight: "semibold", fill: ink, rt.caption)
+        #text(size: 8.0pt, weight: "semibold", fill: ink)[#if rt.at("caption_runs", default: none) != none [#render-runs(rt.caption_runs)] else [#rt.caption]]
         #v(3pt)
       ]
       #let ncols = rt.columns.len()
+      #let col-runs = rt.at("column_runs", default: none)
+      #let row-runs = rt.at("row_runs", default: none)
       #table(
         columns: range(ncols).map(idx => if idx == 0 { 1.45fr } else { auto }),
         stroke: (x, y) => if y == 0 { (bottom: 0.4pt + ink-muted) } else { (bottom: 0.2pt + rule-color) },
         inset: (x: 4pt, y: 3.2pt),
         align: (x, y) => if x == 0 { left } else { right },
-        ..rt.columns.map(c => text(size: 7.4pt, weight: "semibold", c)),
-        ..for row in rt.rows {
-          row.enumerate().map(((idx, cell)) => text(size: 7.6pt, weight: if idx == 0 { "semibold" } else { "regular" }, cell))
+        ..rt.columns.enumerate().map(((idx, c)) => text(size: 7.4pt, weight: "semibold")[#if col-runs != none [#render-runs(col-runs.at(idx))] else [#c]]),
+        ..for (r_idx, row) in rt.rows.enumerate() {
+          row.enumerate().map(((c_idx, cell)) => text(size: 7.6pt, weight: if c_idx == 0 { "semibold" } else { "regular" })[#if row-runs != none [#render-runs(row-runs.at(r_idx).at(c_idx))] else [#cell]])
         }
       )
     ]
@@ -547,10 +553,11 @@ To counter narrative lock-in on the forecast ledger, each forecast box pairs one
 
   #if st.method_summary != "" or st.parameters.len() > 0 [
     #block(breakable: true, above: 8pt, below: 4pt, inset: (top: 6pt), stroke: (top: 0.35pt + rule-color))[
-      #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps("Method & Model Inputs · Seed " + str(st.seed)))
+      #block(sticky: true, above: 0pt, below: 3pt)[
+        #text(size: 7.6pt, tracking: 0.07em, fill: ink-muted, smallcaps("Method & Model Inputs · Seed " + str(st.seed)))
+      ]
       #if st.method_summary != "" [
-        #v(3pt)
-        #text(size: 8.3pt, fill: ink)[#set par(leading: 0.5em); #st.method_summary]
+        #text(size: 8.3pt, fill: ink)[#set par(leading: 0.52em); #if st.at("method_summary_runs", default: none) != none [#render-runs(st.method_summary_runs)] else [#st.method_summary]]
       ]
       #if st.parameters.len() > 0 [
         #v(5pt)
@@ -567,13 +574,13 @@ To counter narrative lock-in on the forecast ledger, each forecast box pairs one
               columns: (1fr, auto),
               column-gutter: 8pt,
               text(size: 7.8pt, weight: "semibold", fill: ink)[
-                #p.name#if p.symbol != "" [ #text(font: mono-font, size: 7.0pt, weight: "regular", fill: ink-muted, "(" + p.symbol + ")")]
+                #p.name#if p.at("symbol_typst", default: "") != "" [ #text(size: 7.8pt, weight: "regular", fill: ink-muted)[(#eval(p.symbol_typst, mode: "math"))]] else if p.symbol != "" [ #text(font: mono-font, size: 7.0pt, weight: "regular", fill: ink-muted, "(" + p.symbol + ")")]
               ],
               text(size: 7.1pt, style: if p.kind == "prior" { "italic" } else { "normal" }, fill: ink-muted, smallcaps(p.kind)),
             )
             #v(1.5pt)
             #text(size: 7.6pt, fill: ink)[
-              #p.value_or_dist#if p.units != "" [ #text(fill: ink-muted, "(" + p.units + ")")]
+              #if p.at("value_or_dist_runs", default: none) != none [#render-runs(p.value_or_dist_runs)] else [#p.value_or_dist]#if p.units != "" [ #text(fill: ink-muted, "(" + p.units + ")")]
             ]
           ]
         ]

@@ -16,6 +16,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT / "book") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "book"))
+import math_utils
+
 RESEND_URL = "https://api.resend.com/emails"
 log = logging.getLogger("ai2027.notify")
 
@@ -31,19 +35,44 @@ INLINE_ITALIC_RE = re.compile(
 
 
 def _render_inline_html(text: str) -> str:
-    """Escape prose for HTML and render safe inline *italic* spans without mangling math tokens like R*."""
+    """Escape prose for HTML and render safe inline *italic* and LaTeX math spans."""
     if not text:
         return ""
     parts: List[str] = []
-    pos = 0
-    for m in INLINE_ITALIC_RE.finditer(text):
-        if m.start() > pos:
-            parts.append(html.escape(text[pos:m.start()]))
-        parts.append(f"<em>{html.escape(m.group(1))}</em>")
-        pos = m.end()
-    if pos < len(text):
-        parts.append(html.escape(text[pos:]))
+    for tok in math_utils.split_math_tokens(text):
+        if tok["type"] == "math":
+            parts.append(
+                f'<span style="white-space:nowrap;">{math_utils.latex_to_html_fallback(tok["tex"])}</span>'
+            )
+            continue
+        if tok["type"] == "display_math":
+            parts.append(
+                f'<div style="text-align:center;margin:0.75em 0;">{math_utils.latex_to_html_fallback(tok["tex"])}</div>'
+            )
+            continue
+        chunk = tok["text"]
+        pos = 0
+        for m in INLINE_ITALIC_RE.finditer(chunk):
+            if m.start() > pos:
+                parts.append(html.escape(chunk[pos:m.start()]))
+            parts.append(f"<em>{html.escape(m.group(1))}</em>")
+            pos = m.end()
+        if pos < len(chunk):
+            parts.append(html.escape(chunk[pos:]))
     return "".join(parts).replace("\n", "<br>")
+
+
+def _render_plain_math(text: str) -> str:
+    """Replace LaTeX math spans with clean Unicode for plain-text emails."""
+    if not text:
+        return ""
+    parts: List[str] = []
+    for tok in math_utils.split_math_tokens(text):
+        if tok["type"] in {"math", "display_math"}:
+            parts.append(math_utils.latex_to_unicode(tok["tex"]))
+        else:
+            parts.append(tok["text"])
+    return "".join(parts)
 
 
 def _inject_gloss_html(text: str, term: str) -> tuple[str, bool]:
@@ -481,13 +510,13 @@ def render_study_html(
         + "</div>",
     ]
     if study.get("model_caveats"):
-        parts.append(f'<p style="margin:0 0 8px 0;"><strong>Model caveats:</strong> {html.escape(str(study["model_caveats"]))}</p>')
+        parts.append(f'<p style="margin:0 0 8px 0;"><strong>Model caveats:</strong> {_render_inline_html(str(study["model_caveats"]))}</p>')
     if study.get("peer_review_note"):
         rounds = study.get("peer_review_rounds", 1)
         status = study.get("peer_review_status", "pass")
         parts.append(
             f'<p style="margin:0 0 8px 0;"><strong>Peer-model review ({rounds} {"round" if rounds == 1 else "rounds"} &middot; {html.escape(str(status))}):</strong> '
-            f'{html.escape(str(study["peer_review_note"]))}</p>'
+            f'{_render_inline_html(str(study["peer_review_note"]))}</p>'
         )
     parts.append("</div></div>")
     return "\n".join(parts)
@@ -511,19 +540,19 @@ def render_study_text(
         "=" * min(len(str(study.get("title", ""))), 64),
         f"Revisiting {study.get('target_entry', '')}: {study.get('target_title', '')}",
         "",
-        f"METHOD (Seed {study.get('seed', '')}): {study.get('method_summary', '')}",
+        f"METHOD (Seed {study.get('seed', '')}): {_render_plain_math(str(study.get('method_summary', '')))}",
         "",
-        _strip_entry_links(str(study.get("essay", "")).strip()),
+        _render_plain_math(_strip_entry_links(str(study.get("essay", "")).strip())),
         "",
-        f"STUDY VERDICT ({str(verdict.get('direction', '')).upper()}): {verdict.get('note', '')}",
+        f"STUDY VERDICT ({str(verdict.get('direction', '')).upper()}): {_render_plain_math(str(verdict.get('note', '')))}",
         "",
         f"Figure & trace: {site_url}/entries/{iso_date}-study/",
         f"Code & audit:   {repo_url}/tree/main/meta/sunday-studies/{iso_date}",
         "",
         "---",
         "NOTES & PEER-MODEL REVIEW" + (f" · {models_attribution}" if models_attribution else ""),
-        f"Model caveats: {study.get('model_caveats', '')}",
-        f"Peer-model review ({study.get('peer_review_rounds', 1)} rounds · {study.get('peer_review_status', 'pass')}): {study.get('peer_review_note', '')}",
+        f"Model caveats: {_render_plain_math(str(study.get('model_caveats', '')))}",
+        f"Peer-model review ({study.get('peer_review_rounds', 1)} rounds · {study.get('peer_review_status', 'pass')}): {_render_plain_math(str(study.get('peer_review_note', '')))}",
     ]
     return "\n".join(lines) + "\n"
 
