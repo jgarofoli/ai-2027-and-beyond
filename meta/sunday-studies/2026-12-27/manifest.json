@@ -26,8 +26,8 @@
   "sha256": {
     "model.py": "31c2457405e4b82d645d5cac9f51d44014ccc41f5c8fb5ccee08247484a258d5",
     "results.json": "b337b3935cfe9ef351078dd283e39db2ced898e139622a19598402f8ee74118c",
-    "figure-print.svg": "11a040d80d0e549c06ecb9589469be3826febe9549b89c94654746a53d9a751e",
-    "figure-web.svg": "9973da4d94edd69ebe62594456dfba7e281169d64d207537205e0b3f4c78349e",
+    "figure-print.svg": "851ee025f4b9c2509552eba55fd0da26596533f9deac9c21f2b53cfbe9fa1f21",
+    "figure-web.svg": "10cc62ae445fcd58a99ef02044ea6f2ca84b6e17e2f9c0794e9e1cbcf8f7c871",
     "study_md": "d59c13670e13aab4066d626b76b62c9aa73eef4b0a71a2ea2f6dafb83011333e",
     "target_entry": "3fbbd9a8efc8801615f18b4a44d2110e680bd4b60caa15c375885ae3256c7ce0"
   },

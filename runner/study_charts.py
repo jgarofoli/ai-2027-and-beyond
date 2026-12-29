@@ -20,13 +20,13 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 WIDTH = 540
-HEIGHT = 316
+HEIGHT = 344
 
 # Plot area horizontal bounds inside viewBox="0 0 540 H"
-PLOT_LEFT = 66.0
-PLOT_RIGHT = 516.0
-PLOT_TOP = 54.0
-PLOT_BOTTOM = 256.0
+PLOT_LEFT = 68.0
+PLOT_RIGHT = 520.0
+PLOT_TOP = 58.0
+PLOT_BOTTOM = 278.0
 PLOT_W = PLOT_RIGHT - PLOT_LEFT
 PLOT_H = PLOT_BOTTOM - PLOT_TOP
 
@@ -324,15 +324,15 @@ def _label_pill(
     x: float, y: float, text: str, anchor: str, font_size: float, tok: Dict[str, str]
 ) -> str:
     """SVG 1.1-safe opaque background pill behind an in-plot text label."""
-    w = max(14.0, len(text) * font_size * 0.56) + 6.0
-    h = font_size * 1.25 + 2.0
+    w = max(14.0, len(text) * font_size * 0.49) + 6.0
+    h = font_size * 1.24 + 2.0
     if anchor == "end":
         rx = x - w + 3.0
     elif anchor == "middle":
         rx = x - w / 2.0
     else:
         rx = x - 3.0
-    ry = y - font_size * 0.92 - 1.0
+    ry = y - font_size * 0.90 - 1.0
     return (
         f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{w:.1f}" height="{h:.1f}" '
         f'rx="2" fill="{tok["halo"]}" opacity="0.92"/>'
@@ -342,26 +342,34 @@ def _label_pill(
 class _LabelPlacer:
     """Deterministic 2D bounding-box collision resolver for in-plot SVG labels."""
 
-    def __init__(self, left: float, right: float, top: float, bottom: float) -> None:
+    def __init__(
+        self,
+        left: float,
+        right: float,
+        top: float,
+        bottom: float,
+        polylines: Optional[List[List[Tuple[float, float]]]] = None,
+    ) -> None:
         self.left = left
         self.right = right
         self.top = top
         self.bottom = bottom
         self.boxes: List[Tuple[float, float, float, float]] = []
+        self.polylines: List[List[Tuple[float, float]]] = polylines or []
 
     @staticmethod
     def _estimate_box(
         x: float, y: float, text: str, anchor: str, font_size: float
     ) -> Tuple[float, float, float, float]:
-        w = max(14.0, len(text) * font_size * 0.56) + 4.0
-        h = font_size * 1.25 + 2.0
+        w = max(14.0, len(text) * font_size * 0.49) + 4.0
+        h = font_size * 1.24 + 2.0
         if anchor == "end":
             x0, x1 = x - w, x
         elif anchor == "middle":
             x0, x1 = x - w / 2.0, x + w / 2.0
         else:
             x0, x1 = x, x + w
-        y0, y1 = y - font_size * 0.95 - 1.0, y + font_size * 0.30 + 1.0
+        y0, y1 = y - font_size * 0.92 - 1.0, y + font_size * 0.30 + 1.0
         return (x0, y0, x1, y1)
 
     @staticmethod
@@ -370,16 +378,27 @@ class _LabelPlacer:
         oy = min(a[3], b[3]) - max(a[1], b[1])
         return max(0.0, ox) * max(0.0, oy)
 
+    def _curve_penalty(self, box: Tuple[float, float, float, float]) -> float:
+        if not self.polylines:
+            return 0.0
+        x0, y0, x1, y1 = box
+        hits = 0
+        for poly in self.polylines:
+            for px, py in poly:
+                if (x0 - 2.0) <= px <= (x1 + 2.0) and (y0 - 2.0) <= py <= (y1 + 2.0):
+                    hits += 1
+        return hits * 18.0
+
     def place(
         self,
         x: float,
         y: float,
         text: str,
         anchor: str = "start",
-        font_size: float = 8.4,
+        font_size: float = 9.4,
     ) -> Tuple[float, float, str]:
         """Return non-overlapping (px, py, anchor) clamped inside plot bounds."""
-        est_w = max(14.0, len(text) * font_size * 0.56) + 4.0
+        est_w = max(14.0, len(text) * font_size * 0.49) + 4.0
         px = x
         anc = anchor
         # Keep label horizontally within plot bounds
@@ -402,20 +421,21 @@ class _LabelPlacer:
         max_y = self.bottom - 4.0
         base_y = max(min_y, min(max_y, y))
 
-        offsets = [0.0, -13.0, 13.0, -26.0, 26.0, -39.0, 39.0, -52.0, 52.0, -65.0, 65.0]
+        offsets = [0.0, -14.0, 14.0, -28.0, 28.0, -42.0, 42.0]
         best_y = base_y
-        best_overlap = float("inf")
+        best_cost = float("inf")
         best_box: Optional[Tuple[float, float, float, float]] = None
 
         for dy in offsets:
             cy = max(min_y, min(max_y, base_y + dy))
             box = self._estimate_box(px, cy, text, anc, font_size)
             ov = sum(self._overlap_area(box, existing) for existing in self.boxes)
-            if ov == 0.0:
+            cost = ov * 10.0 + self._curve_penalty(box) + abs(dy) * 0.45
+            if cost == 0.0:
                 self.boxes.append(box)
                 return px, cy, anc
-            if ov < best_overlap:
-                best_overlap = ov
+            if cost < best_cost:
+                best_cost = cost
                 best_y = cy
                 best_box = box
 
@@ -497,11 +517,11 @@ def _svg_header(
     """Emit SVG header, wrapped title & subtitle; return (parts, tokens, height, header_bottom_y)."""
     tok = _theme_tokens(theme)
     title_lines = _wrap_lines(str(spec.get("title", "")), max_chars=66, max_lines=2)
-    subtitle_lines = _wrap_lines(str(spec.get("subtitle", "")), max_chars=88, max_lines=2)
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
+    subtitle_lines = _wrap_lines(str(spec.get("subtitle", "")), max_chars=104, max_lines=2)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=136, max_lines=3)
 
-    header_extra = max(0, len(title_lines) - 1) * 16 + max(0, len(subtitle_lines) - 1) * 12
-    footer_extra = max(0, len(note_lines) - 1) * 11
+    header_extra = max(0, len(title_lines) - 1) * 18 + max(0, len(subtitle_lines) - 1) * 14
+    footer_extra = max(0, len(note_lines) - 1) * 13
     h = HEIGHT + extra_height + header_extra + footer_extra
 
     aria_title = " ".join(title_lines)
@@ -518,16 +538,16 @@ def _svg_header(
     cur_y = 22.0
     for idx, line in enumerate(title_lines):
         if idx > 0:
-            cur_y += 16.0
+            cur_y += 18.0
         parts.append(
-            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_serif"]}" font-size="13.5" '
+            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_serif"]}" font-size="15.0" '
             f'font-weight="700" fill="{tok["ink"]}">{_esc(line)}</text>'
         )
 
     for idx, line in enumerate(subtitle_lines):
-        cur_y += 15.0 if idx == 0 else 12.0
+        cur_y += 16.5 if idx == 0 else 13.5
         parts.append(
-            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_sans"]}" font-size="9.5" '
+            f'<text x="16" y="{cur_y:.1f}" font-family="{tok["font_sans"]}" font-size="10.8" '
             f'fill="{tok["muted"]}">{_esc_math(line)}</text>'
         )
 
@@ -535,13 +555,13 @@ def _svg_header(
 
 
 def _svg_footer(parts: List[str], spec: Dict[str, Any], tok: Dict[str, str], h: int) -> str:
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=136, max_lines=3)
     if note_lines:
-        start_y = h - 8.0 - (len(note_lines) - 1) * 11.0
+        start_y = h - 8.0 - (len(note_lines) - 1) * 12.5
         for idx, line in enumerate(note_lines):
             parts.append(
-                f'<text x="16" y="{start_y + idx * 11.0:.1f}" font-family="{tok["font_sans"]}" '
-                f'font-size="8.2" font-style="italic" fill="{tok["faint"]}">{_esc_math(line)}</text>'
+                f'<text x="16" y="{start_y + idx * 12.5:.1f}" font-family="{tok["font_sans"]}" '
+                f'font-size="9.4" font-style="italic" fill="{tok["faint"]}">{_esc_math(line)}</text>'
             )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -606,8 +626,8 @@ def _draw_xy_axes(
             f'stroke="{tok["grid"]}" stroke-width="0.75"/>'
         )
         parts.append(
-            f'<text x="{PLOT_LEFT - 7:.1f}" y="{py + 3.2:.1f}" text-anchor="end" '
-            f'font-family="{tok["font_sans"]}" font-size="8.8" fill="{tok["muted"]}">{_esc(_fmt_num(yt, y_fmt))}</text>'
+            f'<text x="{PLOT_LEFT - 7:.1f}" y="{py + 3.4:.1f}" text-anchor="end" '
+            f'font-family="{tok["font_sans"]}" font-size="9.6" fill="{tok["muted"]}">{_esc(_fmt_num(yt, y_fmt))}</text>'
         )
 
     x_ticks = _log_ticks(xmin, xmax) if x_log else _nice_ticks(xmin, xmax, 6)
@@ -620,8 +640,8 @@ def _draw_xy_axes(
             f'stroke="{tok["axis"]}" stroke-width="0.8"/>'
         )
         parts.append(
-            f'<text x="{px:.1f}" y="{bottom + 15.5:.1f}" text-anchor="middle" '
-            f'font-family="{tok["font_sans"]}" font-size="8.8" fill="{tok["muted"]}">{_esc(_fmt_num(xt, x_fmt))}</text>'
+            f'<text x="{px:.1f}" y="{bottom + 16.5:.1f}" text-anchor="middle" '
+            f'font-family="{tok["font_sans"]}" font-size="9.6" fill="{tok["muted"]}">{_esc(_fmt_num(xt, x_fmt))}</text>'
         )
 
     # Axes
@@ -636,14 +656,14 @@ def _draw_xy_axes(
 
     if x_label:
         parts.append(
-            f'<text x="{(PLOT_LEFT + PLOT_RIGHT) / 2:.1f}" y="{bottom + 31:.1f}" text-anchor="middle" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc_math(_truncate(x_label, 58))}</text>'
+            f'<text x="{(PLOT_LEFT + PLOT_RIGHT) / 2:.1f}" y="{bottom + 33:.1f}" text-anchor="middle" '
+            f'font-family="{tok["font_sans"]}" font-size="10.5" fill="{tok["ink"]}">{_esc_math(_truncate(x_label, 64))}</text>'
         )
     if y_label:
         cy = (top + bottom) / 2
         parts.append(
             f'<text x="16" y="{cy:.1f}" text-anchor="middle" transform="rotate(-90 16 {cy:.1f})" '
-            f'font-family="{tok["font_sans"]}" font-size="9.2" fill="{tok["ink"]}">{_esc_math(_truncate(y_label, 42))}</text>'
+            f'font-family="{tok["font_sans"]}" font-size="10.5" fill="{tok["ink"]}">{_esc_math(_truncate(y_label, 48))}</text>'
         )
 
 
@@ -669,13 +689,13 @@ def _draw_ref_lines(
                 f'<line x1="{PLOT_LEFT:.1f}" y1="{py:.1f}" x2="{PLOT_RIGHT:.1f}" y2="{py:.1f}" '
                 f'stroke="{tok["muted"]}" stroke-width="0.9" stroke-dasharray="3,3"/>'
             )
-            lbl = _truncate(str(hl.get("label", "")), 40)
+            lbl = _truncate(str(hl.get("label", "")), 64)
             if lbl:
-                lx, ly, anc = placer.place(PLOT_RIGHT - 4.0, py - 4.0, lbl, anchor="end", font_size=8.2)
-                parts.append(_label_pill(lx, ly, lbl, anc, 8.2, tok))
+                lx, ly, anc = placer.place(PLOT_RIGHT - 4.0, py - 4.5, lbl, anchor="end", font_size=9.2)
+                parts.append(_label_pill(lx, ly, lbl, anc, 9.2, tok))
                 parts.append(
                     f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
-                    f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
+                    f'font-family="{tok["font_sans"]}" font-size="9.2" font-style="italic" '
                     f'fill="{tok["muted"]}">{_esc_math(lbl)}</text>'
                 )
     for vl in spec.get("vlines") or []:
@@ -686,15 +706,15 @@ def _draw_ref_lines(
                 f'<line x1="{px:.1f}" y1="{top:.1f}" x2="{px:.1f}" y2="{bottom:.1f}" '
                 f'stroke="{tok["muted"]}" stroke-width="0.9" stroke-dasharray="3,3"/>'
             )
-            lbl = _truncate(str(vl.get("label", "")), 36)
+            lbl = _truncate(str(vl.get("label", "")), 56)
             if lbl:
-                anchor = "end" if px > PLOT_RIGHT - 120 else "start"
+                anchor = "end" if px > PLOT_RIGHT - 140 else "start"
                 pref_x = px - 5.0 if anchor == "end" else px + 5.0
-                lx, ly, anc = placer.place(pref_x, top + 11.0, lbl, anchor=anchor, font_size=8.2)
-                parts.append(_label_pill(lx, ly, lbl, anc, 8.2, tok))
+                lx, ly, anc = placer.place(pref_x, top + 12.0, lbl, anchor=anchor, font_size=9.2)
+                parts.append(_label_pill(lx, ly, lbl, anc, 9.2, tok))
                 parts.append(
                     f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
-                    f'font-family="{tok["font_sans"]}" font-size="8.2" font-style="italic" '
+                    f'font-family="{tok["font_sans"]}" font-size="9.2" font-style="italic" '
                     f'fill="{tok["ink"]}">{_esc_math(lbl)}</text>'
                 )
 
@@ -706,8 +726,8 @@ def _measure_legend_rows(items: List[Tuple[str, str, str]]) -> List[List[Tuple[s
     rows: List[List[Tuple[str, str, str, float]]] = [[]]
     x = PLOT_LEFT
     for label, color, dash in items:
-        short = _truncate(label, 42)
-        item_w = 22.0 + len(short) * 5.0 + 14.0
+        short = _truncate(label, 64)
+        item_w = 22.0 + len(short) * 5.0 + 16.0
         if rows[-1] and x + item_w > PLOT_RIGHT + 4.0:
             rows.append([])
             x = PLOT_LEFT
@@ -726,16 +746,16 @@ def _draw_legend(
     y = start_y
     for row_idx, row in enumerate(rows):
         if row_idx > 0:
-            y += 14.0
+            y += 15.0
         for short, color, dash, x in row:
             dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
             parts.append(
-                f'<line x1="{x:.1f}" y1="{y - 3:.1f}" x2="{x + 16:.1f}" y2="{y - 3:.1f}" '
+                f'<line x1="{x:.1f}" y1="{y - 3.5:.1f}" x2="{x + 16:.1f}" y2="{y - 3.5:.1f}" '
                 f'stroke="{color}" stroke-width="2"{dash_attr}/>'
             )
             parts.append(
                 f'<text x="{x + 20:.1f}" y="{y:.1f}" font-family="{tok["font_sans"]}" '
-                f'font-size="8.5" fill="{tok["ink"]}">{_esc_math(short)}</text>'
+                f'font-size="9.8" fill="{tok["ink"]}">{_esc_math(short)}</text>'
             )
     return y
 
@@ -777,7 +797,7 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
     if not y_log:
         if spec.get("y_min") is None and ymin > 0 and ymin < (ymax - ymin) * 0.25:
             ymin = 0.0
-        ypad = (ymax - ymin) * 0.06 if ymax > ymin else 0.1
+        ypad = (ymax - ymin) * 0.14 if ymax > ymin else 0.1
         if spec.get("y_max") is None:
             ymax += ypad
     else:
@@ -791,8 +811,8 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
     else:
         top = max(PLOT_TOP, hdr_y + 14.0)
 
-    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=100, max_lines=3)
-    bottom = float(h - 60 - max(0, len(note_lines) - 1) * 11)
+    note_lines = _wrap_lines(str(spec.get("source_note", "")), max_chars=136, max_lines=3)
+    bottom = float(h - 62 - max(0, len(note_lines) - 1) * 12.5)
 
     _plot_clip_def(parts, top, bottom)
     _draw_xy_axes(
@@ -812,15 +832,9 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
         bottom=bottom,
     )
 
-    placer = _LabelPlacer(PLOT_LEFT, PLOT_RIGHT, top, bottom)
-    _draw_ref_lines(
-        parts, spec, tok, xmin, xmax, ymin, ymax, placer, x_log=x_log, y_log=y_log, top=top, bottom=bottom
-    )
-
+    # Pre-compute series polylines so _LabelPlacer can avoid overlapping curves
     plotted_polylines: List[List[Tuple[float, float]]] = []
-    parts.append('<g clip-path="url(#plot-clip)">')
-    for idx, s in enumerate(series):
-        color, dash = styles[idx % len(styles)]
+    for s in series:
         pts_raw = [(float(x), float(y)) for x, y in zip(s["x"], s["y"])]
         coords: List[Tuple[float, float]] = []
         for i, (xv, yv) in enumerate(pts_raw):
@@ -830,6 +844,15 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
                 coords.append((px, coords[-1][1]))
             coords.append((px, py))
         plotted_polylines.append(coords)
+
+    placer = _LabelPlacer(PLOT_LEFT, PLOT_RIGHT, top, bottom, polylines=plotted_polylines)
+    _draw_ref_lines(
+        parts, spec, tok, xmin, xmax, ymin, ymax, placer, x_log=x_log, y_log=y_log, top=top, bottom=bottom
+    )
+
+    parts.append('<g clip-path="url(#plot-clip)">')
+    for idx, coords in enumerate(plotted_polylines):
+        color, dash = styles[idx % len(styles)]
         d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in coords)
         dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
         parts.append(
@@ -849,28 +872,32 @@ def _render_curve_chart(spec: Dict[str, Any], theme: str, step: bool = False) ->
         on_curve = _min_dist_to_polylines(ax, ay, plotted_polylines) <= 7.0
         draw_dot = (explicit_dot is True) or (explicit_dot is not False and on_curve)
         if draw_dot:
-            parts.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.2" fill="{tok["ink"]}"/>')
-        lbl = _truncate(str(ann.get("label", "")), 58)
+            parts.append(f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.4" fill="{tok["ink"]}"/>')
+        lbl = _truncate(str(ann.get("label", "")), 64)
         if lbl:
             if draw_dot:
-                anchor = "end" if ax > PLOT_RIGHT - 130 else "start"
+                anchor = "end" if ax > PLOT_RIGHT - 140 else "start"
                 pref_x = ax - 6.0 if anchor == "end" else ax + 6.0
                 pref_y = ay - 6.0
             else:
-                anchor = "end" if ax > PLOT_RIGHT - 130 else "middle"
-                pref_x = ax
+                if ax > PLOT_LEFT + PLOT_W * 0.62:
+                    anchor = "end"
+                    pref_x = PLOT_RIGHT - 6.0
+                else:
+                    anchor = "middle"
+                    pref_x = ax
                 pref_y = ay
-            lx, ly, anc = placer.place(pref_x, pref_y, lbl, anchor=anchor, font_size=8.4)
+            lx, ly, anc = placer.place(pref_x, pref_y, lbl, anchor=anchor, font_size=9.5)
             if draw_dot and math.hypot(lx - ax, ly - ay) > 14.0:
                 end_x = lx + 2.0 if anc == "end" else lx - 2.0
                 parts.append(
                     f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{end_x:.1f}" y2="{ly - 2.5:.1f}" '
                     f'stroke="{tok["muted"]}" stroke-width="0.75"/>'
                 )
-            parts.append(_label_pill(lx, ly, lbl, anc, 8.4, tok))
+            parts.append(_label_pill(lx, ly, lbl, anc, 9.5, tok))
             parts.append(
                 f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anc}" '
-                f'font-family="{tok["font_sans"]}" font-size="8.4" font-weight="600" '
+                f'font-family="{tok["font_sans"]}" font-size="9.5" font-weight="600" '
                 f'fill="{tok["ink"]}">{_esc_math(lbl)}</text>'
             )
 
