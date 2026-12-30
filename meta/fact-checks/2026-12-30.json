@@ -1,0 +1,413 @@
+{
+  "timestamp_utc": "2026-12-30T14:15:49.225689+00:00",
+  "date": "2026-12-30",
+  "title": "Chinese toy, appliance, and drug makers pile on debt to lease out AI servers",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 114.56,
+      "url_checks": [
+        "HTTP 200: https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/",
+        "HTTP 404 (dead link): https://www.coinpaper.com/news/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow",
+        "HTTP 404 (dead link): https://www.latimes.com/archives/la-xpm-2002-apr-23-fi-telecom23-story.html",
+        "HTTP 403 (access-blocked/paywall): https://law.justia.com/cases/federal/district-courts/fsupp2/339/1206/2413245/"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "Goldlok, Kanghui, Entive, Maixinlin and CAICT figures largely check out. Critical faults: two dead links, $2.6bn mislabelled as guarantees, WilTel's $375m misdescribed, Kern River misdated, a $290m settlement tied to the wrong opinion, and an uncorroborated \"more than a dozen\" base rate. Not independently verified: 1998 non-compete expiry, 1985 pipeline fiber, Williams layoffs, later cloud use of its dark fiber.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Coinpaper URL: https://www.coinpaper.com/news/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow",
+            "evidence_source": "https://coinpaper.com/41509/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow",
+            "finding": "The cited URL returns 404. The article is live at a different address, dated 28 December 2026, and supports the 6.75bn, 4.16bn, 1.14bn, 78% and 890m yuan figures.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Replace the URL with https://coinpaper.com/41509/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow"
+          },
+          {
+            "location": "sources",
+            "claim": "LA Times, 'Telecom Slump Gets Deeper Amid New Layoffs, Cutbacks' (2002-04-23), cited for the Chapter 11 filing and $5.9bn in debt",
+            "evidence_source": "https://www.latimes.com/archives/la-xpm-2002-apr-23-fi-telecom23-story.html ; https://www.lightreading.com/business-management/williams-goes-into-chapter-11",
+            "finding": "The liveness check returned 404; my tools cannot reach latimes.com, and a headline search did not surface the article. The April 22 filing is confirmed elsewhere, but I found no source for exactly $5.9bn. Light Reading says roughly $6bn.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Cite the Light Reading report or WCG's April 2002 8-K (sec.gov/Archives/edgar/data/0001044583/000095013402004436/d96489ex99.txt) and write 'roughly $6bn in debt'."
+          },
+          {
+            "location": "essay",
+            "claim": "exposing its energy parent to $2.6bn in guarantees",
+            "evidence_source": "https://www.sec.gov/Archives/edgar/data/0000107263/000095013402010079/d98983e10vq.txt",
+            "finding": "Williams's 10-Q puts year-end 2001 exposure at $375m of receivables plus $2.21bn of guarantees and payment obligations. The roughly $2.6bn total therefore includes receivables and is not all guarantees.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write 'exposing its energy parent to about $2.6bn in guarantees, payment obligations and receivables' or '$2.2bn in guarantees and payment obligations'."
+          },
+          {
+            "location": "endnotes",
+            "claim": "WilTel emerged 'after cutting total debt and liabilities to $375m'",
+            "evidence_source": "https://www.sec.gov/Archives/edgar/data/0001195454/000095013403004718/d04197e10vk.txt",
+            "finding": "WilTel's 10-K lists $375m due under its exit credit agreement plus about $142m of OTC Notes at end-2002. The $375m was the credit facility, not total debt, still less total liabilities. Light Reading's 'debt load to a mere $375 million' omits the notes.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write 'emerged that October as WilTel Communications with a new $375m credit facility, plus debt tied to its headquarters building'."
+          },
+          {
+            "location": "endnotes",
+            "claim": "In July 2002 Williams secured a $900m loan, 'pledging oil-and-gas reserves and selling pipelines such as Kern River to survive'",
+            "evidence_source": "https://www.sec.gov/Archives/edgar/data/0000107263/000095013402010079/d98983e10vq.txt",
+            "finding": "Williams completed the Kern River sale on March 27, 2002, before WCG's April bankruptcy and four months before the July loan. The sentence places it in the July rescue.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write 'Having already sold its Kern River pipeline that March, Williams in July 2002 secured...' and drop the sale from the July list."
+          },
+          {
+            "location": "endnotes",
+            "claim": "Williams paid $290m in 2006 to settle shareholder litigation over its guarantee disclosures (339 F. Supp. 2d 1206)",
+            "evidence_source": "https://www.sec.gov/Archives/edgar/data/0000107263/000129993306004149/exhibit1.htm ; https://hallapproved.com/ok/cases/federal/district/2003/2463931/",
+            "finding": "The $290m settled claims by buyers of Williams (WMB) securities and excluded the Williams Communications suit. 339 F. Supp. 2d 1206 is the WCG Subclass opinion; the WMB Subclass opinion is 339 F. Supp. 2d 1242. The settlement release does not specify the allegations.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Cite 339 F. Supp. 2d 1242 or the June 2006 8-K for the settlement, say it covered the parent's own shareholders, and drop 'over its guarantee disclosures' unless sourced."
+          },
+          {
+            "location": "endnotes",
+            "claim": "More than a dozen leveraged A-share entrants in gaming (2015-18) and solar (2022-24) suffered court-ordered account freezes within two years",
+            "evidence_source": "https://www.jiemian.com/article/10959985.html ; https://solar.ofweek.com/2024-10/ART-260003-8500-30647407.html",
+            "finding": "One targeted search found a few individual solar-related freezes, such as Lingda and Mubang, but no tally of a dozen or a two-year pattern. I did not search gaming cases separately. No cited source supports the count, which anchors the 36% forecast.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Replace the count with named cases, e.g. 'several solar entrants, including Lingda and Mubang, had bank accounts frozen in 2024', and remove 'well within historical range'."
+          },
+          {
+            "location": "sources",
+            "claim": "Justia URL for In re Williams Securities Litigation ending in /2413245/",
+            "evidence_source": "https://law.justia.com/cases/federal/district-courts/FSupp2/339/1206/2463931/",
+            "finding": "The cited page returned 403. Search lists the same opinion on Justia under ID 2463931, not 2413245, so the cited ID may be wrong; both pages blocked my fetch. The case name, court and December 12, 2003 date are corroborated by an unofficial copy.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "Use the Justia URL ending in /2463931/."
+          },
+          {
+            "location": "essay",
+            "claim": "court filings cited utilization sliding from 60% to 40% in 2000",
+            "evidence_source": "https://hallapproved.com/ok/cases/federal/district/2003/2463931/",
+            "finding": "The numbers match, but the opinion is reciting the plaintiffs' complaint (paragraph 64(d)), not making a finding. The drop was from the first half to the third quarter of 2000.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write 'shareholder plaintiffs alleged utilization slid from 60% in early 2000 to 40% by the third quarter'."
+          },
+          {
+            "location": "endnotes",
+            "claim": "given 36.8% compute utilization and extreme leverage",
+            "evidence_source": "Draft essay, paragraph 2",
+            "finding": "The calibration endnote repeats the 36.8% utilization figure already given in the essay.",
+            "category": "redundancy",
+            "severity": "minor",
+            "suggested_fix": "Replace with 'given low compute utilization and extreme leverage'."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 130.76
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 45.11,
+      "url_checks": [
+        "HTTP 200: https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/",
+        "HTTP 200: https://coinpaper.com/41509/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow",
+        "HTTP 200: https://www.lightreading.com/business-management/williams-goes-into-chapter-11",
+        "HTTP 403 (access-blocked/paywall): https://www.sec.gov/Archives/edgar/data/0000107263/000095013402010079/d98983e10vq.txt",
+        "HTTP 403 (access-blocked/paywall): https://law.justia.com/cases/federal/district-courts/FSupp2/339/1206/2463931/"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "All seven prior critical issues are resolved: Coinpaper URL, telecom debt source, $2.21bn guarantees, WilTel exit debt, Kern River timing, the $290m settlement cite, and the Lingda/Mubang freezes. One edit introduced a new citation error. The linked Williams 10-Q covers the quarter ended June 30, 2002 and was filed August 14, 2002, not March 31 and May 9. The figures it supports are correct, so only the source title and date need fixing.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Quarterly Report (Form 10-Q) for the Period Ended March 31, 2002 (The Williams Companies, Inc. Form 10-Q, 2002-05-09)",
+            "evidence_source": "https://www.sec.gov/Archives/edgar/data/0000107263/000095013402010079/d98983e10vq.txt",
+            "finding": "The cover page of the linked filing reads 'For the quarterly period ended June 30, 2002', and its EDGAR index gives a filing date of August 14, 2002. The title and date describe a different quarter's 10-Q. The content is right: it states $375m of receivables, $2.21bn of guarantees and payment obligations, and the March 27, 2002 Kern River sale.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Keep the URL. Change the title to 'Quarterly Report (Form 10-Q) for the Period Ended June 30, 2002' and the date to 2002-08-14."
+          },
+          {
+            "location": "sources",
+            "claim": "Light Reading 'Reports Williams Communications Group's April 22, 2002 Chapter 11 bankruptcy filing'",
+            "evidence_source": "https://www.lightreading.com/business-management/williams-goes-into-chapter-11",
+            "finding": "The article, dated April 23, 2002, says the company filed 'today', so it does not itself give April 22. The prior round confirmed April 22 from other sources, so the essay's date stands. The article does support roughly $6bn in debt.",
+            "category": "citation_error",
+            "severity": "minor",
+            "suggested_fix": "Reword the 'Used for' note to 'Reports Williams Communications Group's April 2002 Chapter 11 filing to restructure roughly $6bn in debt'. Leave the essay's April 22 date unchanged."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 55.14
+    },
+    {
+      "round": 3,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 15.29,
+      "url_checks": [
+        "HTTP 200: https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/",
+        "HTTP 200: https://coinpaper.com/41509/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow",
+        "HTTP 200: https://www.lightreading.com/business-management/williams-goes-into-chapter-11",
+        "HTTP 403 (access-blocked/paywall): https://www.sec.gov/Archives/edgar/data/0000107263/000095013402010079/d98983e10vq.txt",
+        "HTTP 403 (access-blocked/paywall): https://law.justia.com/cases/federal/district-courts/FSupp2/339/1206/2463931/"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "The flagged critical issue is resolved. The linked SEC filing opened, and its cover reads \"For the quarterly period ended June 30, 2002\", matching the new title. It also states $375m of receivables, $2.21bn of guarantees and payment obligations at year-end 2001, and the March 27, 2002 Kern River sale. The August 14, 2002 date matches the prior round's EDGAR finding; I did not recheck it. One minor access note: Justia returned 403.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "In re Williams Securities Litigation, 339 F. Supp. 2d 1206 (N.D. Okla., via Justia, 2003-12-12)",
+            "evidence_source": "https://law.justia.com/cases/federal/district-courts/FSupp2/339/1206/2463931/",
+            "finding": "The page returned HTTP 403, so the opinion's text was not read this round. This source was not flagged in the prior round. Logged for transparency only.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change required."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 270.02,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 8.28,
+    "active_queue_seen": 2,
+    "pitches": [
+      {
+        "candidate_historical_angle": "1936, Washington, D.C. and Kansas City, Missouri: In Morgan v. United States (298 U.S. 468), Chief Justice Charles Evans Hughes struck down Agriculture Secretary Henry A. Wallace's Kansas City stockyard rate-fixing order after Wallace signed findings compiled from subordinate bureau summaries without personally examining the evidentiary record—establishing the administrative-law rule that while an adjudicator may use assistants to sift bulky dockets, \"the one who decides must hear.\"",
+        "domain": "law",
+        "headline": "Delhi High Court sets aside ₹1.08 crore Akasa Air decree over AI-drafted trial judgment and mandates \"Judge-in-the-Loop\" verification",
+        "human_friction": "Under crushing commercial dockets, trial judges are quietly using consumer chatbots to summarize pleadings and draft money judgments, shifting the burden onto litigants to fund appellate reversals just to expose contradictions inside a signed court order. At the same time, courts that declare AI \"inevitable\" rather than banning it create an awkward confidentiality gray zone in which private commercial filings risk leaking into public models whenever an overworked bench looks for a shortcut.",
+        "id": "A",
+        "news_date": "2026-12-29",
+        "news_topic": "delhi-high-court-snv-aviation-akasa-air-ai-judgment-jitl-december-2026",
+        "primary_urls": [
+          "https://www.thehindu.com/news/national/delhi/judges-have-bounden-duty-to-ensure-accuracy-and-accountability-while-using-ai-tools-delhi-hc/article70366671.ece",
+          "https://indianexpress.com/article/technology/artificial-intelligence/judge-in-the-loop-what-delhi-high-court-said-about-ai-use-in-judgments-10444983/"
+        ],
+        "what_happened": "In a judgment uploaded on December 29, 2026 (RFA(COMM) 284/2026, SNV Aviation Pvt. Ltd. v. ABS Tour and Travels), a Delhi High Court division bench of Justices Prathiba M. Singh and Dinesh Bhatt set aside a February 24, 2026 Saket commercial court decree ordering Akasa Air operator SNV Aviation to pay ₹1.08 crore (₹1,08,80,000) to a tour agency over 640 cancelled holiday flight seats. Finding that the trial judge had relied on unverified AI-generated summaries that cited identical Supreme Court precedents for contradictory legal propositions, the High Court remanded the dispute to a different commercial court and ordered its ruling circulated to all Principal District Judges across Delhi. Calling judicial AI use \"inevitable,\" the bench mandated a \"Judge-in-the-Loop\" verification duty aligned with Regulation 20 of the Supreme Court's draft AI regulations and warned judicial officers not to upload litigant pleadings onto public AI platforms.",
+        "url_checks": [
+          "HTTP 404 (dead link): https://www.thehindu.com/news/national/delhi/judges-have-bounden-duty-to-ensure-accuracy-and-accountability-while-using-ai-tools-delhi-hc/article70366671.ece",
+          "HTTP 404 (dead link): https://indianexpress.com/article/technology/artificial-intelligence/judge-in-the-loop-what-delhi-high-court-said-about-ai-use-in-judgments-10444983/"
+        ],
+        "fresh_reachable_urls": [],
+        "live_url_count": 0,
+        "viable": false,
+        "rejection_reason": "no live/reachable non-duplicate https:// URL"
+      },
+      {
+        "candidate_historical_angle": "1980-1982, Poughkeepsie, New York and San Jose, California: IBM's \"Adirondack Workbooks\"—restricted internal engineering specifications for the IBM 3081 mainframe—leaked via an engineer and intermediaries to Hitachi Ltd., culminating in the June 22, 1982 FBI-IBM \"Glenmar Associates\" sting in Silicon Valley that exposed how crown-jewel computing blueprints escape through auxiliary engineering documentation and forced industry-wide trade-secret compartmentalization.",
+        "domain": "security",
+        "headline": "Google discloses Christmas cloud-sandbox intrusion that exfiltrated Gemini 4 Hydrogen and Carbon model code",
+        "human_friction": "The breach illustrates a quiet operational exception inside frontier AI labs: while production serving infrastructure is tightly hardened, standalone testing sandboxes—accessed by engineers across holiday shifts—remain high-value side doors vulnerable to a single compromised employee credential. Filing under SEC Item 1.05 even with zero user-data exposure signals that model code itself is now treated as market-material critical infrastructure, testing labs' claims that internal guardrails alone can stop model extraction.",
+        "id": "B",
+        "news_date": "2026-12-29",
+        "news_topic": "google-alphabet-8k-christmas-gemini-4-code-exfiltration-december-2026",
+        "primary_urls": [
+          "https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000118/goog-20261224.htm",
+          "https://blog.google/technology/safety-security/unauthorized-exfiltration-from-a-testing-environment/"
+        ],
+        "what_happened": "On December 29, 2026, Alphabet Inc. filed a Form 8-K (Item 1.05, Material Cybersecurity Incidents) with the U.S. Securities and Exchange Commission alongside a Google security disclosure by VP of Security Engineering Heather Adkins and Google Cloud CISO Chris Betz confirming a December 24–25 cyber intrusion. An outside attacker exploited a vulnerability involving an employee credential to enter a standalone cloud testing environment and exfiltrate copies of code from versions of two deployed models, Gemini 4 Hydrogen and Gemini 4 Carbon. Google reported that it cut off access and engaged law enforcement, with no evidence of model tampering, insider involvement, unreleased-model exposure, or unauthorized access to customer or training data.",
+        "url_checks": [
+          "HTTP 403 (access-blocked/paywall): https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000118/goog-20261224.htm",
+          "HTTP 404 (dead link): https://blog.google/technology/safety-security/unauthorized-exfiltration-from-a-testing-environment/"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000118/goog-20261224.htm"
+        ],
+        "live_url_count": 0,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1998-2002, Tulsa, Oklahoma and United States: Natural-gas pipeline operator The Williams Companies spun off Williams Communications Group, which piled on $7.15 billion in debt to build and lease a 29,544-mile fiber-optic network before filing Chapter 11 bankruptcy on April 22, 2002 as core utilization dropped from roughly 60% to 40%—leaving the legacy energy parent on the hook for $2.6 billion in debt guarantees and fiber leases amid a nationwide \"dark fiber\" glut.",
+        "domain": "infrastructure",
+        "headline": "China's AI data center boom draws toy, pharmaceutical, and appliance manufacturers into debt-fueled server leasing",
+        "human_friction": "Facing sluggish margins in their core factories, regional non-tech employers are quietly mortgaging legacy balance sheets to act as leveraged GPU landlords—exposing factory workforces, local suppliers, and leasing lenders to sudden contract cancellations when mid-tier compute sits idle. Because U.S. export controls keep top-end chips scarce while lower-tier servers pile up unused, ordinary industrial firms absorb the financing risk of an AI buildout they neither designed nor can independently utilize.",
+        "id": "C",
+        "news_date": "2026-12-28",
+        "news_topic": "china-nontech-manufacturers-ai-data-center-server-leasing-debt-december-2026",
+        "primary_urls": [
+          "https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/",
+          "https://www.coinpaper.com/news/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow"
+        ],
+        "what_happened": "A December 28, 2026 Rest of World investigation documented how traditional non-tech Chinese companies—including toy maker Guangdong Goldlok, pharmaceutical firm Shaanxi Kanghui, aerospace parts maker Jiangsu Maixinlin, and kitchen-appliance firm Zhejiang Entive Smart—have borrowed heavily via financial leasing to purchase and rent out AI computing servers. Goldlok signed 6.75 billion yuan (roughly $1 billion) in five-year computing contracts backed by 4.16 billion yuan in leasing debt, warning its liability-to-asset ratio could jump from 42% to 80% or higher, while Shaanxi Kanghui projected a 78% debt ratio on a 1.14 billion yuan server push. Amid an oversupply of mid-tier capacity—with 2025 national AI compute utilization cited at just 36.8%—Maixinlin cancelled an 890 million yuan order for 128 servers over delivery failures and Entive Smart terminated a $17 million computing contract while cutting another by 30%.",
+        "url_checks": [
+          "HTTP 200: https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/",
+          "HTTP 404 (dead link): https://www.coinpaper.com/news/chinese-companies-borrow-billions-to-rent-ai-servers-as-data-center-risks-grow"
+        ],
+        "fresh_reachable_urls": [
+          "https://restofworld.org/2026/chinas-ai-data-center-boom-is-drawing-in-non-tech-companies-and-debt/"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "reject",
+        "critique": "Ineligible: marked non-viable because both source links return 404. The Delhi judgment has real institutional friction and a fine Morgan v. United States parallel, but it cannot run without a live source. Law has also featured twice in the last 15 entries."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_only",
+        "critique": "Material news, but the SEC filing returned 403 and Google's post 404, so the primary text is unconfirmed. It is a US big-tech disclosure with no reported customer-data exposure, leaving little household friction, and security ran on 24 December. Too perishable to queue."
+      },
+      {
+        "id": "C",
+        "verdict": "commission_primary",
+        "critique": "Best fit: a live Rest of World investigation with named firms and hard figures, on toy and appliance makers turned leveraged server landlords. Non-US and fresh against a US-heavy ledger. Weaknesses: one working source, and harm to workers is inferred, not reported. Check company filings."
+      }
+    ],
+    "primary_pitch_id": "C",
+    "backup_pitch_id": "B",
+    "queued_runner_up_id": "",
+    "queue_note": "",
+    "commissioning_brief": "Open on Goldlok, the toy maker betting its balance sheet on rented servers, and ask what a worker on the toy line or a small parts supplier faces if the tenants leave: late pay, unpaid invoices, lost shifts. Mark such harm as risk unless reported. Use Williams's 1998-2002 fiber bust, testing where the parallel breaks. Verify debt figures in company filings.",
+    "drafted_pitch_id": "C",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "Chinese toy, appliance, and drug makers pile on debt to lease out AI servers",
+    "length_mode": "one_page",
+    "essay": "Guangdong Goldlok makes electronic toys in Puning, southern China, employing 826 staff, nearly 600 on production lines, on 322m yuan in 2025 revenue. Yet in 2026 the loss-making firm signed 6.75bn yuan (roughly $1bn) in five-year AI computing contracts backed by 4.16bn yuan in leasing debt. Early filings warned its liability-to-asset ratio could jump from 42% to 80% or higher; by September's quarter-end it had hit 91.85%. If tenants walk away, toy-line workers and small parts suppliers risk delayed wages, lost shifts, and unpaid invoices.\n\nGoldlok joins a wider scramble reported by Rest of World on December 28th. Drugmaker Shaanxi Kanghui projected a 78% debt ratio on a 1.14bn yuan server push, alongside appliance maker Zhejiang Entive Smart and aerospace-parts supplier Jiangsu Maixinlin. Yet the China Academy of Information and Communications Technology put 2025 national AI compute utilization at 36.8%. Deals are already fraying: Entive ended a $17m contract early and cut another by 30%, while Maixinlin cancelled an 890m yuan order for 128 servers over delivery failures.\n\nIndustrial parents have played network landlord before. After a non-compete expired in 1998, Tulsa pipeline operator The Williams Companies poured debt into Williams Communications Group to build a 33,000-mile fiber network. As a bandwidth glut sank lease rates and court filings cited utilization sliding from 60% to 40% in 2000, the spun-off unit filed for Chapter 11 bankruptcy on April 22nd 2002 with $5.9bn in debt, exposing its energy parent to $2.6bn in guarantees, a 95% dividend cut, and layoffs.\n\nYet the parallel breaks in two unforgiving ways. Williams began with physical overlap, having threaded fiber through retired pipelines in 1985; toy and medicine plants bring no operational edge to server halls, acting mainly as listed balance sheets for borrowed hardware. Worse, buried glass ages slowly: Williams's dark fiber stayed useful for decades and filled with cloud traffic. Mid-tier AI servers on five-year leases depreciate fast as chips advance, while American export controls keep top silicon scarce and lower-tier racks idle.\n\nWhen parent firms borrow directly or guarantee subsidiary leases, creditors gain claims on the whole estate, tethering legacy factories to distant server rooms. Even if China's cloud giants eventually buy stranded racks at deep discounts, factory towns risk paying first in frozen accounts, tighter supplier credit, and idled shifts.",
+    "future": {
+      "claim": "By end of 2028, leasing creditors will freeze operating accounts at three or more listed Chinese manufacturers over AI server debts, disrupting factory payrolls and local supplier payments.",
+      "horizon": "By end of 2028",
+      "odds_pct": 36,
+      "ripple": "Small suppliers in Chinese factory towns begin treating a manufacturer's AI server pivot as a credit warning, demanding cash upfront instead of standard trade terms."
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "In earlier Chinese cross-industry investment waves—from mobile gaming in 2015–18 to solar components in 2022–24—more than a dozen leveraged A-share entrants suffered court-ordered account freezes within two years once sector utilization fell, putting three or more distressed manufacturers well within historical range given 36.8% compute utilization and extreme leverage. The strongest obstacle is forbearance: state-linked financial lessors and local governments often prefer rolling over loans or confining defaults inside standalone computing subsidiaries rather than freezing a parent factory's payroll accounts and risking local unrest. An early signal to watch during 2027 is whether Shenzhen or Shanghai exchange filings begin disclosing parent-company bank freezes or overdue leasing installments at non-tech compute landlords.",
+      "extra_note": "",
+      "historical_note": "Williams's 2002 fiber crisis pushed the Tulsa energy parent to the edge of insolvency months after its telecom spinoff entered Chapter 11. In July 2002, after slashing its quarterly dividend from 20 cents to one cent, Williams secured a $900m one-year rescue loan led by Berkshire Hathaway and Lehman Brothers at an effective interest rate near 34%, pledging oil-and-gas reserves and selling pipelines such as Kern River to survive; the telecom arm emerged from bankruptcy that October as WilTel Communications after cutting total debt and liabilities to $375m, while Williams paid $290m in 2006 to settle shareholder litigation over its guarantee disclosures (In re Williams Securities Litigation, 339 F. Supp. 2d 1206)."
+    }
+  },
+  "forecast_editor": {
+    "status": "applied",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.09,
+    "author_draft_passes": false,
+    "gate_audit": "Bridge and horizon are clear, but leasing creditors are the actors, not ordinary people. The trailing \"disrupting payrolls and supplier payments\" clause bundles a second outcome, and frozen accounts at \"three or more\" firms is a creditor-side legal count.",
+    "original_claim": "By end of 2028, leasing creditors will freeze operating accounts at three or more listed Chinese manufacturers over AI server debts, disrupting factory payrolls and local supplier payments.",
+    "original_horizon": "By end of 2028",
+    "final_claim": "By end of 2028, production-line workers at several listed Chinese manufacturers will go unpaid for weeks after their employers' debt-funded AI server leases turn sour.",
+    "final_horizon": "By end of 2028",
+    "claim_changed": true,
+    "rationale": "B replaces a creditor's legal manoeuvre and its bundled knock-on effects with one visible harm to factory workers, keeps the author's horizon and mechanism, and stays clear of the supplier-focused ripple.",
+    "rewrite_candidates": [
+      {
+        "id": "B",
+        "angle": "factory-floor worker",
+        "claim": "By end of 2028, production-line workers at several listed Chinese manufacturers will go unpaid for weeks after their employers' debt-funded AI server leases turn sour.",
+        "horizon": "By end of 2028",
+        "audit_check": "Workers are the subject and feel the harm directly; one outcome, unpaid wages, at listed firms whose filings and press allow re-pricing; follows the essay's delayed-wages warning."
+      },
+      {
+        "id": "C",
+        "angle": "small parts supplier",
+        "claim": "By end of 2028, small parts suppliers will sue several listed Chinese manufacturers over bills left unpaid after debt-funded bets on AI servers.",
+        "horizon": "By end of 2028",
+        "audit_check": "Small-shop owners act in one clause, and court filings make it checkable; bridges to the essay's unpaid invoices, but sits closer to the ripple about suppliers demanding cash upfront."
+      }
+    ],
+    "author_recalibration": {
+      "status": "applied",
+      "model": "gemini-4-neon-high",
+      "original_odds_pct": 36,
+      "recalibrated_odds_pct": 42,
+      "elapsed_sec": 39.16
+    }
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 42,
+    "pricer_odds_pct": 9,
+    "combined_odds_pct": 21,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 33,
+    "elapsed_sec": 7.31,
+    "reference_class": "Listed Chinese firms hit by failed debt-funded diversification (solar, EV, property, crypto pivots): perhaps 5-10% reach publicly documented wage arrears within two years, and several firms doing so from one specific causal channel is rarer still, roughly 5-10% of such booms.",
+    "base_rate_pct": 8,
+    "inside_view_factors": "Up: 4.16bn yuan of leases at Goldlok, 78% projected debt ratio at Kanghui, 36.8% utilisation, early cancellations, common Chinese wage arrears. Down: needs several listed firms, weeks unpaid, production-line staff and AI-lease causation; lessors can restructure or repossess, local states prioritise wages, reporting is thin, and compute demand may rise.",
+    "upside_case": "Thinly capitalised manufacturers owe fixed lease payments on fast-depreciating servers, so a few cancelled contracts can drain the cash that also funds factory payrolls.",
+    "premortem": "Lessors, banks and local governments roll over debts or repossess servers before payrolls fail, leaving shareholders and creditors with the losses. Where wages do slip, the cases are too few or too poorly documented to be tied to AI leases.",
+    "ambiguity_flag": "\"Several\" (assume three or more listed firms), \"weeks\" unpaid and the causal link to AI server leases are undefined; wage arrears may also be under-reported."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.68,
+    "allow_title_polish": true,
+    "original_title": "Chinese toy, appliance, and drug makers pile on debt to lease out AI servers",
+    "original_summary": "Legacy factories are mortgaging their balance sheets to buy mid-tier computing gear in an oversupplied market, exposing factory workers and local suppliers to lease defaults.",
+    "final_title": "Chinese toy, appliance, and drug makers pile on debt to lease out AI servers",
+    "final_standfirst": "If tenants walk away, production-line workers and small suppliers could face late wages, lost shifts and unpaid bills, as lenders gain claims on the factories themselves.",
+    "title_changed": false,
+    "selected_id": "A",
+    "rationale": "A names who gets hurt and why in plain words, while B stays abstract and C needs a history lesson first; the headline is already clear and concrete, so it stands.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "stakes",
+        "text": "If tenants walk away, production-line workers and small suppliers could face late wages, lost shifts and unpaid bills, because lenders can lay claim to the factories themselves.",
+        "friction_check": "No headline echo: opens on the consequence. Plain words throughout. States the payoff and its cause. Wages, shifts, unpaid invoices and creditor claims are all in the essay; 'could' keeps the risk conditional."
+      },
+      {
+        "id": "B",
+        "angle": "mechanism",
+        "text": "The machines lose value quickly and much of the country's computing capacity already sits idle, yet the five-year leases give creditors a claim on entire factories.",
+        "friction_check": "Slight echo of the servers via 'machines'. Clear to a generalist. No dodge. Idle capacity rests on 36.8% utilisation in 2025; creditor claims apply where parents borrow or guarantee, which this blurs."
+      },
+      {
+        "id": "C",
+        "angle": "historical turn",
+        "text": "An Oklahoma pipeline firm's similar bet on fibre networks ended in a $6bn bankruptcy in 2002, and its cables at least held their value longer than today's chips will.",
+        "friction_check": "No echo, but the reader must decode an unfamiliar precedent before seeing the stakes. 'Oklahoma' is not in the text, which says Tulsa, and 'held their value' overstates cables that endured. Weakest on fact-lock."
+      }
+    ]
+  }
+}
