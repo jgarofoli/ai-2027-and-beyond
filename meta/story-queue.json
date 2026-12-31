@@ -1,36 +1,21 @@
 {
-  "updated_date": "2026-12-30",
+  "updated_date": "2026-12-31",
   "items": [
     {
-      "queued_on": "2026-12-29",
+      "queued_on": "2026-12-31",
       "news_date": "2026-12-27",
       "domain": "education",
       "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
       "headline": "Italy's university regulator proposes criminally liable self-certifications policing AI use in professorship bids",
-      "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the centralized National Scientific Qualification (ASN) system for associate and full professorships. Alongside strict publication-continuity and percentile thresholds—requiring consistent publishing in 4 of 6 years for associate and 7 of 10 years for full professor, with benchmarks reaching the 75th and 90th percentiles—the framework moves vetting to candidate self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must formally attest that every counted publication underwent COPE-compliant peer review, was authored under their full personal responsibility, and confined any AI assistance strictly to research support and language revision.",
-      "human_friction": "Unable to rely on brittle AI text detectors, Italian academic bureaucracy is shifting generative-AI enforcement into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Researchers applying for promotion must retroactively draw a legally hazardous line inside everyday lab and drafting routines—vouching where permitted \"research support\" or \"language revision\" stopped and prohibited machine authorship began, while local hiring committees inherit the burden of auditing private writing histories they cannot independently verify.",
-      "candidate_historical_angle": "1876–1880s, Prussia and German university faculties (Göttingen, Heidelberg, and Leipzig): Classical historian Theodor Mommsen's 1876 Preußische Jahrbücher campaign against German Doktorfabriken (\"degree mills\") and Promotion in absentia spurred universities to abolish absentee doctorates, enforce mandatory thesis publication (Publikationszwang), and rely on formal statutory authorship oaths (eidesstattliche Erklärung)—illustrating how academic bureaucracies turn to legally punishable self-declarations whenever externalized scholarship outstrips a committee's ability to verify who actually wrote a paper.",
+      "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, with expanded legal critiques published December 30, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the centralized National Scientific Qualification (ASN) for associate and full professorships. Alongside strict publication-continuity and percentile thresholds—requiring sustained publishing in 4 of 6 years for associate and 7 of 10 years for full professor, with benchmarks reaching the 75th and 90th percentiles—the framework moves vetting to candidate self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must formally attest that every counted publication underwent COPE-compliant peer review and is \"frutto dell'ingegno umano\" (fruit of human intellect), confining any AI assistance strictly to limited research support and language revision.",
+      "human_friction": "Unable to trust brittle AI text detectors, Italian academic bureaucracy is shifting generative-AI policing into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Promotion candidates must retroactively draw a legally hazardous line inside years of everyday lab and drafting routines—vouching where permitted \"language revision\" or research support ended and prohibited machine authorship began—while local hiring committees inherit the burden of auditing private writing histories they cannot independently verify.",
+      "candidate_historical_angle": "1950-1952, Berkeley, California: The University of California Regents required faculty to sign annual non-Communist loyalty affidavits (followed by California's Levering Act attaching perjury penalties) rather than attempt to prove political allegiance directly, firing 31 tenured \"nonsigners\" before the California Supreme Court invalidated the Regents' oath in Tolman v. Underhill (1952)—a direct precedent for university bureaucracies substituting legally perilous personal oaths for facts an institution cannot objectively inspect.",
       "primary_urls": [
         "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+        "https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/",
         "https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
       ],
-      "editor_note": "Italy's sworn AI declarations for would-be professors are non-US, durable and fresh in domain; locate the primary ANVUR resolution before running."
-    },
-    {
-      "queued_on": "2026-12-27",
-      "news_date": "2026-12-24",
-      "domain": "law",
-      "news_topic": "amsterdam-court-meta-smart-glasses-sales-ai-training-ban-december-2026",
-      "headline": "Amsterdam court bans Meta AI smart glasses sales in the Netherlands and bars training on bystander recordings",
-      "what_happened": "On December 24, 2026, the Amsterdam District Court issued two preliminary relief rulings (ECLI:NL:RBAMS:2026:12601 and ECLI:NL:RBAMS:2026:12602) in lawsuits brought by Dutch consumer association Consumentenbond and digital-rights foundations Offlimits and The Firewall, ordering Meta to immediately halt sales of its camera-equipped Ray-Ban and Oakley AI smart glasses in the Netherlands. The court also barred Meta from processing photo, video, or audio recordings traceable to Dutch residents to train AI models without a valid GDPR legal basis, rejecting Meta's argument that its built-in LED indicator light adequately protects bystanders. Non-compliance triggers penalties of €100,000 per day starting January 18, 2027, capped at €10 million per order, and Meta announced plans to appeal.",
-      "human_friction": "When camera-equipped AI frames mimic ordinary sunglasses and their recording LED can go unnoticed—or stay off during certain Meta AI vision queries—every cafe, gym, transit car, and street becomes a capture zone where bystanders lose spontaneous public life. The injunction rejects a default that forces embarrassed strangers to police another person's eyewear, shifting legal responsibility back onto the hardware maker and retail counter.",
-      "candidate_historical_angle": "1886-1890, Berlin, New York, and Boston: C. P. Stirn's Concealed Vest Camera (patented July 1886, disguised behind a waistcoat buttonhole with roughly 18,000 units sold by 1890) and handheld \"detective cameras\" stripped bystanders of the visual warning once provided by tripod-mounted wet-plate gear, catalyzing Samuel Warren and Louis Brandeis's December 15, 1890 Harvard Law Review essay \"The Right to Privacy.\"",
-      "primary_urls": [
-        "https://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:RBAMS:2026:12601",
-        "https://deeplink.rechtspraak.nl/uitspraak?id=ECLI:NL:RBAMS:2026:12602",
-        "https://www.theguardian.com/technology/2026/dec/24/dutch-court-bans-sale-of-meta-smart-glasses-over-personal-privacy-concerns"
-      ],
-      "editor_note": "Penalties start January 18, 2027 and Meta plans to appeal, so the story stays live for days; open the rulings before commissioning."
+      "editor_note": "Italy's sworn \"fruit of human intellect\" oath is durable, non-US and not tied to a news peg; obtain ANVUR's Resolution 267 text before running."
     }
   ]
 }

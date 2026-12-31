@@ -1,0 +1,373 @@
+{
+  "timestamp_utc": "2026-12-31T14:15:04.328376+00:00",
+  "date": "2026-12-31",
+  "title": "Federal judge denies reinstatement to 25 laid-off Meta workers suing over AI adoption metrics",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 108.98,
+      "url_checks": [
+        "HTTP 200: https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-07122/html/USCOURTS-cand-3_26-cv-07122-1.htm",
+        "HTTP 401 (error): https://www.reuters.com/legal/government/us-judge-rejects-bid-reinstate-meta-workers-ai-bias-case-2026-12-30/",
+        "HTTP 403 (access-blocked/paywall): https://www.loc.gov/item/llsl-v38/"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "Core ruling facts hold up in secondary coverage: Dec 30 denial, 25 workers, 21 pages, four visa pseudonyms, about 8,000 cuts. Four critical fixes: the GovInfo order link is an error page, the summary asserts a harm the judge found unproven, the House inquiry began in 1911, and the \"half the time\" base rate has no support. I could not read the order's text; order details rest on CASRAI, Chip Dispatch and an Investing.com report.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Order Denying Motion for Preliminary Injunction, GovInfo URL ending USCOURTS-cand-3_26-cv-07122-1.htm",
+            "evidence_source": "https://www.govinfo.gov/metadata/pkg/USCOURTS-cand-3_26-cv-07122/mods.xml",
+            "finding": "The link returns HTTP 200 but shows \"The page you requested cannot be found\"; the matching -1 PDF URL does too. GovInfo's metadata lists only granule 0, the July 17, 2026 TRO denial, not the December 30 order.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Cite the order PDF that CASRAI links on CourtListener: https://storage.courtlistener.com/recap/gov.uscourts.cand.474171/gov.uscourts.cand.474171.53.0_1.pdf. Change the publisher from GovInfo to CourtListener/RECAP."
+          },
+          {
+            "location": "summary",
+            "claim": "A ruling ... shows how optional AI bonuses can penalize workers on protected leave.",
+            "evidence_source": "https://chipdispatch.com/articles/25-meta-layoff-suits-stall-as-judge-denies-reinstatement-bid",
+            "finding": "The ruling shows no such thing. Orrick reportedly found the evidence did not show selection because of protected leave. Meta's declaration said AI impact \"could help, but not hurt\" and that individual adoption metrics were excluded from 2025 reviews. It was a review factor, not a bonus.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Attribute it: \"A ruling leaving former Meta staff to private arbitration keeps open their claim that AI review factors penalized workers on protected leave.\""
+          },
+          {
+            "location": "essay",
+            "claim": "their week-long strike triggered a 1912 House inquiry",
+            "evidence_source": "https://catalog.hathitrust.org/Record/002007191",
+            "finding": "The special committee's hearings ran October 4, 1911 to February 12, 1912, so the inquiry began in 1911. Only its later hearings and its report (H. Rept. 403) date from 1912.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write \"helped prompt a House inquiry that opened in October 1911 and reported in 1912\". Change \"1912 House inquiry\" in the Statutes at Large source note to match."
+          },
+          {
+            "location": "endnotes",
+            "claim": "covert workarounds ... became a documented workplace habit roughly half the time within two years",
+            "evidence_source": "https://www.techradar.com/pro/mouse-jiggling-email-scheduling-and-unnecessary-meetings-these-are-the-tricks-remote-workers-allegedly-use-to-look-busy-at-work",
+            "finding": "I found no source for this base rate. Search results gave incompatible measures: 81% of remote workers in a LiveCareer survey and about 7% of employees in Teramind's vendor data. Neither measures adoption within two years of monitoring.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Drop \"roughly half the time within two years\", or label it as the author's own judgment: \"we take even odds as a starting point\"."
+          },
+          {
+            "location": "endnotes",
+            "claim": "large firms routinely suspend corporate logins during continuous federal family leave to avoid interference claims",
+            "evidence_source": "https://bclplaw.com/en-US/events-insights-news/on-or-off-what-to-do-with-email-when-the-employee-is-on-fmla-leave.html",
+            "finding": "Legal commentary treats cutting email access during continuous leave as an employer's choice, and some practitioners recommend it. I found no data showing that large firms do it routinely.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write \"some employment lawyers advise suspending corporate logins during continuous family leave\"."
+          },
+          {
+            "location": "essay",
+            "claim": "Foundrymen knew a bonus sorting fast from slow marks older or recovering workers for discharge.",
+            "evidence_source": "https://www.fifthestate.org/archive/278-november-1976/unionism-and-taylorism/",
+            "finding": "This states workers' beliefs as fact. The accounts I opened describe objections to the stopwatch and Taylorist intrusion, not fears about older or recovering workers. I did not run a dedicated search or read the hearing transcripts.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Cite hearing testimony for the point, or mark it as inference: \"A bonus that sorts fast from slow can also mark older or recovering workers for discharge.\""
+          },
+          {
+            "location": "essay",
+            "claim": "Backed by craft unions in a public plant, their week-long strike",
+            "evidence_source": "https://www.fifthestate.org/archive/278-november-1976/unionism-and-taylorism/",
+            "finding": "The molders were union members, but Cooney testified that they had no contact with any union official and that the walkout was spontaneous. The wording can imply that unions organized the strike.",
+            "category": "contradicted",
+            "severity": "minor",
+            "suggested_fix": "Write \"Union members in a public plant, they walked out spontaneously; organized labor then pressed the case in Congress.\""
+          },
+          {
+            "location": "essay",
+            "claim": "private arbitration seals the audit",
+            "evidence_source": "https://casrai.org/news/meta-ai-layoffs-injunction-denied-21-workers-names-2026",
+            "finding": "This is editorial inference. The order reportedly says \"Discovery in arbitration may ultimately reveal that Meta's selection process was discriminatory or otherwise unlawful.\" I found no report of an order sealing an audit.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write \"while private arbitration may keep any audit of the system out of public view\"."
+          },
+          {
+            "location": "sources",
+            "claim": "Reuters, US judge rejects bid to reinstate Meta workers in AI bias case",
+            "evidence_source": "https://www.investing.com/news/stock-market-news/us-judge-rejects-bid-to-reinstate-meta-workers-in-ai-bias-case-5107721",
+            "finding": "Reuters was unreachable (HTTP 401 in the liveness check). A same-headline Investing.com report supports the ruling, layoffs, Metamate and \"second brain\", but my extract of it did not mention the four visa pseudonyms. CASRAI and Chip Dispatch support that point.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "Keep the link. Attribute the four visa pseudonyms to the order itself unless the Reuters text is confirmed to include them."
+          },
+          {
+            "location": "sources",
+            "claim": "Army Appropriation Act, ch. 143, 38 Stat. 1062, 1083-1084",
+            "evidence_source": "https://www.loc.gov/item/llsl-v38/",
+            "finding": "The LOC page returned 403 and I could not open the statute text. Search snippets support chapter 143 and the March 4, 1915 date, and a secondary article quotes the stopwatch and bonus wording. The 1083-1084 pin cite is unconfirmed.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "Keep the citation, and check the page numbers against a readable scan of 38 Stat. 1083-1084."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 140.43
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 38.92,
+      "url_checks": [
+        "HTTP 200: https://storage.courtlistener.com/recap/gov.uscourts.cand.474171/gov.uscourts.cand.474171.53.0_1.pdf",
+        "HTTP 401 (error): https://www.reuters.com/legal/government/us-judge-rejects-bid-to-reinstate-meta-workers-ai-bias-case-2026-12-30/",
+        "HTTP 403 (access-blocked/paywall): https://www.loc.gov/item/llsl-v38/"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "All four prior critical issues are resolved. The order link now returns a live PDF, the summary frames the leave penalty as a claim, the House inquiry is dated October 1911 with a 1912 report, and the unsupported base rate is gone. I found no new critical error in the edits. I could not read the order's PDF text; its contents are corroborated only by search summaries of secondary coverage. Three access limits are logged as minor.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Order Denying Motion for Preliminary Injunction, CourtListener/RECAP PDF, document 53",
+            "evidence_source": "https://storage.courtlistener.com/recap/gov.uscourts.cand.474171/gov.uscourts.cand.474171.53.0_1.pdf",
+            "finding": "The link returns a real 299 KB PDF, but my tool could not extract its text, so I did not confirm the caption or quotes in the document. Search summaries of secondary coverage corroborate the December 30 denial, 21 pages, 25 workers, the 'more nuanced picture' quote, arbitration and four visa-holder pseudonyms.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No draft change needed. Optionally open the PDF by hand to confirm it is document 53 in No. 3:26-cv-07122."
+          },
+          {
+            "location": "sources",
+            "claim": "US judge rejects bid to reinstate Meta workers in AI bias case (Reuters, 2026-12-30)",
+            "evidence_source": "https://www.reuters.com/legal/government/us-judge-rejects-bid-to-reinstate-meta-workers-ai-bias-case-2026-12-30/",
+            "finding": "The supplied liveness check shows HTTP 401. I did not read the Reuters page. A search result shows the same headline on Investing.com, and its summary matches the ruling's outcome.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change needed. If an open link is preferred, consider https://www.investing.com/news/stock-market-news/us-judge-rejects-bid-to-reinstate-meta-workers-in-ai-bias-case-5107721"
+          },
+          {
+            "location": "sources",
+            "claim": "Army Appropriation Act for Fiscal Year 1916, 38 Stat. 1062, 1083–1084 (Library of Congress)",
+            "evidence_source": "https://www.loc.gov/item/llsl-v38/",
+            "finding": "The supplied liveness check shows HTTP 403, so the statute text was not read this round. The edited inquiry dates in this source note agree with catalog records: hearings October 4, 1911 to February 12, 1912, and H. Rept. 403 dated March 9, 1912.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change needed; the block is an access limit, not evidence of a dead link."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 181.7,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 11.72,
+    "active_queue_seen": 1,
+    "pitches": [
+      {
+        "candidate_historical_angle": "1911-1915, Watertown, Massachusetts and Washington, D.C.: After scientific-management engineers timed foundry workers with stopwatches at the U.S. Army's Watertown Arsenal and tied bonuses to Frederick Winslow Taylor's baseline rates, molders struck in August 1911, sparking the 1912 congressional investigation and the 1915 Tavenner amendment banning stopwatch time-studies and bonus tracking in federal arsenals—an early clash over whether \"voluntary\" efficiency metrics inevitably act as hidden discipline and layoff quotas against workers with uneven physical capacity.",
+        "domain": "labor",
+        "headline": "Federal judge denies reinstatement to 25 laid-off Meta workers suing over AI adoption metrics",
+        "human_friction": "When supposedly optional AI tool usage becomes an \"Above and Beyond\" performance tiebreaker during mass layoffs, employees who take legally protected medical or family leave fall behind an invisible usage quota they cannot accrue while away. Challenging those metrics in federal court then forces 21 of 25 plaintiffs to lose anonymity—exposing them to industry blacklisting—while routing the underlying algorithmic-scoring dispute behind closed doors in individual private arbitration.",
+        "id": "A",
+        "news_date": "2026-12-30",
+        "news_topic": "does-v-meta-ndcal-ai-adoption-metrics-layoff-injunction-december-2026",
+        "primary_urls": [
+          "https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-07122/html/USCOURTS-cand-3_26-cv-07122-1.htm",
+          "https://www.reuters.com/legal/government/us-judge-rejects-bid-reinstate-meta-workers-ai-bias-case-2026-12-30/"
+        ],
+        "what_happened": "On December 30, 2026, U.S. District Judge William H. Orrick of the Northern District of California issued a 21-page order in Does 1 through 26 v. Meta Platforms, Inc. (No. 3:26-cv-07122) denying a preliminary injunction to 25 former Meta employees cut during the company's May 2026 layoff of roughly 8,000 workers (about 10% of staff). The workers alleged that internal AI-adoption and productivity trackers—including the LLM assistant Metamate and the \"Second Brain\" monitoring system—unfairly lowered scores for staff on protected medical or family leave who could not log AI usage while absent, while Meta acknowledged \"AI-driven impact\" could count as an \"Above and Beyond\" criterion in 2025 reviews. Orrick noted a \"more nuanced picture than Meta's original representations suggested\" yet ruled the plaintiffs fell short of establishing likely success on the merits or irreparable harm, steered their claims toward individual private arbitration, and stripped anonymity from 21 of the 25 plaintiffs while letting only 4 on Meta-sponsored work visas keep pseudonyms.",
+        "url_checks": [
+          "HTTP 200: https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-07122/html/USCOURTS-cand-3_26-cv-07122-1.htm",
+          "HTTP 401 (error): https://www.reuters.com/legal/government/us-judge-rejects-bid-reinstate-meta-workers-ai-bias-case-2026-12-30/"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-07122/html/USCOURTS-cand-3_26-cv-07122-1.htm"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1950-1952, Berkeley, California: The University of California Regents required faculty to sign annual non-Communist loyalty affidavits (followed by California's Levering Act attaching perjury penalties) rather than attempt to prove political allegiance directly, firing 31 tenured \"nonsigners\" before the California Supreme Court invalidated the Regents' oath in Tolman v. Underhill (1952)—a direct precedent for university bureaucracies substituting legally perilous personal oaths for facts an institution cannot objectively inspect.",
+        "domain": "education",
+        "headline": "Italy's university regulator proposes criminally liable self-certifications policing AI use in professorship bids",
+        "human_friction": "Unable to trust brittle AI text detectors, Italian academic bureaucracy is shifting generative-AI policing into sworn administrative affidavits that expose individual scholars to criminal liability for false declarations. Promotion candidates must retroactively draw a legally hazardous line inside years of everyday lab and drafting routines—vouching where permitted \"language revision\" or research support ended and prohibited machine authorship began—while local hiring committees inherit the burden of auditing private writing histories they cannot independently verify.",
+        "id": "B",
+        "news_date": "2026-12-27",
+        "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
+        "primary_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/",
+          "https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "what_happened": "In Resolution No. 267 (adopted December 21 and publicized across Italian academic policy forums on December 27, with expanded legal critiques published December 30, 2026), Italy's National Agency for the Evaluation of Universities and Research (ANVUR) transmitted implementing criteria to the Ministry of University and Research under Law No. 129 of July 16, 2026, replacing the centralized National Scientific Qualification (ASN) for associate and full professorships. Alongside strict publication-continuity and percentile thresholds—requiring sustained publishing in 4 of 6 years for associate and 7 of 10 years for full professor, with benchmarks reaching the 75th and 90th percentiles—the framework moves vetting to candidate self-certifications under Italian administrative law (DPR 445/2000), which carries criminal penalties for false statements. Applicants must formally attest that every counted publication underwent COPE-compliant peer review and is \"frutto dell'ingegno umano\" (fruit of human intellect), confining any AI assistance strictly to limited research support and language revision.",
+        "url_checks": [
+          "HTTP 200: https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "HTTP 200: https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/",
+          "HTTP 404 (dead link): https://casrai.org/news/italy-professor-hopefuls-must-vouch-on-ai-use"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.roars.it/anvur-perde-il-pelo-ma-non-le-mediane-ecco-le-soglie-da-autocertificare-per-i-concorsi/",
+          "https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/"
+        ],
+        "live_url_count": 2,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1970-1976, Washington, D.C. and U.S. hospitals: An inversion of the 1970 HHS Cooper Committee inquiry, which documented over 10,000 patient injuries and 731 deaths linked to poorly disclosed hospital hardware such as cardiac pacemakers and intrauterine devices when clinics had to rely on voluntary vendor assurances—prompting Congress to enact the 1976 Medical Device Amendments requiring standardized manufacturer safety dossiers rather than leaving black-box vetting to bedside hospitals.",
+        "domain": "healthcare",
+        "headline": "Federal health IT deregulation takes effect, repealing mandatory AI model cards in electronic health records",
+        "human_friction": "Just four days before state statutes such as California's AB 1979 and SB 503 take effect on January 1, 2027 holding clinics and physicians responsible for independent clinical judgment and AI bias mitigation, federal regulators eliminated the standardized \"nutrition label\" telling hospitals how embedded EHR algorithms were trained. Under-resourced community hospitals and clinicians are left in a quiet liability squeeze—legally accountable for bedside AI safety while forced to bargain individually for voluntary transparency disclosures from dominant EHR vendors.",
+        "id": "C",
+        "news_date": "2026-12-28",
+        "news_topic": "hhs-onc-hti5-final-rule-ehr-ai-model-card-repeal-december-2026",
+        "primary_urls": [
+          "https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity",
+          "https://www.fiercehealthcare.com/regulatory/hhs-finalizes-rule-ease-health-it-certification-requirements-punts-info-blocking"
+        ],
+        "what_happened": "On December 28, 2026, the U.S. Department of Health and Human Services and the Office of the National Coordinator for Health Information Technology (ONC) put into effect the HTI-5 final rule (Federal Register Doc. 2026-21943), cutting 14 of 60 federal health IT certification criteria and revising 7 more for a projected $1.55 billion in developer compliance savings. Over the objection of a large majority of public commenters, the rule strips the HTI-1 Decision Support Interventions (DSI) \"model card\" source-attribute transparency and intervention risk-management mandates from 45 CFR § 170.315(b)(11). Certified electronic health record developers are no longer federally required to supply standardized disclosures detailing training data, fairness testing, or known limitations for embedded predictive AI tools, shifting algorithmic auditing onto hospitals and healthcare providers.",
+        "url_checks": [
+          "HTTP 200: https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity",
+          "HTTP 403 (access-blocked/paywall): https://www.fiercehealthcare.com/regulatory/hhs-finalizes-rule-ease-health-it-certification-requirements-punts-info-blocking"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.federalregister.gov/documents/2026/10/28/2026-21943/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity",
+          "https://www.fiercehealthcare.com/regulatory/hhs-finalizes-rule-ease-health-it-certification-requirements-punts-info-blocking"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "Freshest item and best sourced: a 21-page federal order, readable in full. The friction is concrete: a leave-taker cannot log AI use while away, then must give up anonymity to complain. Labor is absent from the last 15 entries. Caution: this denies an injunction and does not decide the merits; the leave penalty remains an allegation."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_and_queue",
+        "critique": "A fine state of exception: a sworn oath, backed by criminal law, stands in for a detector nobody trusts. Non-US, and education is absent from the ledger. Weaker on sourcing: both live links are to ROARS, a critical academic forum, and the third is dead. Needs the ANVUR text itself, and the criteria are still proposals."
+      },
+      {
+        "id": "C",
+        "verdict": "backup_only",
+        "critique": "Solid Federal Register source and real stakes, but the friction is mostly inferred: no named hospital, clinician or patient is yet caught out. It reads as US regulatory policy, and healthcare ran on December 25. The device-safety parallel is apt, though the Cooper Committee sat under HEW, not HHS."
+      }
+    ],
+    "primary_pitch_id": "A",
+    "backup_pitch_id": "B",
+    "queued_runner_up_id": "B",
+    "queue_note": "Italy's sworn \"fruit of human intellect\" oath is durable, non-US and not tied to a news peg; obtain ANVUR's Resolution 267 text before running.",
+    "commissioning_brief": "Open on a worker back from medical or family leave who finds the weeks away left a gap in an AI-use score. Use Watertown's 1911 stopwatch strike, and test whether it rhymes: molders won a ban, these plaintiffs were steered to arbitration. Keep allegation distinct from finding. Forecast what ordinary employees will do, such as new parents or patients running a chatbot from bed to keep their numbers up.",
+    "drafted_pitch_id": "A",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "Federal judge denies reinstatement to 25 laid-off Meta workers suing over AI adoption metrics",
+    "length_mode": "one_page",
+    "essay": "A worker returning from medical or parental leave now faces a fresh hazard: weeks offline can leave a gap in an artificial-intelligence usage score. On December 30, 2026, U.S. District Judge William H. Orrick of the Northern District of California issued a 21-page order in *Does 1 through 26 v. Meta Platforms, Inc.* denying an injunction reinstating 25 former workers cut in Meta's May 2026 layoff of roughly 8,000 staff, about 10% of its workforce.\n\nThe clash tests whether an optional bonus doubles as a layoff filter. Plaintiffs allege Meta's internal trackers—including its AI assistant Metamate and a \"Second Brain\" monitoring system—lowered scores for workers on protected medical or family leave who logged no usage while away. Meta denied automated firing, arguing human managers chose the cuts and \"AI-driven impact\" counted in 2025 reviews solely as an \"Above and Beyond\" factor that could only help. Orrick noted a \"more nuanced picture than Meta's original representations suggested,\" yet held the workers failed to prove likely success or irreparable harm. He left their claims to individual private arbitration and stripped anonymity from 21 plaintiffs, keeping pseudonyms only for four on Meta-sponsored work visas.\n\nAn earlier clash over \"extra\" efficiency pay ended the opposite way. In August 1911 at the U.S. Army's Watertown Arsenal in Massachusetts, foundry molder Joseph Cooney refused to let engineer Dwight Merrick time him with a stopwatch under Frederick Winslow Taylor's scientific-management system; his firing sparked a molders' walkout. Army Ordnance officers insisted their premium bonus sat atop regular wages and hurt nobody who missed it. Foundrymen knew a bonus sorting fast from slow marks older or recovering workers for discharge.\n\nWatertown's molders held leverage Meta's staff lack. Backed by craft unions in a public plant, their week-long strike triggered a 1912 House inquiry and a March 4, 1915 Army Appropriation Act rider barring federal funds for stopwatch time studies or premium bonuses. Suing in court today costs 21 plaintiffs their anonymity while private arbitration seals the audit.\n\nWithout judicial intervention, workers adapt on their own. When an \"Above and Beyond\" AI rating acts as layoff insurance, new parents and recovering patients face a blunt incentive to keep pinging company chatbots from home or a hospital bed, turning protected leave into upkeep of an algorithmic score.",
+    "future": {
+      "claim": "By end of 2028, American office workers on sick or family leave will routinely send filler prompts to workplace chatbots from home to protect their scores.",
+      "horizon": "By end of 2028",
+      "odds_pct": 36,
+      "ripple": "Job hunters start treating a strict company blackout of work accounts during medical or parental leave as a prized benefit rather than an IT nuisance."
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "When American employers adopted remote-work activity monitors between 2020 and 2024, covert workarounds such as mouse jigglers and scheduled messages became a documented workplace habit roughly half the time within two years, and white-collar surveys already show widespread sick-day check-ins. Two counterweights pull the odds below that mark: large firms routinely suspend corporate logins during continuous federal family leave to avoid interference claims, and Goodhart's Law is pushing tech employers from raw prompt tallies toward project-outcome reviews that dummy queries cannot fool. An early signal will be human-resources advisories or employee-relations filings warning staff against logging into workplace AI tools during approved leave.",
+      "extra_note": "",
+      "historical_note": "At the Watertown Arsenal hearings, Pennsylvania Representative William B. Wilson—later the first U.S. Secretary of Labor—chaired the House special committee whose 1912 report (House Report No. 403) took testimony from both Joseph Cooney and Frederick Winslow Taylor. Massachusetts Representative Frederick S. Deitrick introduced the March 4, 1915 rider (38 Stat. 1062, 1083–1084) barring pay for any official using a \"stop watch or other time-measuring device\" or paying \"any premium or bonus or cash reward\" above regular wages; expanded by Illinois Representative Clyde H. Tavenner, the prohibition survived in federal military appropriations until 1949."
+    }
+  },
+  "forecast_editor": {
+    "status": "applied",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 5.63,
+    "author_draft_passes": true,
+    "gate_audit": "Office workers on leave act directly in one active clause, with a clear end-2028 boundary. The bet extends the essay's closing image of pinging chatbots from home; \"routinely\" is slightly soft but can be re-priced as reporting accumulates.",
+    "original_claim": "By end of 2028, American office workers on sick or family leave will routinely send filler prompts to workplace chatbots from home to protect their scores.",
+    "original_horizon": "By end of 2028",
+    "final_claim": "By end of 2028, American office workers on sick or family leave will routinely send filler prompts to workplace chatbots from home to protect their scores.",
+    "final_horizon": "By end of 2028",
+    "claim_changed": false,
+    "rationale": "The original passes all four gates: it names everyday actors, makes one concrete behavioural bet, follows directly from the essay's mechanism and stays distinct from the ripple about account blackouts.",
+    "rewrite_candidates": []
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 36,
+    "pricer_odds_pct": 6,
+    "combined_odds_pct": 16,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 30,
+    "elapsed_sec": 12.24,
+    "reference_class": "Predictions that a niche workplace-gaming behaviour becomes routine nationally within two years. Mouse jigglers, \"tokenmaxxing\" and coffee badging drew headlines but stayed minority habits; roughly 5-10% of such claims clear a \"routinely\" bar in that window.",
+    "base_rate_pct": 7,
+    "inside_view_factors": "Up: AI-use metrics are entering reviews, gaming is cheap, many staff already check work on leave. Down: few firms score individual usage, leave often cuts system access, work on leave creates FMLA risk, employers can prorate scores, metrics are shifting to outcomes, agents make prompt counts obsolete, and the behaviour is hard to document.",
+    "upside_case": "As employers tie ratings and layoffs to AI usage counts that ignore absences, a few idle prompts from the sofa become the cheapest job insurance available.",
+    "premortem": "Employers find it easier to exclude protected leave from usage dashboards, or to drop crude prompt counts altogether, than to defend them in court. Filler prompting from home remains an anecdote at a few technology firms rather than a routine habit.",
+    "ambiguity_flag": "\"Routinely\" has no prevalence threshold, and no named survey or data source would settle whether office workers on leave do this; anecdotes alone could prompt disputed scoring."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.48,
+    "allow_title_polish": true,
+    "original_title": "Federal judge denies reinstatement to 25 laid-off Meta workers suing over AI adoption metrics",
+    "original_summary": "A ruling leaving former Meta staff to private arbitration keeps open their claim that AI review factors penalized workers on protected leave.",
+    "final_title": "Federal judge denies reinstatement to 25 laid-off Meta workers suing over AI adoption metrics",
+    "final_standfirst": "New parents and recovering patients now have reason to keep using company chatbots while on leave, in case weeks offline count against them when jobs are cut.",
+    "title_changed": false,
+    "selected_id": "A",
+    "rationale": "A gives the ruling an immediate human consequence without treating the allegation as proven, while B stays procedural and C asks the reader to juggle two eras; the headline is clear and stands.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "human stake",
+        "text": "New parents and recovering patients now have reason to keep using company chatbots while on leave, in case weeks offline count against them when jobs are cut.",
+        "friction_check": "No echo of judge, ruling or Meta. Plain words throughout. States the consequence outright. Matches the essay's closing argument; 'in case' keeps the link to job cuts unproven, as in the text."
+      },
+      {
+        "id": "B",
+        "angle": "mechanism and secrecy",
+        "text": "Claims that time away on medical or family leave dragged down staff scores now go to private arbitration, where any audit of the system may stay out of public view.",
+        "friction_check": "Little echo, though it stays close to the legal news. 'Arbitration' is familiar but dry. Payoff is stated. 'Claims' and 'may' match the essay's hedging. Overlaps the working summary."
+      },
+      {
+        "id": "C",
+        "angle": "historical turn",
+        "text": "In 1911 a foundry worker's firing over a stopwatch led to a walkout and, eventually, a federal funding ban; today's staff lack that leverage and face private hearings.",
+        "friction_check": "No echo and the history is explained, but it packs in two eras and delays the present-day stake. 'Led to' compresses the role of organized labor and Congress in the 1915 ban."
+      }
+    ]
+  }
+}
