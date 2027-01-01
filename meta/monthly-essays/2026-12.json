@@ -1,0 +1,136 @@
+{
+  "month": "2026-12",
+  "scope": "2026-12+calibration",
+  "entry_count": 21,
+  "generated_at": "2027-01-01T02:13:39Z",
+  "author_model": "gemini-4-neon-high",
+  "author_model_label": "Gemini 4 Neon (high)",
+  "editor_model": "claude-opus-5-6",
+  "editor_model_label": "Claude Opus 5.6 (medium)",
+  "pitch_elapsed_sec": 238.19,
+  "commission_elapsed_sec": 17.95,
+  "pitch_slate": [
+    {
+      "focal_entries": [
+        "2026-12-22",
+        "2026-12-31",
+        "bakeoff-09-rw",
+        "2026-12-28"
+      ],
+      "id": "A",
+      "internal_friction": "Two sharp limits inside the file push back against unchecked liability offloading: Charles Schwab blocks AI agents outright rather than relying on bank disclaimers (bakeoff-09-rw), and the 36%-versus-6% author-to-pricer split on Meta's trackers (2026-12-31) suggests employers will quietly exclude protected leave or drop crude prompt counts rather than defend them in court. Meanwhile, improving AI splits the equilibrium in opposite directions—tightening the malpractice trap against clinical overrides (2026-12-22) while arming attackers to outrun manual overnight curfews and pushing banks back toward per-transaction automated screening (2026-12-28, where the pricer sits at 17% versus the author's 42%).",
+      "thesis": "Hospitals, employers, and retail banks increasingly capture AI's operational upside without assuming its liability by framing tools as advisory, optional, or user-authorized while letting EHR audit trails, private arbitration, and login waivers shift compliance and error costs onto nurses, employees, and account holders. Yet that contractual shield holds only where failure stays individualized: once AI-assisted intruders exploit formally valid corporate payment links, institutions cannot disclaim losses and must throttle automation itself.",
+      "why_non_obvious": "Placing clinical malpractice logs, optional layoff metrics, retail bank waivers, and hijacked corporate payment rails side by side reveals a single institutional rule: formal 'human-in-the-loop' autonomy acts as a one-way liability transfer for routine errors, yet collapses immediately when adversarial AI turns formally authorized credentials against the institution's own balance sheet.",
+      "working_title": "Advisory AI contracts offload authorization and override risk onto individuals until litigation or attackers break the shield"
+    },
+    {
+      "focal_entries": [
+        "2026-12-24",
+        "bakeoff-07-rw",
+        "bakeoff-03-rw",
+        "bakeoff-04-rw"
+      ],
+      "id": "B",
+      "internal_friction": "The 42%-versus-18% author-to-pricer divergence on IACR ePrint (2026-12-24) underscores why volunteer archives resist erecting third-party endorsement walls, fearing formal sponsorship gates will shut out independent newcomers while doing little to validate physical premises. Moreover, bakeoff-04-rw complicates a pure story of institutional capture: even though government lawyers escaped sanctions for an inverted detention citation, the same AI tools give ordinary citizens cheap counter-verification against official demands, undercutting the 1947 Merrill presumption and forcing agencies toward attaching raw primary text.",
+      "thesis": "Machine verification—whether Lean 4 proof checkers, citation validators, or court-approved formatting prompts—cannot restore textual trust because AI breaks the link between formal validity and real-world premises or genuine comprehension. Because epistemic gatekeepers remain reluctant to sanction prestigious or institutional senders, the resulting human auditing burden falls asymmetrically on downstream defenders and unrepresented claimants whose polished prose now reads as suspect.",
+      "why_non_obvious": "Holding Lean-checked cryptographic dumps (2026-12-24), peer-reviewed phantom citations (bakeoff-07-rw), tribunal 'no AI' witness rules (bakeoff-03-rw), and an unsanctioned government brief (bakeoff-04-rw) together shows that curing AI hallucinations does not cure gatekeeper collapse—even 100% formally valid proofs and real-but-unread citations force a costly retreat from documentary proxies to unscalable human judgment, enforced far more strictly on weak claimants than on powerful senders.",
+      "working_title": "Automated checkers deepen epistemic gatekeeper failure by shifting human auditing costs onto defenders and unrepresented outsiders"
+    },
+    {
+      "focal_entries": [
+        "bakeoff-08-rw",
+        "bakeoff-10-rw",
+        "2026-12-30"
+      ],
+      "id": "C",
+      "internal_friction": "Pairing China's 36.8%-utilization compute glut (2026-12-30) against PJM's 16.3-gigawatt capacity deficit (bakeoff-08-rw) and Coweta County's rezoning referendum (bakeoff-10-rw) disrupts any single story of uniform AI scarcity, while the 42%-versus-9% author-to-pricer split on Chinese factory payrolls shows how institutional debt rollovers and server repossessions can cushion workers even as zombie capacity piles up. Developing hardware capabilities sharpen both traps at once: faster chip turnover accelerates depreciation on five-year mid-tier server leases while intensifying hyperscalers' rush to lock up off-grid generation and rural tracts faster than capacity auctions or countywide coalitions can adapt.",
+      "thesis": "AI infrastructure expansion relies on off-market bypasses—direct generator-to-datacenter power deals, NDA-cloaked rural land assembly, and parent-guaranteed server leases—that keep physical scarcity and rapid silicon obsolescence off public ledgers. When regulated rate caps, dormant local-option ballot petitions, and creditor rollovers absorb the shock instead of letting prices clear upfront, the same horizon mismatch between short chip cycles and multi-decade grid, zoning, and debt commitments yields simultaneous U.S. siting bottlenecks and Chinese mid-tier compute gluts.",
+      "why_non_obvious": "Reading U.S. grid shortfalls, rural zoning vetoes, and leveraged Chinese toy-and-drug-maker server leases side by side reveals that AI's physical bind is not simple scarcity or bubble excess, but a structural mismatch between fast-depreciating compute contracts and slow-moving utility, land-use, and credit buffers that suppress upfront price signals until political or balance-sheet lock-in snaps.",
+      "working_title": "Off-market workarounds and price-clearing buffers turn AI infrastructure buildouts into simultaneous gridlock and stranded capacity"
+    }
+  ],
+  "commissioning": {
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "Best leverage: in three unrelated settings, 'optional' AI leaves a log that records the act but not the reason. Schwab's block and the 36%-v-6% split on leave prompts give real resistance. The fourth leg fails: 2026-12-28 shows client firms losing money and being told to add sign-offs, not banks absorbing losses. Cut it. No prior essays were supplied, so novelty is unchecked."
+      },
+      {
+        "id": "B",
+        "verdict": "pass",
+        "critique": "Strong runner-up: valid proofs with hollow premises and real but unread citations make a good pair. But the entries already argue that checkers miss meaning, and the power-asymmetry claim rests largely on one unsanctioned government brief set against tribunal guidance. Bakeoff-04 also cuts the other way, since cheap checking helps citizens."
+      },
+      {
+        "id": "C",
+        "verdict": "pass",
+        "critique": "Concrete material, but two stories glued together. PJM's capped auction and Coweta's petition concern siting and supply; Goldlok's leases concern leverage and weak demand. No entry shows one mechanism causing both, and 'suppressed price signals' barely fits the Chinese case. Coweta's January 12 vote will supply better evidence."
+      }
+    ],
+    "second_essay_decision": "Declined. Volume (21 entries) and zero overlap are met, but B is a thematic cousin of A: both turn on formal records that miss meaning or intent. C is orthogonal but fails perishability: its causal link is not yet crystallised, and Coweta's January 12 vote should strengthen the evidence.",
+    "commissioned": [
+      {
+        "pitch_id": "A",
+        "focal_entries": [
+          "2026-12-22",
+          "2026-12-31",
+          "bakeoff-09-rw"
+        ],
+        "commissioned_thesis": "Calling AI 'advisory', 'optional' or 'customer-authorised' lets institutions keep its gains while its logs expose the user. Those logs record the override, the idle week or the purchase, but not the reason, so the burden of explaining falls on nurses, staff and account holders. The shift lasts only while disputes stay individual and out of view.",
+        "editorial_guidance": "Unpack how a log that captures acts but not reasons turns nominal choice into personal exposure. Test it against Schwab's outright block, Meta's claim that AI use could only help, and the pricer's 6% view that employers will drop crude counts; ask if logs that record reasons would protect users or deepen the trap. Treat the Meta claims as unproven allegations. Avoid 'human in the loop' sermons and villainous-employer moralising."
+      }
+    ]
+  },
+  "published": [
+    {
+      "essay_index": 1,
+      "path": "entries/essays/2026-12.md",
+      "pitch_id": "A",
+      "title": "Calling AI advisory or optional shifts the burden of proof onto users",
+      "summary": "Digital logs record that a nurse overrode an alert, a worker went idle or a customer's software spent money, but leave out why, and that silence favours the institution.",
+      "focal_entries": [
+        "2026-12-22",
+        "2026-12-31",
+        "bakeoff-09-rw"
+      ],
+      "word_count": 871,
+      "elapsed_sec": 175.79,
+      "sub_editor": {
+        "status": "applied",
+        "kind": "monthly_essay",
+        "model": "opus",
+        "effort": "medium",
+        "resolved_model": "claude-opus-5-6",
+        "elapsed_sec": 7.2,
+        "allow_title_polish": true,
+        "original_title": "Calling AI advisory or optional shifts the burden of proof onto users",
+        "original_summary": "Logs that capture overrides, idle weeks and charges without their reasons let hospitals, employers and banks keep AI's gains while disputes stay individual and out of sight.",
+        "final_title": "Calling AI advisory or optional shifts the burden of proof onto users",
+        "final_standfirst": "Digital logs record that a nurse overrode an alert, a worker went idle or a customer's software spent money, but leave out why, and that silence favours the institution.",
+        "title_changed": false,
+        "selected_id": "A",
+        "rationale": "A explains how the headline's shift happens across hospitals, offices and banks, whereas B partly restates the headline and C covers only medicine; the title is already plain, so it stays verbatim.",
+        "candidates": [
+          {
+            "id": "A",
+            "angle": "mechanism",
+            "text": "Logs show that a nurse overrode an alert, a worker went idle or a bank customer's software spent money, but leave out why, and that silence favours the institution.",
+            "friction_check": "No headline echo; names three concrete cases in everyday words. States the payoff outright. All facts are in paragraphs one and two. Slightly long, and the 'but' clause is explanation, not antithesis."
+          },
+          {
+            "id": "B",
+            "angle": "human stakes",
+            "text": "Nurses who overrule an alert, staff who take protected leave and customers whose software overspends must each explain themselves to a record that never asked why.",
+            "friction_check": "Vivid and free of jargon, but 'explain themselves' sits close to the headline's burden of proof, and a record that 'never asked' edges towards aphorism. Facts are supported by the essay."
+          },
+          {
+            "id": "C",
+            "angle": "historical turn",
+            "text": "Fetal monitors did no better than a stethoscope in a 1970s trial yet raised caesarean rates, because doctors feared the paper record in court; hospital alerts now carry the same risk.",
+            "friction_check": "No echo and it says what the trial found. But it covers hospitals only, omitting offices and banks, and doctors' fear is a gloss on the essay's 'courtroom exhibit' wording, so fact-lock is looser."
+          }
+        ]
+      }
+    }
+  ]
+}
