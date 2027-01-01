@@ -1,0 +1,416 @@
+{
+  "timestamp_utc": "2027-01-01T14:19:15.579927+00:00",
+  "date": "2027-01-01",
+  "title": "Amsterdam court bans Dutch sales of Meta smart glasses and curbs AI training on recordings",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 113.66,
+      "url_checks": [
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+        "HTTP 200: https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html",
+        "HTTP 200: https://groups.csail.mit.edu/mac/classes/6.805/articles/privacy/Privacy_brand_warr2.html"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "Core facts hold: 24 Dec 2026 rulings, sales ban, €100,000/day from 18 Jan, interim status, planned appeal. Main errors: only ruling 12601 bans sales, and 12602 rejected that claim; the indicator-light findings belong to 12601 alone; no recall was sought; the Schneier post does not support what it is cited for. The \"quarter of chains\" base rate is unsourced. Rulings were read through zoekrechtspraak.nl, as rechtspraak.nl returned 403.",
+        "issues": [
+          {
+            "location": "summary",
+            "claim": "Two interim Dutch rulings freeze new sales of camera frames",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12602 (claim XI; dictum 5.1, 5.7)",
+            "finding": "Only ruling 12601 (Offlimits/Firewall) bans sales. In 12602 the court rejected Consumentenbond's conditional sales-ban claim as likely to cause enforcement disputes, and ordered only a ban on processing data without a legal basis.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write: \"One interim Dutch ruling freezes new sales of Meta's camera glasses and a second curbs use of their recordings, but already-owned pairs stay on wearers' faces...\""
+          },
+          {
+            "location": "essay",
+            "claim": "Those twin preliminary injunctions hold the company selling camera frames liable for predictable covert filming... the rulings rejected Meta's reliance on a tiny indicator light.",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (paras 2.8, 4.31) and https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12602",
+            "finding": "The seller-liability and light findings come from 12601. Ruling 12602 concerns Meta Platforms Ireland's data processing; it records as fact that the light stays off for AI queries but does not assess its adequacy. The essay credits both rulings with both findings.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Attribute both findings to the sales-ban ruling: \"In the case brought by Stichting Offlimits and Stichting Firewall, the court held the seller responsible for covert filming and rejected its reliance on a tiny indicator light.\" Then describe the Consumentenbond case as a separate data-processing ban."
+          },
+          {
+            "location": "essay",
+            "claim": "Yet the judge refused to recall or disable pairs already sold",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (section 3.1 claim II; para 4.48)",
+            "finding": "No recall was requested. Claim II asked Meta to alter sold glasses so they could not record without consent. The court rejected it because claimants had not shown that Meta could do so or was entitled to interfere with owners' property.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write: \"Yet the judge refused to make Meta alter pairs already sold, citing doubts about feasibility and owners' property rights, leaving them on wearers' faces.\""
+          },
+          {
+            "location": "sources",
+            "claim": "Schneier on Security \"summarizes the Amsterdam District Court's twin December 24 injunctions, the rejection of Meta's recording indicator light... and the restrictions on further processing\"",
+            "evidence_source": "https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html",
+            "finding": "As fetched, the post body is one sentence saying a Dutch court banned Meta's smart glasses on privacy grounds, plus a link to The Next Web. It mentions no date, second injunction, indicator light or processing limits.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Replace it with a source that carries these details, such as the Cloud Security Alliance research note (labs.cloudsecurityalliance.org) or netkwesties.nl, or cut \"Used for\" to: \"Notes that a Dutch court banned Meta's smart glasses on privacy grounds.\""
+          },
+          {
+            "location": "endnotes",
+            "claim": "routine verbal checks of customers at reception remained uncommon, occurring in perhaps a quarter of privacy-sensitive chains",
+            "evidence_source": "Web search on gym, sauna and smart-glasses/Google Glass bans and reception checks; closest result: https://www.irishtimes.com/ireland/2026/10/27/smart-glasses-people-shouldnt-have-to-worry-about-a-recording-or-where-it-might-end-up/",
+            "finding": "No survey or report found gives any share of chains that verbally checked customers. The search found venue bans only. The figure is presented as a historical base rate and underpins the 31% forecast.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Delete the figure or label it as a guess: \"we know of no survey of how many venues questioned customers at reception; our working assumption is that roughly a quarter of privacy-sensitive chains might.\""
+          },
+          {
+            "location": "sources",
+            "claim": "12602 is cited for barring \"training AI models\"; the essay likewise credits the AI-training bar to \"a companion order\"",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (dictum 5.4) and .../ECLI:NL:RBAMS:2026:12602 (dictum 5.1)",
+            "finding": "The express AI-training wording is in 12601, dictum 5.4, effective immediately. The 12602 dictum bans processing for any purpose without a legal basis, which covers training only implicitly, and starts two weeks after judgment.",
+            "category": "citation_error",
+            "severity": "minor",
+            "suggested_fix": "Add the AI-training order against Meta Platforms Ireland to the 12601 \"Used for\" note. Describe 12602 as a parallel ban on processing without a legal basis, effective two weeks after the December 24 judgment."
+          },
+          {
+            "location": "metadata",
+            "claim": "Title: \"bars AI training on bystander recordings\"",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (dictum 5.4)",
+            "finding": "The bar is conditional: it applies to recordings traceable to people living in the Netherlands, unless Meta has a valid basis under GDPR Article 6 or 9. The essay states this condition, but the title reads as an outright ban.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Amend the title to \"...and bars AI training on bystander recordings without a legal basis\"."
+          },
+          {
+            "location": "essay",
+            "claim": "Penalties of €100,000 a day start on January 18th, capped at €10 million per order",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (dictum 5.3, 5.6); https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12602 (dictum 5.3)",
+            "finding": "The rate, date and cap are right, but after \"twin\" injunctions readers will infer two caps. Ruling 12601 sets separate €10 million caps for each of two Meta companies and 12602 adds a third. Penalties accrue only on non-compliance.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write: \"Non-compliance costs €100,000 a day from January 18th, under three separate penalties each capped at €10 million\"."
+          },
+          {
+            "location": "essay",
+            "claim": "Brought by Dutch privacy foundations Stichting Offlimits and Stichting Firewall",
+            "evidence_source": "https://www.zoekrechtspraak.nl/uitspraak/ECLI:NL:RBAMS:2026:12601 (paras 2.1, 4.15)",
+            "finding": "The judgment describes Offlimits as combating online (sexual) boundary-crossing behaviour and abuse, and Firewall as defending Dutch residents against Big Tech's influence. \"Privacy foundations\" is loose, especially for Offlimits.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write: \"the online-abuse foundation Stichting Offlimits and the Big Tech watchdog Stichting Firewall\"."
+          },
+          {
+            "location": "endnotes",
+            "claim": "prompted beach resorts to post notices declaring \"People are forbidden to use their Kodaks on the beach.\"",
+            "evidence_source": "https://kottke.org/04/07/camera-fiends (quoting PBS American Experience, pande13.html)",
+            "finding": "The quoted wording is attributed to a single unnamed resort: \"One resort felt the trend so heavily that it posted a notice\". The passage as quoted gives no date, and the plural generalises from one example.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Write: \"and prompted at least one beach resort to post a notice declaring...\""
+          },
+          {
+            "location": "sources",
+            "claim": "The two rechtspraak.nl links for ECLI:NL:RBAMS:2026:12601 and ECLI:NL:RBAMS:2026:12602",
+            "evidence_source": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601 and https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+            "finding": "Both official pages returned HTTP 403 to automated fetches. The ECLI numbers, date, parties and orders were checked against copies on zoekrechtspraak.nl, read through a summarising fetch tool.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "Keep the official links; no change is needed. Optionally open both pages in a browser to confirm the dictum wording."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 209.88
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 55.51,
+      "url_checks": [
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+        "HTTP 404 (dead link): https://labs.cloudsecurityalliance.org/2026/12/27/the-dutch-meta-glasses-ruling-camera-wearables-bystanders-and-ai-training/",
+        "HTTP 200: https://groups.csail.mit.edu/mac/classes/6.805/articles/privacy/Privacy_brand_warr2.html"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "All five prior critical issues are resolved: the summary and essay now separate the two rulings, the sold-pairs refusal is stated correctly, the Schneier source is gone, and the \"quarter of chains\" figure is removed. One critical issue remains: the cited Cloud Security Alliance URL returns 404. The same note is live at a different address, so this is a one-line URL swap. Two minor notes are logged.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "The Dutch Meta Glasses Ruling (Cloud Security Alliance Labs, 2026-12-27): https://labs.cloudsecurityalliance.org/2026/12/27/the-dutch-meta-glasses-ruling-camera-wearables-bystanders-and-ai-training/",
+            "evidence_source": "https://labs.cloudsecurityalliance.org/research/csa-research-note-dutch-meta-glasses-ruling-ai-wearables-gdp/",
+            "finding": "The cited URL returns HTTP 404, in the liveness check and on re-fetch. The note itself exists at the evidence URL with the same title and 2026-12-27 date. It supports the 'Used for' text: both ECLI numbers, sales ban, AI-training limits, LED off for Meta AI queries, deadlines, penalties and appeal.",
+            "category": "citation_error",
+            "severity": "critical",
+            "suggested_fix": "Replace the URL with https://labs.cloudsecurityalliance.org/research/csa-research-note-dutch-meta-glasses-ruling-ai-wearables-gdp/ and keep the title, date and 'Used for' text unchanged."
+          },
+          {
+            "location": "sources",
+            "claim": "Rechtbank Amsterdam rulings ECLI:NL:RBAMS:2026:12601 and ECLI:NL:RBAMS:2026:12602",
+            "evidence_source": "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601 and https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+            "finding": "Both pages returned HTTP 403, so the judgments were not read directly. Recordinglaw.com, Tech Times and the CSA note, all opened, corroborate the orders, entities, January 18 start, three €10 million caps and refusal to alter sold pairs. Search results list both ECLI pages.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change needed; logged for transparency."
+          },
+          {
+            "location": "essay",
+            "claim": "the court held the seller responsible for predictable covert filming",
+            "evidence_source": "https://www.recordinglaw.com/news/netherlands-court-bans-meta-glasses-sales/",
+            "finding": "This report says Meta's liability rests on marketing the product without effective safeguards (para. 4.42), while users remain liable for their own unlawful acts (paras. 4.41, 4.55). The essay's shorthand could read as Meta being liable for the filming itself.",
+            "category": "contradicted",
+            "severity": "minor",
+            "suggested_fix": "Optional: 'the court held the seller liable for marketing glasses without effective safeguards against covert filming'."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 71.45
+    },
+    {
+      "round": 3,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 16.79,
+      "url_checks": [
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+        "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+        "HTTP 200: https://labs.cloudsecurityalliance.org/research/csa-research-note-dutch-meta-glasses-ruling-ai-wearables-gdp/",
+        "HTTP 200: https://groups.csail.mit.edu/mac/classes/6.805/articles/privacy/Privacy_brand_warr2.html"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "The prior critical issue is resolved. The replacement Cloud Security Alliance URL loads, with the same title and a 27 December 2026 date, and supports its \"Used for\" text: both ECLI numbers, sales ban, AI-training limits, LED unlit for Meta AI queries, deadlines, penalties and appeal. I found no new error from the edit. The two court judgment pages returned 403 in the supplied liveness check; I did not re-fetch them.",
+        "issues": [
+          {
+            "location": "sources",
+            "claim": "Rechtbank Amsterdam judgments ECLI:NL:RBAMS:2026:12601 and ECLI:NL:RBAMS:2026:12602, cited at uitspraken.rechtspraak.nl",
+            "evidence_source": "https://labs.cloudsecurityalliance.org/research/csa-research-note-dutch-meta-glasses-ruling-ai-wearables-gdp/",
+            "finding": "Both court URLs returned HTTP 403 in the supplied liveness check, so the judgments were not read directly. The Cloud Security Alliance note corroborates both ECLI numbers, the 24 December 2026 date, parties, sales ban, processing bans and €100,000 daily penalties from 18 January 2027, capped at €10 million per order.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change required. Keep the official court URLs; logged for transparency only."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 245.53,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 11.44,
+    "active_queue_seen": 1,
+    "pitches": [
+      {
+        "candidate_historical_angle": "1886-1890, New York and Boston: C. P. Stirn's Concealed Vest Camera (patented 1886, with a lens poking through a waistcoat buttonhole) and George Eastman's 1888 Kodak hand camera erased the visible social warning once built into the studio tripod, dark cloth, and long exposure, provoking Samuel Warren and Louis Brandeis's 1890 Harvard Law Review essay \"The Right to Privacy\" to invent legal boundaries against \"instantaneous photographs\" when hardware stopped announcing itself.",
+        "domain": "law",
+        "headline": "Amsterdam court bans Dutch sales of Meta smart glasses and bars training AI on bystander recordings",
+        "human_friction": "Because the injunction leaves already-sold frames legally on wearers' faces while rejecting Meta's recording LED as unreliable—and noting the light stays off during Meta AI image queries—Dutch bystanders in cafes, trains, and offices have no way to tell whether ordinary-looking eyewear across the table is silently photographing them. Meanwhile, Meta and retailers face €100,000-a-day penalties for selling new units of a device whose existing fleet remains in daily public circulation.",
+        "id": "A",
+        "news_date": "2026-12-24",
+        "news_topic": "amsterdam-district-court-meta-smart-glasses-sales-ai-training-ban-december-2026",
+        "primary_urls": [
+          "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+          "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+          "https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html"
+        ],
+        "what_happened": "In two preliminary injunctions issued December 24, 2026 and widely reported across Europe and the U.S. in the final days of December (ECLI:NL:RBAMS:2026:12601, brought by Stichting Offlimits and Stichting Firewall, and ECLI:NL:RBAMS:2026:12602, brought by Consumentenbond), the Amsterdam District Court ordered Meta Platforms Technologies Ireland Limited to immediately stop offering or selling Ray-Ban Meta, Oakley Meta, and Meta-branded camera glasses in the Netherlands. The judge also barred Meta Platforms Ireland from processing or training AI models on identifiable audio and video of Dutch residents without a lawful GDPR basis, backed by penalty payments of €100,000 per day starting January 18, 2027 (capped at €10 million per judgment). The court declined to recall or disable glasses already owned by Dutch consumers, and Meta announced plans to appeal.",
+        "url_checks": [
+          "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+          "HTTP 403 (access-blocked/paywall): https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+          "HTTP 200: https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html"
+        ],
+        "fresh_reachable_urls": [
+          "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601",
+          "https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602",
+          "https://www.schneier.com/blog/archives/2026/12/dutch-court-bans-meta-smart-glasses.html"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1996-1999, Washington, D.C. and California: Former Humana medical director Dr. Linda Peeno's May 30, 1996 Congressional testimony exposed how licensed physicians employed inside HMO utilization-review departments still denied medically necessary care—including a 1987 heart transplant—to satisfy corporate cost incentives, prompting California's 1998-1999 Independent Medical Review (IMR) laws to recognize that a doctor's signature inside a payer-engineered queue does not guarantee independent judgment.",
+        "domain": "healthcare",
+        "headline": "California, Colorado, and Georgia enforce new bans on solo AI medical denials and unsupervised clinical software",
+        "human_friction": "Although the statutes forbid algorithms from issuing coverage denials alone or overriding licensed clinicians, insurers and hospital systems can still use AI to pre-screen, batch, and draft the queues—trapping overburdened physicians and peer reviewers between high-volume sign-off pressure and personal licensure liability. At the same time, consumer health chatbots in California suddenly face medical-provider confidentiality liability for intimate symptom conversations users treated as casual web searches.",
+        "id": "B",
+        "news_date": "2027-01-01",
+        "news_topic": "us-states-healthcare-insurer-ai-denial-clinical-judgment-laws-january-2027",
+        "primary_urls": [
+          "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1979",
+          "https://leg.colorado.gov/bills/hb26-1139"
+        ],
+        "what_happened": "On January 1, 2027, a coordinated cluster of state healthcare-AI statutes took legal force across California, Colorado, and Georgia governing hospitals, health insurers, and consumer health chatbots. California's AB 1979 (Chapter 854, Statutes of 2026) requires health facilities, clinics, and physician groups to preserve licensed providers' independent clinical judgment over AI clinical decision support tools, bars AI from directing unlicensed staff in licensed clinical tasks, and brings consumer-facing health chatbots under California's Confidentiality of Medical Information Act (alongside SB 503's clinical bias-mitigation rules). Simultaneously, Colorado's HB 26-1139 and Georgia's SB 444 (Act 411, O.C.G.A. § 33-46-7.1) prohibit insurers and utilization-review agents from issuing medical-necessity denials solely via AI without individualized clinical review by a licensed clinician or clinical peer, with Colorado also barring insurers and state Medicaid from reimbursing psychotherapy delivered solely by AI.",
+        "url_checks": [
+          "HTTP 403 (access-blocked/paywall): https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1979",
+          "HTTP 200: https://leg.colorado.gov/bills/hb26-1139"
+        ],
+        "fresh_reachable_urls": [
+          "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1979",
+          "https://leg.colorado.gov/bills/hb26-1139"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1793-1836, Philadelphia and Washington, D.C., United States: Unable to keep pace with inspecting inventions under the 1790 board, Congress passed the Patent Act of 1793 abolishing centralized examination in favor of registration backed by an applicant's Section 3 sworn oath as the \"true inventor or discoverer,\" offloading verification onto after-the-fact litigation until a flood of overlapping and sham claims forced the Patent Act of 1836 to rebuild substantive examination.",
+        "domain": "education",
+        "headline": "Italy's university regulator clarifies professorship rules requiring criminally liable AI authorship affidavits",
+        "human_friction": "Unable to trust automated AI text detectors, Italian academic bureaucracy has converted generative-AI policing into sworn administrative self-certifications carrying criminal penalties for false declarations, forcing promotion candidates to draw a retroactive legal boundary inside years of everyday lab drafting between permitted \"language revision\" and prohibited machine authorship. Local university hiring committees inherit the burden of auditing private writing histories they cannot independently verify—even after ANVUR had to clarify which end of the distribution its own percentile thresholds meant.",
+        "id": "C",
+        "news_date": "2026-12-30",
+        "news_topic": "italy-anvur-resolution-267-professorship-ai-self-certification-december-2026",
+        "primary_urls": [
+          "https://www.anvur.it/wp-content/uploads/2026/12/Delibera_267_21_12_2026.pdf",
+          "https://www.anvur.it/en/opinions-and-proposals/",
+          "https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/"
+        ],
+        "what_happened": "On December 30, 2026, Italy's National Agency for the Evaluation of Universities and Research (ANVUR) published an official methodological clarification defending Resolution No. 267 (adopted December 21, 2026 under Law No. 129/2026), clarifying after widespread academic backlash that its \"75th and 90th percentile\" publication benchmarks refer to the top 75% and top 90% in descending order (the 25th and 10th percentiles ascending). Replacing Italy's centralized National Scientific Qualification (ASN) for associate and full professorships, the resolution combines multi-year publishing continuity thresholds (4 of 6 years for associate, 7 of 10 years for full professor) with mandatory candidate self-certifications under Italian administrative law (DPR 445/2000), which imposes criminal liability for false declarations. Applicants must formally attest that every counted publication underwent COPE-compliant peer review and is \"frutto dell'ingegno umano\" (fruit of human intellect), restricting any AI assistance to limited research support or language revision.",
+        "url_checks": [
+          "HTTP 404 (dead link): https://www.anvur.it/wp-content/uploads/2026/12/Delibera_267_21_12_2026.pdf",
+          "HTTP 404 (dead link): https://www.anvur.it/en/opinions-and-proposals/",
+          "HTTP 200: https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.roars.it/delibera-anvur-n-267-2026-barriere-corporative-norme-ambigue-e-lombra-di-nuovi-contenziosi/"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "A",
+        "verdict": "commission_primary",
+        "critique": "A true state of exception: new sales stop, yet glasses already sold stay on faces. Vivid, non-US and instantly understood. Court rulings are identified by ECLI but returned 403, so the writer must corroborate beyond Schneier's blog. Meta's third appearance in a week is a mild drawback; the Dutch bystander lens offsets it."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_and_queue",
+        "critique": "Takes force today, with a live Colorado bill page and a sharp flaw: a clinician's signature in an insurer-built queue may not be independent judgment. But it bundles three states and several statutes, is US-only, and follows a healthcare entry on December 25. Needs narrowing to one patient's denial."
+      },
+      {
+        "id": "C",
+        "verdict": "reject",
+        "critique": "The sworn 'fruit of human intellect' oath is a delightful patch and education is a fresh domain. But both ANVUR links are dead, leaving one critical Italian academic site as support. The percentile muddle distracts, and the friction stays inside professorial hiring, far from most readers' lives."
+      }
+    ],
+    "primary_pitch_id": "A",
+    "backup_pitch_id": "B",
+    "queued_runner_up_id": "B",
+    "queue_note": "The laws are newly in force, so the question of whether a clinician's sign-off on an AI-drafted denial means anything will stay sharp for days.",
+    "commissioning_brief": "Open at a café table with a stranger who cannot tell whether the glasses opposite are photographing them, since the ban spares pairs already sold. Use the 1888 Kodak and Warren and Brandeis to ask what happens when cameras stop announcing themselves; treat the vest camera as color. Forecast the manners that follow: what diners, commuters and shop staff will ask of people wearing glasses. Note that the rulings are preliminary and Meta plans to appeal.",
+    "drafted_pitch_id": "A",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "Amsterdam court bans Dutch sales of Meta smart glasses and bars AI training on bystander recordings",
+    "length_mode": "one_page",
+    "essay": "Sit at an Amsterdam café table opposite a stranger in thick Ray-Ban frames, and you cannot tell whether the glasses are photographing you. On December 24th, 2026, the Amsterdam District Court ordered Meta Platforms Technologies Ireland to stop offering or selling Ray-Ban Meta, Oakley Meta, and Meta-branded camera glasses in the Netherlands. A companion order barred Meta Platforms Ireland from processing or training artificial-intelligence models on identifiable recordings of Dutch residents without a lawful basis under the European Union's General Data Protection Regulation. Yet the judge refused to recall or disable pairs already sold, leaving them on wearers' faces.\n\nThose twin preliminary injunctions hold the company selling camera frames liable for predictable covert filming. Brought by Dutch privacy foundations Stichting Offlimits and Stichting Firewall alongside the consumer group Consumentenbond, the rulings rejected Meta's reliance on a tiny indicator light. The court found the light easy to miss, inadequate for consent, and unlit during certain Meta AI image queries. Penalties of €100,000 a day start on January 18th, capped at €10 million per order, though both decisions are interim and Meta plans to appeal.\n\nPublic trust frays whenever cameras stop announcing themselves. Until the late 1880s, photography carried a built-in warning: a tripod, a dark cloth, and a long exposure gave passers-by time to turn away. That buffer collapsed after George Eastman launched the handheld Kodak in 1888, alongside novelties like C. P. Stirn's Concealed Vest Camera, a metal disc worn under a waistcoat whose lens peered through a buttonhole. In 1890, Samuel Warren and Louis Brandeis argued in the *Harvard Law Review* that \"instantaneous photographs\" were eroding the right to be let alone. Law lagged behind hardware, leaving manners and house rules to police the street.\n\nEven if the ban survives appeal, judges cannot clear already-owned pairs or stop visitors carrying frames across borders. Manners must absorb the friction. Diners sharing gossip, commuters opposite chunky temples, and shop or gym staff enforcing privacy rules must choose between ignoring a hidden camera and challenging someone who merely needs glasses to see. Asking a stranger to lower a phone became normal within a decade; asking them to prove their spectacles hold no camera turns an ordinary visual aid into a daily source of suspicion.",
+    "future": {
+      "claim": "By mid-2029, front-desk staff at major European gyms and spas will routinely ask visitors in heavy-framed eyewear whether their glasses contain cameras.",
+      "horizon": "By mid-2029",
+      "odds_pct": 31,
+      "ripple": "Thin wire-rimmed spectacles will enjoy a fashion revival as short-sighted diners and commuters try to signal at a glance that their frames carry no cameras."
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "During earlier waves of discreet consumer cameras—from early camera phones in European locker rooms to Google Glass in 2013–14—venues widely posted bans, yet routine verbal checks of customers at reception remained uncommon, occurring in perhaps a quarter of privacy-sensitive chains. Because Meta's frames sell at real consumer scale and European data-protection liability is sharper today, the odds edge slightly higher, though the strongest reason this fails is front-desk awkwardness: staff dislike confronting paying guests over what may be prescription eyewear, and most chains will settle for wall signs and complaint-driven ejections. An early signal to watch during 2027 is whether national fitness or sauna associations in the Netherlands, Germany, or Britain publish member-entry scripts instructing desk staff to question heavy-framed glasses.",
+      "extra_note": "",
+      "historical_note": "Eastman's 1888 Kodak shock unfolded fast: launched in June 1888 for $25 pre-loaded with 100 circular exposures—mailed back to Rochester for $10 developing—it spawned newspaper alarms over \"camera fiends\" and prompted beach resorts to post notices declaring \"People are forbidden to use their Kodaks on the beach.\" In their December 15, 1890 Harvard Law Review essay (Vol. 4, No. 5, p. 195), Warren and Brandeis warned that mechanical devices threatened to make good the prediction that \"what is whispered in the closet shall be proclaimed from the house-tops.\""
+    }
+  },
+  "forecast_editor": {
+    "status": "applied",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 5.89,
+    "author_draft_passes": true,
+    "gate_audit": "Passes all four gates: front-desk workers actively question visitors, in one 22-word clause with one shift. Mid-2029 and major European gyms and spas set the scope, and the essay's gym staff and suspicion of spectacles supply the bridge.",
+    "original_claim": "By mid-2029, front-desk staff at major European gyms and spas will routinely ask visitors in heavy-framed eyewear whether their glasses contain cameras.",
+    "original_horizon": "By mid-2029",
+    "final_claim": "By mid-2029, front-desk staff at major European gyms and spas will routinely ask visitors in heavy-framed eyewear whether their glasses contain cameras.",
+    "final_horizon": "By mid-2029",
+    "claim_changed": false,
+    "rationale": "The original stands because it turns the essay's closing friction into one concrete, everyday encounter that can be re-priced, and it stays distinct from the wire-rim fashion ripple.",
+    "rewrite_candidates": []
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 31,
+    "pricer_odds_pct": 6,
+    "combined_odds_pct": 14,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 25,
+    "elapsed_sec": 6.81,
+    "reference_class": "Venue-level behavioural norms after a new covert-recording device (camera phones 2003-08, Google Glass 2013-15, smartwatches): gyms and spas usually adopted signs and written bans, while routine proactive questioning by front-desk staff became standard in roughly 5-10% of cases.",
+    "base_rate_pct": 7,
+    "inside_view_factors": "Up: fast smart-glasses sales, Dutch rulings, an unreliable LED, nudity-related liability, naturist spas already policing phones. Down: many gyms have unstaffed or app-based entry, prescription wearers resent questions, signs and terms are cheaper, staff turnover is high, and \"routinely\" across major European chains in 30 months is a steep bar.",
+    "upside_case": "Camera glasses that pass for ordinary spectacles turn changing rooms and saunas into a liability that operators can cut cheaply with one question at check-in.",
+    "premortem": "Operators settle for signs, membership terms and staff intervention after complaints, because quizzing every spectacle-wearer is awkward and slow. Many big gym chains also admit members through turnstiles and apps, leaving nobody at the desk to ask.",
+    "ambiguity_flag": "\"Routinely\", \"major\" and \"heavy-framed\" are undefined, and no standard data source tracks front-desk questioning; scoring would need a survey or published chain policies."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 16.29,
+    "allow_title_polish": true,
+    "original_title": "Amsterdam court bans Dutch sales of Meta smart glasses and bars AI training on bystander recordings without a legal basis",
+    "original_summary": "One interim Dutch ruling freezes new sales of Meta's camera glasses and a second curbs use of their recordings, but existing pairs stay on wearers' faces, shifting enforcement to manners.",
+    "final_title": "Amsterdam court bans Dutch sales of Meta smart glasses and curbs AI training on recordings",
+    "final_standfirst": "Pairs already sold stay on wearers' faces, so diners, commuters and shop staff must choose between ignoring a hidden camera and challenging someone who needs glasses.",
+    "title_changed": true,
+    "selected_id": "A",
+    "rationale": "A states the everyday dilemma the ruling leaves, where B only explains the reasoning and C needs history not yet read; the title was cut because the 121-character original exceeds the 120-character limit and ends in legalese.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "stakes: pairs already sold",
+        "text": "Pairs already sold stay on wearers' faces, so diners, commuters and shop staff must choose between ignoring a hidden camera and challenging someone who needs glasses.",
+        "friction_check": "No echo: opens on what the order leaves untouched. Plain words throughout. States the dilemma outright. Every element is in paragraphs one and four. 'Pairs' resolves from the headline's glasses."
+      },
+      {
+        "id": "B",
+        "angle": "mechanism: the indicator light",
+        "text": "The judge found that a tiny indicator light, easy to miss and sometimes unlit, gave passers-by too little protection against being filmed covertly.",
+        "friction_check": "No echo and easy to read; states the reasoning plainly. Facts match paragraph two, though 'sometimes unlit' compresses the Meta AI query detail. Explains the ruling but misses the lasting human consequence."
+      },
+      {
+        "id": "C",
+        "angle": "historical turn: the 1888 Kodak",
+        "text": "As with the handheld Kodak of 1888, the law has arrived after the hardware, leaving strangers to settle among themselves who may film whom.",
+        "friction_check": "No echo and no jargon, but the Kodak link needs paragraph three to make full sense. 'Who may film whom' stretches the text slightly, and the line verges on aphorism."
+      }
+    ]
+  }
+}

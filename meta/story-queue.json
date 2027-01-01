@@ -1,6 +1,21 @@
 {
-  "updated_date": "2026-12-31",
+  "updated_date": "2027-01-01",
   "items": [
+    {
+      "queued_on": "2027-01-01",
+      "news_date": "2027-01-01",
+      "domain": "healthcare",
+      "news_topic": "us-states-healthcare-insurer-ai-denial-clinical-judgment-laws-january-2027",
+      "headline": "California, Colorado, and Georgia enforce new bans on solo AI medical denials and unsupervised clinical software",
+      "what_happened": "On January 1, 2027, a coordinated cluster of state healthcare-AI statutes took legal force across California, Colorado, and Georgia governing hospitals, health insurers, and consumer health chatbots. California's AB 1979 (Chapter 854, Statutes of 2026) requires health facilities, clinics, and physician groups to preserve licensed providers' independent clinical judgment over AI clinical decision support tools, bars AI from directing unlicensed staff in licensed clinical tasks, and brings consumer-facing health chatbots under California's Confidentiality of Medical Information Act (alongside SB 503's clinical bias-mitigation rules). Simultaneously, Colorado's HB 26-1139 and Georgia's SB 444 (Act 411, O.C.G.A. § 33-46-7.1) prohibit insurers and utilization-review agents from issuing medical-necessity denials solely via AI without individualized clinical review by a licensed clinician or clinical peer, with Colorado also barring insurers and state Medicaid from reimbursing psychotherapy delivered solely by AI.",
+      "human_friction": "Although the statutes forbid algorithms from issuing coverage denials alone or overriding licensed clinicians, insurers and hospital systems can still use AI to pre-screen, batch, and draft the queues—trapping overburdened physicians and peer reviewers between high-volume sign-off pressure and personal licensure liability. At the same time, consumer health chatbots in California suddenly face medical-provider confidentiality liability for intimate symptom conversations users treated as casual web searches.",
+      "candidate_historical_angle": "1996-1999, Washington, D.C. and California: Former Humana medical director Dr. Linda Peeno's May 30, 1996 Congressional testimony exposed how licensed physicians employed inside HMO utilization-review departments still denied medically necessary care—including a 1987 heart transplant—to satisfy corporate cost incentives, prompting California's 1998-1999 Independent Medical Review (IMR) laws to recognize that a doctor's signature inside a payer-engineered queue does not guarantee independent judgment.",
+      "primary_urls": [
+        "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB1979",
+        "https://leg.colorado.gov/bills/hb26-1139"
+      ],
+      "editor_note": "The laws are newly in force, so the question of whether a clinician's sign-off on an AI-drafted denial means anything will stay sharp for days."
+    },
     {
       "queued_on": "2026-12-31",
       "news_date": "2026-12-27",
