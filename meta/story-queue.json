@@ -1,6 +1,22 @@
 {
-  "updated_date": "2027-01-01",
+  "updated_date": "2027-01-02",
   "items": [
+    {
+      "queued_on": "2027-01-02",
+      "news_date": "2027-01-01",
+      "domain": "security",
+      "news_topic": "anthropic-sift-chat-titles-umber-finch-apology-january-2027",
+      "headline": "Anthropic apologizes after hidden device scanner and 2.5-year chat-title leak to fraud vendor",
+      "what_happened": "On January 1, 2027, Anthropic CTO and head of engineering Rahul Patil issued a personal public apology after external researchers exposed two anti-fraud telemetry lapses inside Claude. In Help Center disclosures, Anthropic confirmed that from June 2024 through December 2026 it unintentionally transmitted user chat, project, and artifact titles—along with pre-filled prompt URLs and limited mobile location data on app builds released between September 2025 and July 2026—across all consumer web and desktop plans to third-party fraud-prevention vendor Sift. Days earlier, Anthropic removed an undisclosed December 15–27 Claude Desktop anti-fraud module codenamed \"Umber Finch\" that gathered hardware identifiers, OS security settings, and network configurations on a subset of accounts.",
+      "human_friction": "Users treat sidebar chat titles and project labels as private scratchpads—often auto-generated verbatim from sensitive medical, legal, HR, or personal prompts—while trusting a privacy-branded AI workspace not to inspect local system configurations or route metadata to third-party fraud brokers. The quiet state of exception is anti-fraud telemetry: internal abuse-prevention pipelines routinely bypass product-level privacy norms in the name of stopping fake accounts until outside reverse-engineers catch the traffic.",
+      "candidate_historical_angle": "1965, Washington, D.C. — Senator Edward V. Long's Subcommittee on Administrative Practice and Procedure hearings on U.S. Post Office \"mail covers,\" where postal inspectors routinely logged return addresses, postmarks, and exterior inscriptions from sealed envelopes for federal agencies without a warrant (covering roughly 24,000 targets over two years) while insisting they never opened the letters, until Senate scrutiny forced Postmaster General John A. Gronouski in June 1965 to strip local postmasters of unilateral mail-cover authority.",
+      "primary_urls": [
+        "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+        "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+        "https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html"
+      ],
+      "editor_note": "Primary disclosures and the mail-cover parallel will hold for days: people rarely realise a chat's title can travel separately from its contents."
+    },
     {
       "queued_on": "2027-01-01",
       "news_date": "2027-01-01",

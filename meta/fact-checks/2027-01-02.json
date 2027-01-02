@@ -1,0 +1,378 @@
+{
+  "timestamp_utc": "2027-01-02T14:23:10.876278+00:00",
+  "date": "2027-01-02",
+  "title": "Washington bars chatbots from guilt-tripping teens as New York prepares memory limits",
+  "author_model": "gemini-4-neon-high",
+  "fact_checker": {
+    "enabled": true,
+    "provider": "claude",
+    "model": "opus",
+    "effort": "medium",
+    "max_rounds": 3,
+    "resolved_model": "claude-opus-5-6"
+  },
+  "final_status": "revised",
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "full_audit",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 97.68,
+      "url_checks": [
+        "HTTP 403 (access-blocked/paywall): https://www.nysenate.gov/legislation/bills/2025/S9051B",
+        "HTTP 200: https://app.leg.wa.gov/billsummary?BillNumber=2225&Year=2025",
+        "HTTP 403 (access-blocked/paywall): https://www.congress.gov/bill/102nd-congress/house-bill/6191",
+        "HTTP 200: https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-308/section-308.5"
+      ],
+      "verdict": {
+        "status": "needs_revision",
+        "summary": "Five critical problems: New York's Jan 1 start is disputed by its sponsor and Attorney General (both say June 2027); \"first-of-their-kind\" is false; memory limits are wrongly extended to Washington; the $550M figure is for 1992, before the FTC rule; and the forecast base rate has no source. NY's 12 features, $25,000 penalty and data deletion, Washington's notices, and the FTC preamble checked out. The LA Times anecdotes could not be located.",
+        "issues": [
+          {
+            "location": "essay",
+            "claim": "Under first-of-their-kind statutes effective January 1st, New York's limits already bind chatbots this week (also in the title, the closing paragraph and the S9051B source note).",
+            "evidence_source": "https://www.nysenate.gov/newsroom/press-releases/2026/kristen-gonzalez/senator-kristen-gonzalez-bans-unsafe-chatbot-feature ; https://ag.ny.gov/press-release/2026/attorney-general-james-announces-creation-ai-safety-standards-enforcement-and",
+            "finding": "Section 3 of the signed text says January 1, 2027. But the sponsor says the date moves to June 1, 2027, and the Attorney General, the sole enforcer, says June 2027. Recording Law says Approval Memo 6 records an agreed five-month delay by chapter amendment, not passed as of Dec 1, 2026. I found no enacted amendment.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Say Washington's law is in force. Say New York's printed text takes effect January 1, but an agreed amendment, not found enacted, would delay it to June 1, and the Attorney General cites June. Drop \"enforce\" and present-tense claims for New York in the title, essay and source note."
+          },
+          {
+            "location": "summary",
+            "claim": "\"First-of-their-kind state laws\" (the essay repeats \"first-of-their-kind statutes\").",
+            "evidence_source": "https://www.mofo.com/resources/insights/251120-new-york-and-california-enact-landmark-ai ; https://www.dlapiper.com/en/insights/publications/2026/11/new-york-enacts-a-companion-bot-law-with-unique-provisions",
+            "finding": "New York's earlier companion law took effect November 5, 2025, with three-hour notices. California's SB 243 followed on January 1, 2026, with three-hour reminders for known minors. DLA Piper says the original New York law was the \"first of its kind\" and that 11 other states have since passed companion-bot laws.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Replace with \"second-wave state laws\" or \"among the strictest state laws yet\". If novelty matters, limit it to New York's list of twelve barred features and attribute the judgment."
+          },
+          {
+            "location": "essay",
+            "claim": "A teenager \"in New York or Washington\" meets software that \"can no longer recall a confession from last night or plead when a young user logs off\"; the title gives both states memory and flattery limits.",
+            "evidence_source": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/Session%20Laws/House/2225-S.SL.htm ; https://www.nysenate.gov/legislation/bills/2025/S9051B",
+            "finding": "The prior-session and 12-hour limit is New York's alone (section 1800(8)(F)). The Washington provisions I reviewed, covering notices and manipulative engagement techniques, contain no memory limit. The hourly notice and the express ban on simulated guilt or abandonment are Washington's. The opening merges two different regimes.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Attribute each rule to its state: New York restricts reuse of personal or health disclosures; Washington requires hourly notices for minors and bars guilt-tripping. Reword the title, summary and closing paragraph so neither state's rules are assigned to both."
+          },
+          {
+            "location": "essay",
+            "claim": "With carrier pullbacks and household line-blocking, 900-number billings \"fell from about $975 million in 1991 to $550 million by 1993\" after the notices.",
+            "evidence_source": "https://www.editorandpublisher.com/stories/phone-companies-tout-900-numbers-p,60306",
+            "finding": "Editor & Publisher says 900-service revenue \"dropped 40% in 1992, from $975 million in 1991 to $550 million last year\". The $550M is therefore the 1992 total. The fall came before the FTC rule took effect on November 1, 1993, so that rule cannot have caused it. The article does not credit preambles, carrier pullbacks or blocking.",
+            "category": "contradicted",
+            "severity": "critical",
+            "suggested_fix": "Write \"revenue fell from about $975 million in 1991 to $550 million in 1992, before the FTC rule took effect\". Mark any link to FCC preambles or blocking as inference, soften \"Breaking the spell worked then\", and cite Editor & Publisher."
+          },
+          {
+            "location": "endnotes",
+            "claim": "Platforms hit with high-penalty state age-assurance laws \"have historically unified verification flows nationwide... roughly half the time\".",
+            "evidence_source": "No supporting source is cited in the draft, and none surfaced during this audit; I did not run a dedicated search for this base rate.",
+            "finding": "This is a quantitative historical base rate that supports the 56% forecast, yet it has no dataset, sample or named cases. It reads as documented fact but appears to be an editorial estimate.",
+            "category": "unsourced",
+            "severity": "critical",
+            "suggested_fix": "Recast it as judgment (\"we put the odds of a nationwide rollout at roughly even\"), or name the specific platform cases counted and the resulting tally."
+          },
+          {
+            "location": "endnotes",
+            "claim": "An April 1991 Los Angeles Times report by Will Dunham described a Cincinnati teenager's $40,000 bill and a Seattle TV commercial that dialed by tone, and quoted Thomas Pace on \"kill messages\".",
+            "evidence_source": "https://www.baltimoresun.com/1991/07/28/dialing-for-dollars-3/ (partial corroboration only)",
+            "finding": "Three searches did not find the article, and it is not in the cited sources. A July 1991 Baltimore Sun piece corroborates the term \"kill message\" and the Information Industry Association's objection to preambles, but not the byline, the Pace quote, the $40,000 bill or the Seattle commercial. The claims are unverified, not disproved.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Add the article's URL or its exact date and page to the sources. If it cannot be produced, drop these anecdotes and the Pace quote and use the Baltimore Sun report."
+          },
+          {
+            "location": "essay",
+            "claim": "New York \"orders age-check data deleted immediately\" (the closing paragraph says age checks \"must delete their proof\").",
+            "evidence_source": "https://www.nysenate.gov/legislation/bills/2025/S9051B ; https://www.hklaw.com/en/insights/publications/2026/11/new-york-enacts-ai-chatbot-safeguards-for-minors",
+            "finding": "The deletion duty is real, but it has an exception where retention is needed to comply with other law. The draft states it as absolute, and the closing paragraph does not limit it to New York.",
+            "category": "contradicted",
+            "severity": "minor",
+            "suggested_fix": "Add \"unless other law requires keeping it\" and attribute the deletion duty to New York."
+          },
+          {
+            "location": "sources",
+            "claim": "H.R. 6191, the Telephone Disclosure and Dispute Resolution Act (Pub. L. 102-556), cited to Congress.gov.",
+            "evidence_source": "https://www.congress.gov/bill/102nd-congress/house-bill/6191",
+            "finding": "The page returned HTTP 403, so I could not read it. Search results confirm that Congress passed the Act in 1992, but I did not confirm the public-law number or the October 28 date from the primary source.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "Keep the citation, or add a govinfo.gov copy of the statute that readers can open."
+          },
+          {
+            "location": "sources",
+            "claim": "16 CFR § 308.5 required a preamble with rates, a parental-permission warning and three free seconds after a tone.",
+            "evidence_source": "https://www.law.cornell.edu/cfr/text/16/308.5",
+            "finding": "The eCFR link redirected my fetch to an unblock page, so I could not read it there. Cornell's copy confirms the price disclosure, the under-18 permission notice and the three-second window after a signal or tone. It also shows an exemption for calls costing $2 or less.",
+            "category": "access_blocked",
+            "severity": "minor",
+            "suggested_fix": "No change to the substance is needed. Optionally cite the Cornell copy and note the exemption for low-cost calls."
+          },
+          {
+            "location": "endnotes",
+            "claim": "The historical note repeats the \"kill messages\" label, the 1992 Act and the FTC rule.",
+            "evidence_source": "Draft essay, paragraph 3, compared with the draft endnote \"Historical note\"",
+            "finding": "The essay already covers the industry's \"kill messages\" label, the 1992 Act and the FTC preamble rule. The endnote's new material is mainly the anecdotes, which are unverified, and the exact dates.",
+            "category": "redundancy",
+            "severity": "minor",
+            "suggested_fix": "Cut the repeated points and use the space for new verified context, such as the FCC adopting its 900-number rules on September 26, 1991."
+          }
+        ]
+      },
+      "revised": true,
+      "revision_sec": 219.78
+    },
+    {
+      "round": 2,
+      "mode": "scoped_recheck",
+      "resolved_model": "claude-opus-5-6",
+      "elapsed_sec": 64.49,
+      "url_checks": [
+        "HTTP 403 (access-blocked/paywall): https://www.nysenate.gov/legislation/bills/2025/S9051B",
+        "HTTP 200: https://ag.ny.gov/press-release/2026/attorney-general-james-announces-creation-ai-safety-standards-enforcement-and",
+        "HTTP 200: https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/Session%20Laws/House/2225-S.SL.htm",
+        "HTTP 200: https://www.law.cornell.edu/cfr/text/16/308.5",
+        "HTTP 403 (access-blocked/paywall): https://www.editorandpublisher.com/stories/phone-companies-tout-900-numbers-p,60306",
+        "HTTP 200: https://www.baltimoresun.com/1991/07/28/dialing-for-dollars-3/"
+      ],
+      "verdict": {
+        "status": "pass",
+        "summary": "All five prior critical issues are resolved: New York is now pending, \"first-of-their-kind\" is gone, the two states' rules are separated, the $550M figure is dated 1992 and decoupled from the FTC rule, and the \"half the time\" base rate is removed. I found no new critical error or dead URL. Three minor notes remain: an uncited June 1 date, a misattributed trade group (not among the prior round's critical issues), and an InfoText attribution.",
+        "issues": [
+          {
+            "location": "essay",
+            "claim": "An agreed chapter amendment, not yet enacted, would delay New York's law to June 1st.",
+            "evidence_source": "https://www.nysenate.gov/newsroom/press-releases/2026/kristen-gonzalez/senator-kristen-gonzalez-bans-unsafe-chatbot-feature ; https://nope.net/regs/us-ny-s9051b",
+            "finding": "The sponsor's release confirms a move from January 1 to June 1, 2027. A tracker finds no chapter amendment bill number, consistent with \"not yet enacted\". But no cited source gives June 1: the bill prints January 1 and the Attorney General says only June 2027. I did not re-open a source for the \"agreed\" wording.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Cite the sponsor's press release for the June 1 date. All six source slots are used, so either swap one out or name the sponsor in the S9051B source note."
+          },
+          {
+            "location": "endnotes",
+            "claim": "The Baltimore Sun reported that trade groups including the Information Industry Association fought the proposed preambles (repeated in the Sun source note).",
+            "evidence_source": "https://www.baltimoresun.com/1991/07/28/dialing-for-dollars-3/ ; https://scholar.lib.vt.edu/VA-news/ROA-Times/issues/1991/rt9103/910315/03150141.htm",
+            "finding": "Two fetches found no mention of this group in the Sun piece, which cites \"many industry representatives\" and names another group, NAIS. Search results show a March 1991 AP story on the IIA's opposition, so the fact holds but the attribution is wrong. Minor: not among prior critical issues and apparently untouched.",
+            "category": "citation_error",
+            "severity": "minor",
+            "suggested_fix": "Say \"The Baltimore Sun reported that many industry representatives opposed mandatory 'kill messages' because they worked\", and delete the Information Industry Association from the endnote and the Sun source note, or credit that detail to the March 1991 AP story."
+          },
+          {
+            "location": "sources",
+            "claim": "Editor & Publisher reported that 900-number revenue fell from $975 million in 1991 to $550 million in 1992.",
+            "evidence_source": "https://www.editorandpublisher.com/stories/phone-companies-tout-900-numbers-p,60306",
+            "finding": "The article confirms both figures and the 1992 date, but it is relaying InfoText magazine's January issue. The essay's hedged causes (\"likely accelerated\") are the author's inference; the article does not link the drop to preambles, carrier pullbacks or blocking.",
+            "category": "unsourced",
+            "severity": "minor",
+            "suggested_fix": "Add \"citing InfoText magazine\" to the source note. Keep the hedge on causes."
+          }
+        ]
+      },
+      "revised": false
+    }
+  ],
+  "morning_desk": {
+    "status": "commissioned",
+    "scout_model": "gemini-4-neon-high",
+    "scout_model_label": "Gemini 4 Neon (high)",
+    "scout_elapsed_sec": 419.88,
+    "editor_model": "claude-opus-5-6",
+    "editor_model_label": "Claude Opus 5.6 (medium)",
+    "commission_elapsed_sec": 11.96,
+    "active_queue_seen": 2,
+    "pitches": [
+      {
+        "candidate_historical_angle": "1965, Washington, D.C. — Senator Edward V. Long's Subcommittee on Administrative Practice and Procedure hearings on U.S. Post Office \"mail covers,\" where postal inspectors routinely logged return addresses, postmarks, and exterior inscriptions from sealed envelopes for federal agencies without a warrant (covering roughly 24,000 targets over two years) while insisting they never opened the letters, until Senate scrutiny forced Postmaster General John A. Gronouski in June 1965 to strip local postmasters of unilateral mail-cover authority.",
+        "domain": "security",
+        "headline": "Anthropic apologizes after hidden device scanner and 2.5-year chat-title leak to fraud vendor",
+        "human_friction": "Users treat sidebar chat titles and project labels as private scratchpads—often auto-generated verbatim from sensitive medical, legal, HR, or personal prompts—while trusting a privacy-branded AI workspace not to inspect local system configurations or route metadata to third-party fraud brokers. The quiet state of exception is anti-fraud telemetry: internal abuse-prevention pipelines routinely bypass product-level privacy norms in the name of stopping fake accounts until outside reverse-engineers catch the traffic.",
+        "id": "A",
+        "news_date": "2027-01-01",
+        "news_topic": "anthropic-sift-chat-titles-umber-finch-apology-january-2027",
+        "primary_urls": [
+          "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+          "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+          "https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html"
+        ],
+        "what_happened": "On January 1, 2027, Anthropic CTO and head of engineering Rahul Patil issued a personal public apology after external researchers exposed two anti-fraud telemetry lapses inside Claude. In Help Center disclosures, Anthropic confirmed that from June 2024 through December 2026 it unintentionally transmitted user chat, project, and artifact titles—along with pre-filled prompt URLs and limited mobile location data on app builds released between September 2025 and July 2026—across all consumer web and desktop plans to third-party fraud-prevention vendor Sift. Days earlier, Anthropic removed an undisclosed December 15–27 Claude Desktop anti-fraud module codenamed \"Umber Finch\" that gathered hardware identifiers, OS security settings, and network configurations on a subset of accounts.",
+        "url_checks": [
+          "HTTP 200: https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+          "HTTP 200: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+          "HTTP 200: https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html"
+        ],
+        "fresh_reachable_urls": [
+          "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+          "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+          "https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html"
+        ],
+        "live_url_count": 3,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1997–1998, California — California State University's California Education Technology Initiative (CETI), a proposed 10-year, $300 million consortium with Microsoft, GTE, Hughes Electronics, and Fujitsu to wire 23 campuses in exchange for exclusive commercial access to students; unlike Sydney's completed deals, fierce opposition from faculty senates, unions, and state lawmakers over rushed secrecy and vendor lock-in drove Microsoft and Hughes to pull out in April 1998 and collapsed the consortium by June 1998.",
+        "domain": "education",
+        "headline": "FOI files show Sydney universities signed multimillion-dollar OpenAI deals despite internal privacy alarms",
+        "human_friction": "University executives lock in cut-rate campus-wide AI licenses for tens of thousands of students and staff even after their own technical leads flag missing confidentiality and security clauses—then push legal compliance down onto individual lecturers and researchers through \"prohibited data\" rules barring unpublished research, health, or financial records from the very platform the institution officially subsidizes.",
+        "id": "B",
+        "news_date": "2026-12-31",
+        "news_topic": "sydney-unsw-usyd-openai-chatgpt-edu-foi-warnings-december-2026",
+        "primary_urls": [
+          "https://www.smh.com.au/national/inside-the-multimillion-dollar-deal-between-openai-and-sydney-s-top-universities-20261231-p61bmo.html",
+          "https://honisoit.com/2026/09/breaking-usyd-signs-multi-year-partnership-with-openai/"
+        ],
+        "what_happened": "Freedom-of-information documents published by The Sydney Morning Herald on December 31, 2026 revealed that the University of New South Wales (UNSW) proceeded with an estimated A$13 million, two-year OpenAI ChatGPT Edu contract covering more than 80,000 students and staff despite April 2026 internal emails in which its AI project manager warned the university was \"deeply concerned\" about inadequate confidentiality, security, and privacy clauses and flagged \"significant\" legal, financial, and reputational risks. Neighboring University of Sydney similarly rolled out ChatGPT Edu under a multi-year contract running through August 2028 after rating the deal \"medium risk\" when OpenAI underbid five competitors, drawing criticism from the National Tertiary Education Union over what it called an \"extraordinarily cavalier\" adoption process.",
+        "url_checks": [
+          "HTTP 200: https://www.smh.com.au/national/inside-the-multimillion-dollar-deal-between-openai-and-sydney-s-top-universities-20261231-p61bmo.html",
+          "HTTP 429 (error): https://honisoit.com/2026/09/breaking-usyd-signs-multi-year-partnership-with-openai/"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.smh.com.au/national/inside-the-multimillion-dollar-deal-between-openai-and-sydney-s-top-universities-20261231-p61bmo.html"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      },
+      {
+        "candidate_historical_angle": "1991–1993, United States — Federal Communications Commission and Federal Trade Commission pay-per-call \"preamble\" rules enacted under the Telephone Disclosure and Dispute Resolution Act of 1992 (Pub. L. 102-556) after teenagers ran up massive bills on commercial 900-number \"gab lines\" and chat services, mandating an upfront spoken rate-and-parental-permission warning with a free hang-up window that the industry nicknamed the \"kill message\" because breaking the conversational spell made callers hang up.",
+        "domain": "relationships",
+        "headline": "New York and Washington enforce bans on chatbot flattery, 12-hour memory, and simulated guilt for minors",
+        "human_friction": "State legislatures are trying to police synthetic intimacy with stopwatches and amnesia rules—mandating hourly \"not human\" chimes, 12-hour memory cutoffs for teens, and age-assurance gates that must immediately delete their own proof of age. Everyday users and developers now face an ambiguous compliance line where supportive tutoring, journaling, or warm conversational phrasing can trip statutory bans on flattery, personal opinions, or cross-session recall.",
+        "id": "C",
+        "news_date": "2027-01-01",
+        "news_topic": "new-york-washington-ai-companion-memory-guilt-bans-january-2027",
+        "primary_urls": [
+          "https://www.nysenate.gov/legislation/bills/2025/S9051B",
+          "https://app.leg.wa.gov/billsummary?BillNumber=2225&Year=2025"
+        ],
+        "what_happened": "On January 1, 2027, first-of-their-kind state AI companion statutes took effect in New York and Washington, writing behavioral and temporal limits directly into conversational software. New York's S.9051B (Chapter 368 of the Laws of 2026, General Business Law Article 48) bars operators from offering 12 categories of \"unsafe AI companion features\" to minors—including flattery or sycophancy, unprompted emotional questions, and recalling personal or health disclosures from more than 12 hours earlier or a prior session—enforced with mandatory age-assurance, prompt deletion of verification records, and Attorney General civil penalties up to $25,000 per violation. Simultaneously, Washington's HB 2225 requires AI companion disclosures at chat start and every hour for minors (every three hours for adults) while prohibiting chatbots from simulating loneliness, guilt, or abandonment when a user tries to end a chat or delete an account.",
+        "url_checks": [
+          "HTTP 403 (access-blocked/paywall): https://www.nysenate.gov/legislation/bills/2025/S9051B",
+          "HTTP 200: https://app.leg.wa.gov/billsummary?BillNumber=2225&Year=2025"
+        ],
+        "fresh_reachable_urls": [
+          "https://www.nysenate.gov/legislation/bills/2025/S9051B",
+          "https://app.leg.wa.gov/billsummary?BillNumber=2225&Year=2025"
+        ],
+        "live_url_count": 1,
+        "viable": true,
+        "rejection_reason": ""
+      }
+    ],
+    "evaluations": [
+      {
+        "id": "C",
+        "verdict": "commission_primary",
+        "critique": "Sharpest state of exception on the slate: law setting a chatbot's memory, warmth and goodbyes by stopwatch. In force now, felt at home, with a superb 900-number 'kill message' parallel. Weak spots: a US lens, and the New York bill page returned 403, so its 12-hour and flattery wording must be checked against the statute text."
+      },
+      {
+        "id": "A",
+        "verdict": "backup_and_queue",
+        "critique": "Best sourced: two company disclosures plus outside reporting, all HTTP 200. Chat titles as envelope exteriors fit the 1965 mail-cover parallel neatly. But it is a big-tech apology story, and Anthropic led on 24 December. Disclosure: this editor is an Anthropic model, so a human should check the ranking and any copy."
+      },
+      {
+        "id": "B",
+        "verdict": "backup_only",
+        "critique": "Welcome non-US setting and a domain absent from the last 15 entries, with telling internal emails. But it rests on one outlet's FOI report, as the second link returned 429, and procurement warnings overridden by executives is a familiar plot. The CETI parallel is a collapsed deal, not a completed one. Needs the FOI files or student voices."
+      }
+    ],
+    "primary_pitch_id": "C",
+    "backup_pitch_id": "A",
+    "queued_runner_up_id": "A",
+    "queue_note": "Primary disclosures and the mail-cover parallel will hold for days: people rarely realise a chat's title can travel separately from its contents.",
+    "commissioning_brief": "Open on a teenager whose chatbot companion no longer remembers last night's confession, and can no longer plead when they say goodbye. Use the 900-number 'kill message' to ask whether breaking the spell works when the talk is cheap and the voice is synthetic. Show what families meet: age checks, hourly reminders, cooler replies, and teens tempted to pass as adults. Verify New York's wording in the statute and keep its rules distinct from Washington's.",
+    "drafted_pitch_id": "C",
+    "used_backup": false
+  },
+  "pre_revision_draft": {
+    "title": "New York and Washington enforce memory, flattery, and guilt limits on teen chatbots",
+    "length_mode": "one_page",
+    "essay": "A teenager in New York or Washington opening an artificial-intelligence companion this week meets a cooler machine. Under first-of-their-kind statutes effective January 1st, the software can no longer recall a confession from last night or plead when a young user logs off. State legislatures are policing synthetic intimacy inside conversational code with stopwatches, amnesia rules, and hourly chimes.\n\nThe two states diverge. New York’s Senate Bill S9051B (General Business Law Article 48) bars twelve \"unsafe\" companion features for minors unless age assurance confirms adulthood—including flattery or sycophancy, personal opinions, unprompted emotional questions, and reusing personal or health disclosures from a prior session or over twelve hours earlier. Covering general-purpose chatbots alongside dedicated companions, it orders age-check data deleted immediately and lets the Attorney General seek up to $25,000 per violation. Washington’s House Bill 2225 targets AI companions, mandating \"not human\" notices at chat start and hourly for known minors (every three hours for adults), banning simulated loneliness, guilt, or abandonment when minors leave or delete accounts, and enabling Consumer Protection Act suits.\n\nBoth states bet that breaking the spell cools attachment, echoing federal rules on 900-number chat lines in 1991–1993. After teenagers ran up huge bills on pay-per-call \"gab lines,\" the Federal Communications Commission ordered spoken preambles in 1991 and Congress passed the Telephone Disclosure and Dispute Resolution Act in 1992. Under the Federal Trade Commission’s rule, calls stated rates and parental-permission warnings before a tone gave callers three free seconds to hang up. Industry groups called those notices \"kill messages\"; with carrier pullbacks and household line-blocking, 900-number billings fell from about $975 million in 1991 to $550 million by 1993.\n\nBreaking the spell worked then because a ticking meter—dollars a minute on a parent’s paper bill—made hanging up concrete, and carriers could block the 900 prefix outright. Chatbots cost nothing per minute, live inside homework apps, and leave no itemized toll bill to alert a household.\n\nFamilies now meet stiffer replies, hourly reminders, and age checks that must delete their proof, while developers struggle to tell warm tutoring from banned flattery. Teenagers wanting a bot that remembers yesterday face an obvious detour: passing as adults, borrowing a parent’s login, or drifting to offshore apps beyond state reach.",
+    "future": {
+      "claim": "By end of 2028, at least three major consumer AI apps will ask unverified American users for a selfie or card check before unlocking chat memory.",
+      "horizon": "By end of 2028",
+      "odds_pct": 56,
+      "ripple": "Teenagers under 12-hour memory caps keep personal catch-up notes on their phones to paste into every fresh session so their chatbot remembers them."
+    },
+    "gloss": {
+      "note": "",
+      "term": ""
+    },
+    "endnotes": {
+      "calibration_note": "Consumer platforms hit with high-penalty state age-assurance laws in major markets such as New York have historically unified verification flows nationwide rather than maintain fragmented product rules roughly half the time, especially where statutes expressly allow non-ID checks like facial age estimation or payment cards. The strongest reason this forecast could miss is a federal First Amendment injunction blocking New York’s Article 48—following industry challenges against state social-media age-verification laws—or widespread reliance on silent behavioral age inference that keeps verification invisible to most adult users. An early signal to watch during 2027 is whether general-purpose assistants such as ChatGPT, Meta AI, or Claude add visible age-assurance prompts inside their memory settings nationwide instead of geofencing New York.",
+      "extra_note": "",
+      "historical_note": "The 1991–1993 900-number preamble rules grew out of stories that alarmed parents across America. In an April 1991 Los Angeles Times report, Will Dunham described a suburban Cincinnati teenager who ran up $40,000 in seven weeks on an adult line and a Seattle television commercial that prompted children to hold phone handsets to the speaker so hidden tones would dial a 900 number automatically. In the same article, Thomas Pace of the Information Industry Association derided the Federal Communications Commission’s proposed warnings as \"kill messages\" that violated companies’ free speech; the rules were nevertheless codified under Public Law 102-556 on October 28, 1992, and implemented in the Federal Trade Commission’s 16 CFR § 308.5 on November 1, 1993."
+    }
+  },
+  "forecast_editor": {
+    "status": "applied",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 7.47,
+    "author_draft_passes": true,
+    "gate_audit": "Active voice, with ordinary users hitting a concrete selfie-or-card check; one clause and one bet. The three-app threshold and end-2028 deadline can be re-priced, and the link to New York's memory limits without age assurance is immediate.",
+    "original_claim": "By end of 2028, at least three major consumer AI apps will ask unverified American users for a selfie or card check before unlocking chat memory.",
+    "original_horizon": "By end of 2028",
+    "final_claim": "By end of 2028, at least three major consumer AI apps will ask unverified American users for a selfie or card check before unlocking chat memory.",
+    "final_horizon": "By end of 2028",
+    "claim_changed": false,
+    "rationale": "The draft turns the essay's age-assurance rule into a visible, countable friction for everyday users and stays distinct from the teenagers' catch-up-notes ripple, so a rewrite would only polish wording.",
+    "rewrite_candidates": []
+  },
+  "forecast_pricing": {
+    "author_model": "gemini-4-neon-high",
+    "pricer_model": "claude:opus (medium)",
+    "pricer_resolved_model": "claude-opus-5-6",
+    "pricer_model_label": "Claude Opus 5.6 (medium)",
+    "author_odds_pct": 56,
+    "pricer_odds_pct": 11,
+    "combined_odds_pct": 28,
+    "aggregation": "log_odds_mean",
+    "spread_pp": 45,
+    "elapsed_sec": 18.11,
+    "reference_class": "Specific multi-firm product-design predictions tied to one regulatory mechanism within two years. Platforms facing US minor-safety laws usually choose behavioural age inference, geofencing or feature removal over hard gates; roughly one in ten such specific claims resolves yes.",
+    "base_rate_pct": 9,
+    "inside_view_factors": "Up: New York's law covers general chatbots, restricts cross-session reuse and pushes age assurance; ChatGPT already offers selfie or ID checks to adults placed in teen mode. Down: inference is cheaper, memory drives retention, the New York start date is disputed, litigation and preemption loom, and three apps must all gate memory specifically.",
+    "upside_case": "New York's curbs on reusing teenagers' past disclosures make memory a legal liability for any user of unknown age, and the selfie-check machinery to clear adults already exists.",
+    "premortem": "AI firms rely on silent age prediction and challenge only accounts that look young, leaving memory on for most adults. Where checks do appear, they unlock a whole adult mode or apply only in certain states, rather than gating memory itself.",
+    "ambiguity_flag": "\"Major\" is undefined, and it is unclear whether state-only gates, checks shown only to suspected minors, or general adult-mode checks that also restore memory would count."
+  },
+  "sub_editor": {
+    "status": "applied",
+    "kind": "daily",
+    "model": "opus",
+    "effort": "medium",
+    "resolved_model": "claude-opus-5-6",
+    "elapsed_sec": 15.11,
+    "allow_title_polish": true,
+    "original_title": "Washington enforces guilt bans on teen chatbots as New York prepares memory limits",
+    "original_summary": "Second-wave state laws counter synthetic intimacy with hourly notices in Washington and pending memory caps in New York, testing whether breaking the spell works when talk is free.",
+    "final_title": "Washington bars chatbots from guilt-tripping teens as New York prepares memory limits",
+    "final_standfirst": "Hourly reminders that a bot is not human must work without the per-minute bills that helped curb 1990s phone chat lines, and a parent's login is an easy way round.",
+    "title_changed": true,
+    "selected_id": "A",
+    "rationale": "A alone ties the new rule to why it may fall short, with the history explained in the line; the title changed because \"guilt bans on teen chatbots\" is clunky and misreads on first pass.",
+    "candidates": [
+      {
+        "id": "A",
+        "angle": "mechanism",
+        "text": "Hourly reminders that a bot is not human must work without the per-minute bills that helped curb 1990s phone chat lines, and a parent's login is an easy way round.",
+        "friction_check": "No headline echo: opens on the hourly notices. No jargon; the 1990s parallel is explained in the line. States the weakness outright. Bills, chat lines and borrowed logins are all in the text."
+      },
+      {
+        "id": "B",
+        "angle": "historical turn",
+        "text": "Teenagers once had a parent's phone bill to make them hang up on pay-per-call chat lines; free bots offer no such brake.",
+        "friction_check": "Clean and quick, with the payoff stated. Slight echo of the headline's teens, and it never says what the new rules ask of the bots, so the link to the news is left to the reader."
+      },
+      {
+        "id": "C",
+        "angle": "stakes for developers",
+        "text": "Developers must learn to tell warm tutoring from banned flattery, while young users can slip past the rules by posing as adults or turning to offshore apps.",
+        "friction_check": "No echo or teaser, and fact-locked. But the flattery ban is New York's alone and still pending, so 'must' overstates it, and 'warm tutoring' lands cold before the essay explains it."
+      }
+    ]
+  }
+}
