@@ -99,3 +99,12 @@ Frontier models, editorial rules, and agent skills will inevitably evolve over 2
 - **Structured update posts (`entries/updates/YYYY-MM-DD-<slug>.md`):** Manually triggered (via `.agents/skills/publish-update/SKILL.md` or hand-authored) to document model switches, editorial/charter adjustments, and skill/pipeline upgrades. Each file carries structured YAML frontmatter (`date`, `effective_from`, `kind`, `significance`, `authored_by`, `author_model_label`, `changes: [{role, from, to}]`, `summary`) plus a concise prose note—publishing into the Hugo stream/RSS and populating the live trajectory table on `/about/`. Tracking formally starts `2027-01-01` (with git history covering Dec 2026 development).
 - **Deferred year-end book shape (leaning Option B):** At year's end, decide how to present the 2027 model & pipeline arc alongside other year-end analyses (forecast Brier scoring by model era, etc.)—likely keeping the 365 daily pages uninterrupted with quiet inline seam markers pointing `(p. N)` to a dedicated back-matter **Production Log / Model Trajectory** chapter (timeline table + collected update notes).
 
+---
+
+## 8. Early-2027 Editorial Watchlist (Logged 2027-01-02)
+
+Patterns spotted in the first post-cutover reading pass that aren't frequent enough yet to warrant charter edits—watch over the next ~1–2 weeks of 2027 entries before deciding whether to touch `CHARTER.md`:
+
+- **Grounding new or counterintuitive premises (2027-01-02, 2026-12-30):** When an entry hinges on a brand-new social behavior (e.g., teenagers seeking ongoing bot-persona companionship) or a counterintuitive institutional move (e.g., loss-making Chinese toy makers leasing $1bn of AI servers), check whether the essay supplies one crisp sentence of empirical baseline or underlying incentive rather than taking the premise as self-evident and jumping straight to rules or workarounds.
+- **`FURTHER OUT` (`future.ripple`) — cultural shift vs. narrow workaround (2027-01-02):** `future.claim` is intentionally constrained to a countable everyday friction for blind pricing, which makes `future.ripple` the natural home for deeper cultural/norm shifts. On 2026-12-30 and 2026-12-31 `future.ripple` landed cleanly as a norm shift, whereas 2027-01-02 put mechanisms in *both* slots (age-gate UI + copy-paste catch-up notes) without engaging the cultural shift toward bot companionship. Watch whether `"or workarounds"` in `CHARTER.md` pulls `future.ripple` toward tactical tricks too often.
+

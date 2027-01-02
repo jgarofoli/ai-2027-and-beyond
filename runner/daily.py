@@ -1394,7 +1394,11 @@ FACTCHECK_SCHEMA: Dict[str, Any] = {
                         "enum": ["contradicted", "unsourced", "citation_error", "access_blocked", "redundancy"],
                     },
                     "severity": {"type": "string", "enum": ["critical", "minor"]},
-                    "suggested_fix": {"type": "string", "maxLength": 360},
+                    "suggested_fix": {
+                        "type": "string",
+                        "maxLength": 360,
+                        "description": "State the factual or attribution correction needed (e.g., correct date, scope, or source), NOT verbatim replacement prose.",
+                    },
                 },
             },
         },
@@ -1573,6 +1577,7 @@ Evidence & severity rules (always inspect evidence BEFORE deciding severity):
 - "redundancy": Endnote repeats a figure already in the essay -> "minor".
 
 Cite the exact URL or document in `evidence_source` for every issue.
+In `suggested_fix`, state the factual correction needed (date, scope, attribution, or cut)—do NOT draft verbatim replacement prose (`Write "..."`).
 Set status="needs_revision" ONLY if there is at least one "critical" issue; otherwise status="pass".
 
 === DRAFT TO VERIFY ===
@@ -2346,7 +2351,7 @@ def _apply_revision(
         f"Rules for this revision:\n"
         f"1. Resolve EVERY CRITICAL issue below (mandatory).\n"
         f"2. For MINOR issues, apply only concrete factual/attribution fixes that fit cleanly inside the word budget; skip defensive hedging or stylistic bloat that dulls Economist prose.\n"
-        f"3. Fix errors by correcting, qualifying, or cutting — NEVER expand the essay with new tangents or unverified claims.\n"
+        f"3. Fix errors by correcting, qualifying, or cutting — NEVER expand the essay with new tangents or unverified claims. Rewrite any edited sentence fresh in natural, idiomatic Economist prose: never paste fact-checker phrasing verbatim, stack parenthetical caveats onto one sentence, or leave a verb stranded after cutting clauses.\n"
         f"4. If a flagged finding conflicts with a primary source you verify directly, keep the verified primary-source fact and make the citation and `sources[].note` explicit so re-verification confirms it.\n"
         f"5. Preserve hard constraints: `length_mode` is `{length_mode}` (essay target {target_min}-{target_max} words; hard bounds {min_total}-{max_total}); `present.sources` must have 1-6 canonical https:// URLs, each with a concise `note`; write endnotes in clean Economist prose (no raw URLs, no rubric labels like 'Base rate:', no revision narration like 'Lowered to X%' or 'Scope caveat:', no repeated essay figures; leave `extra_note` empty unless it is a genuine cross-entry callback or crisp postscript).\n"
         f"Return ONLY the corrected JSON object.\n\n"
